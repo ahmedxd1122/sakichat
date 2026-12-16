@@ -256,7 +256,7 @@ export default function App() {
   return (
     <BackgroundRoomProvider>
       <div className="h-full bg-white text-slate-900 flex flex-col" dir="rtl">
-        <ForceUpdateChecker>
+        <>
           {!splashAdDone && <SplashAdScreen onDone={() => setSplashAdDone(true)} />}
           {!splashDone && null}
           <Suspense fallback={null}>
@@ -268,7 +268,7 @@ export default function App() {
           {updateReady && registration && (
             <PWAUpdatePopup registration={registration} onDismiss={dismiss} />
           )}
-        </ForceUpdateChecker>
+        </>
       </div>
     </BackgroundRoomProvider>
   );
