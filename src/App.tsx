@@ -203,7 +203,6 @@ export default function App() {
           {!splashDone && null}
           <Suspense fallback={null}>
             <SecurityWrapper />
-            <GooglePlayUpdateChecker />
             <BackgroundRoomBubble />
           </Suspense>
           <CenteredToaster />
