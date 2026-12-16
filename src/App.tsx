@@ -17,10 +17,7 @@ import SplashAdScreen from "./components/SplashAdScreen";
 import { useConvexAuth } from "convex/react";
 import { Capacitor } from "@capacitor/core";
 import { AppUpdate, AppUpdateAvailability } from "@capawesome/capacitor-app-update";
-import ForceUpdateScreen from "./components/ForceUpdateScreen";
 import "./vip-animations.css";
-
-const CURRENT_APP_VERSION = "1.0.102";
 
 // ── Lazy imports ──────────────────────────────────────────────────────────
 const LoginPage = lazy(() => import("./pages/LoginPage"));
@@ -131,17 +128,6 @@ const VideoCallsManager = memo(function VideoCallsManager({ profile, activeCall,
   );
 });
 
-function compareVersions(v1: string, v2: string): number {
-  const p1 = v1.split(".").map(Number);
-  const p2 = v2.split(".").map(Number);
-  for (let i = 0; i < 3; i++) {
-    const a = p1[i] ?? 0, b = p2[i] ?? 0;
-    if (a < b) return -1;
-    if (a > b) return 1;
-  }
-  return 0;
-}
-
 function GooglePlayUpdateChecker() {
   const [updateInfo, setUpdateInfo] = useState<{ current: string; available?: string } | null>(null);
   const [checking, setChecking] = useState(false);
@@ -194,50 +180,6 @@ function GooglePlayUpdateChecker() {
       </div>
     </div>
   );
-}
-
-function ForceUpdateChecker({ children }: { children: React.ReactNode }) {
-  const versionData = useQuery(api.appVersion.getAppVersion);
-  const [dismissedVersion, setDismissedVersion] = useState<string | null>(null);
-  if (versionData === undefined) return <>{children}</>;
-
-  if (versionData) {
-    const needsUpdate = compareVersions(CURRENT_APP_VERSION, versionData.minVersion) < 0;
-    if (needsUpdate && dismissedVersion !== versionData.version) {
-      const handleUpdate = async () => {
-        if (Capacitor.getPlatform() === "android") {
-          try {
-            await AppUpdate.performImmediateUpdate();
-            return;
-          } catch {
-            try {
-              await AppUpdate.openAppStore({ androidPackageName: "saki.chat.co" });
-            } catch {
-              window.open("https://play.google.com/store/apps/details?id=saki.chat.co", "_blank", "noopener,noreferrer");
-            }
-            // Never fall through to location.reload() on Android. Reloading the
-            // WebView while the force-update overlay is active triggers the
-            // native "Leave page? Unsaved changes" dialog and causes a loop.
-            return;
-          }
-        }
-        if ("serviceWorker" in navigator) {
-          navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => r.update())).catch(() => {});
-        }
-        window.location.reload();
-      };
-      return (
-        <ForceUpdateScreen
-          currentVersion={CURRENT_APP_VERSION}
-          requiredVersion={versionData.version}
-          releaseNotes={versionData.releaseNotes}
-          onUpdate={handleUpdate}
-          onSkip={() => setDismissedVersion(versionData.version)}
-        />
-      );
-    }
-  }
-  return <>{children}</>;
 }
 
 export default function App() {
