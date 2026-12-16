@@ -3,15 +3,22 @@ import { action } from "./_generated/server";
 import { v } from "convex/values";
 import OpenAI from "openai";
 
-const openai = new OpenAI({
-  baseURL: process.env.CONVEX_OPENAI_BASE_URL,
-  apiKey: process.env.CONVEX_OPENAI_API_KEY,
-});
+function getOpenAI() {
+  const apiKey = process.env.OPENAI_API_KEY || process.env.CONVEX_OPENAI_API_KEY;
+  if (!apiKey) {
+    throw new Error("OpenAI is not configured on this Convex deployment");
+  }
+  return new OpenAI({
+    baseURL: process.env.CONVEX_OPENAI_BASE_URL,
+    apiKey,
+  });
+}
 
 export const generateRoomDescription = action({
   args: { roomName: v.string(), roomType: v.optional(v.string()) },
   handler: async (ctx, args) => {
     const prompt = `اكتب وصفاً جذاباً وقصيراً (جملتان فقط) لغرفة دردشة صوتية باسم "${args.roomName}"${args.roomType ? ` من نوع "${args.roomType}"` : ""}. الوصف باللغة العربية فقط.`;
+    const openai = getOpenAI();
     const resp = await openai.chat.completions.create({
       model: "gpt-4.1-nano",
       messages: [{ role: "user", content: prompt }],
@@ -26,6 +33,7 @@ export const generateMomentCaption = action({
     const prompt = args.hint
       ? `اكتب تعليقاً إبداعياً قصيراً لمنشور عن: "${args.hint}". باللغة العربية فقط، جملة أو جملتان.`
       : `اكتب تعليقاً إبداعياً قصيراً لمنشور على وسائل التواصل. باللغة العربية فقط، جملة أو جملتان.`;
+    const openai = getOpenAI();
     const resp = await openai.chat.completions.create({
       model: "gpt-4.1-nano",
       messages: [{ role: "user", content: prompt }],
@@ -40,6 +48,7 @@ export const chatWithAI = action({
     history: v.optional(v.array(v.object({ role: v.string(), content: v.string() }))),
   },
   handler: async (ctx, args) => {
+    const openai = getOpenAI();
     const messages: any[] = [
       {
         role: "system",
@@ -63,6 +72,7 @@ export const analyzeImageAndReport = action({
     userQuestion: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
+    const openai = getOpenAI();
     const systemPrompt = args.reportedSakiId
       ? `أنت محلل محتوى ذكي في تطبيق اجتماعي. مهمتك تحليل الصور للكشف عن المحتوى المسيء أو المخالف. قيّم الصورة وأعطِ:
 1. وصف موجز للصورة
@@ -108,6 +118,7 @@ export const generateText = action({
     ),
   },
   handler: async (ctx, args) => {
+    const openai = getOpenAI();
     const typePrompts: Record<string, string> = {
       bio: `اكتب نبذة شخصية جذابة وقصيرة (3 جمل) عن شخص يصف نفسه بـ: "${args.prompt}". باللغة العربية.`,
       status: `اكتب حالة مميزة وقصيرة (جملة واحدة) عن: "${args.prompt}". باللغة العربية.`,
