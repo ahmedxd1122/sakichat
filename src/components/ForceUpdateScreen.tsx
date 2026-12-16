@@ -5,6 +5,7 @@ interface ForceUpdateScreenProps {
   requiredVersion: string;
   releaseNotes?: string;
   onUpdate: () => void;
+  onSkip: () => void;
 }
 
 export default function ForceUpdateScreen({
@@ -12,6 +13,7 @@ export default function ForceUpdateScreen({
   requiredVersion,
   releaseNotes,
   onUpdate,
+  onSkip,
 }: ForceUpdateScreenProps) {
   return (
     <div
@@ -91,7 +93,7 @@ export default function ForceUpdateScreen({
             🚀 تحديث جديد متاح!
           </h1>
           <p className="text-purple-300 text-sm leading-relaxed">
-            يجب تحديث التطبيق للاستمرار في الاستخدام
+            يتوفر إصدار أحدث مع إصلاحات ومميزات جديدة. يمكنك التحديث الآن أو المتابعة لاحقًا.
           </p>
         </div>
 
@@ -144,13 +146,12 @@ export default function ForceUpdateScreen({
           </span>
         </button>
 
-        {/* تحذير */}
-        <p
-          className="text-gray-500 text-xs text-center mt-4"
-          style={{ animation: "slide-up 0.8s ease-out forwards" }}
+        <button
+          onClick={onSkip}
+          className="w-full py-3 mt-3 rounded-2xl text-purple-200 font-bold text-sm border border-purple-400/30 bg-white/5 transition active:scale-[.98]"
         >
-          لا يمكن استخدام التطبيق بدون التحديث
-        </p>
+          لاحقًا والمتابعة إلى التطبيق
+        </button>
       </div>
     </div>
   );

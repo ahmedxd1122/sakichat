@@ -198,11 +198,12 @@ function GooglePlayUpdateChecker() {
 
 function ForceUpdateChecker({ children }: { children: React.ReactNode }) {
   const versionData = useQuery(api.appVersion.getAppVersion);
+  const [dismissedVersion, setDismissedVersion] = useState<string | null>(null);
   if (versionData === undefined) return <>{children}</>;
 
-  if (versionData && versionData.forceUpdate) {
+  if (versionData) {
     const needsUpdate = compareVersions(CURRENT_APP_VERSION, versionData.minVersion) < 0;
-    if (needsUpdate) {
+    if (needsUpdate && dismissedVersion !== versionData.version) {
       const handleUpdate = async () => {
         if (Capacitor.getPlatform() === "android") {
           try {
@@ -231,6 +232,7 @@ function ForceUpdateChecker({ children }: { children: React.ReactNode }) {
           requiredVersion={versionData.version}
           releaseNotes={versionData.releaseNotes}
           onUpdate={handleUpdate}
+          onSkip={() => setDismissedVersion(versionData.version)}
         />
       );
     }
