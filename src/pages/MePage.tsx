@@ -235,10 +235,26 @@ export default function MePage({
           <h2 className="profile-name"><ProfileName profile={profile} proLevel={proLevel} isPro={isPro} aristocracyActive={aristocracyActive} aristocracyLevel={aristocracyLevel} aristocracyDbName={aristocracyDbLevel?.name} /></h2>
           {isPro && <div className="mt-1"><ProTitle level={proLevel} size="sm" /></div>}
           <button type="button" onClick={copySakiId} className="id-pill item-press" aria-label="نسخ معرف ساكي">
-            <LineIcon name="copy" className="w-3.5 h-3.5 text-slate-400" />
+            <LineIcon name="copy" className="w-3.5 h-3.5" />
             <span>ID: {profile.sakiId ?? "—"}</span>
+            <span className="id-flag">{profile.country === "PS" ? "🇵🇸" : "🌐"}</span>
           </button>
+          <div className="profile-levels" aria-label="مستويات المستخدم">
+            <span className="level-pill level-wealth"><LineIcon name="wallet" className="w-3.5 h-3.5" />ثروة <b>{wealthLevel}</b></span>
+            <span className="level-pill level-charisma"><LineIcon name="heart" className="w-3.5 h-3.5" />كاريزما <b>{charismaLevel}</b></span>
+          </div>
           <StatsRow followingCount={profile.followingCount ?? 0} followersCount={profile.followersCount ?? 0} onFollowing={() => setShowFollowers("following")} onFollowers={() => setShowFollowers("followers")} onVisitors={() => setShowFollowers("visitors")} lang={lang} />
+        </section>
+
+        <section className="vip-banner">
+          <div className="vip-banner-art">♛</div>
+          <div className="vip-banner-copy"><strong>VIP</strong><span>كن VIP مميزاً</span></div>
+          <button type="button" onClick={() => { if (onOpenVipFeatures) onOpenVipFeatures(); else onOpenPro(); }} className="vip-banner-button item-press">التفاصيل</button>
+        </section>
+
+        <section className="wallet-cards">
+          <button type="button" className="wallet-card wallet-coins item-press" onClick={onOpenWallet}><span><small>المحفظة</small><b>{formatNumber(profile.goldCoins ?? 0)}</b></span><span className="wallet-symbol">🪙</span></button>
+          <button type="button" className="wallet-card wallet-diamonds item-press" onClick={onOpenWallet}><span><small>الماس</small><b>{formatNumber(profile.diamonds ?? 0)}</b></span><span className="wallet-symbol">💎</span></button>
         </section>
 
         <section className="quick-grid">
@@ -289,25 +305,45 @@ export default function MePage({
 
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap');
-        .me-page { position: relative; display: flex; flex: 1 1 auto; flex-direction: column; width: 100%; height: 100%; min-height: 0; max-height: 100%; overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding-bottom: calc(96px + env(safe-area-inset-bottom)); color: #334155; background: linear-gradient(180deg, #d3f9f2 0%, #f4fbf9 25%, #f8fafc 100%); font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
+        .me-page { position: relative; display: flex; flex: 1 1 auto; flex-direction: column; width: 100%; height: 100%; min-height: 0; max-height: 100%; overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding-bottom: calc(96px + env(safe-area-inset-bottom)); color: #334155; background: linear-gradient(180deg, #f8e7bd 0%, #fff8e9 24%, #fff 58%, #f7f7f7 100%); font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
         .me-topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 40; display: flex; justify-content: center; }
         .me-topbar-inner { width: 100%; max-width: 430px; height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; border-bottom: 1px solid rgba(203,213,225,.5); background: rgba(255,255,255,.85); box-shadow: 0 1px 5px rgba(15,23,42,.04); backdrop-filter: blur(12px); }
         .topbar-button { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 8px; border: 0; border-radius: 999px; background: transparent; color: #475569; }
         .topbar-button:hover { background: rgba(241,245,249,.7); }
         .topbar-title { color: #1e293b; font-size: 16px; font-weight: 700; letter-spacing: .02em; }
-        .me-shell { width: 100%; max-width: 430px; min-height: max-content; margin: 0 auto; padding: 80px 16px 28px; }
+        .me-shell { width: 100%; max-width: 430px; min-height: max-content; margin: 0 auto; padding: 70px 16px 28px; }
         .item-press:active { transform: scale(.98); transition: transform .1s ease; }
-        .profile-hero { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 20px; }
+        .profile-hero { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 14px; padding: 18px 12px 0; }
         .avatar-button { border: 0; background: transparent; padding: 0; margin-bottom: 12px; }
-        .avatar-ring { width: 100px; height: 100px; padding: 4px; border: 4px solid #fff; border-radius: 999px; background: #fff; box-shadow: 0 4px 14px rgba(15,23,42,.12); overflow: hidden; }
-        .profile-name { margin: 0 0 4px; color: #1e293b; font-size: 21px; line-height: 1.4; font-weight: 700; letter-spacing: .02em; }
-        .id-pill { display: flex; align-items: center; gap: 6px; padding: 2px 12px; border: 1px solid rgba(203,213,225,.55); border-radius: 999px; background: rgba(255,255,255,.6); color: #64748b; font-size: 12px; font-weight: 500; letter-spacing: .05em; }
-        .profile-stats { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; margin-top: 22px; padding: 0 14px; }
+        .avatar-ring { width: 104px; height: 104px; padding: 4px; border: 4px solid #fff; border-radius: 999px; background: linear-gradient(135deg,#f2c14e,#fff1b8,#d69b24); box-shadow: 0 5px 18px rgba(180,120,20,.25); overflow: hidden; }
+        .profile-name { margin: 0 0 4px; color: #4a3520; font-size: 21px; line-height: 1.4; font-weight: 700; letter-spacing: .02em; }
+        .id-pill { display: flex; align-items: center; gap: 6px; padding: 3px 12px; border: 1px solid rgba(201,157,64,.35); border-radius: 999px; background: rgba(255,255,255,.75); color: #8b6b39; font-size: 12px; font-weight: 500; letter-spacing: .05em; }
+        .id-flag { font-size: 13px; }
+        .profile-levels { display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 9px; }
+        .level-pill { display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 999px; font-size: 10px; font-weight: 800; }
+        .level-pill b { font-size: 12px; }
+        .level-wealth { color: #b06c20; background: #fff0d5; border: 1px solid #f1c47b; }
+        .level-charisma { color: #c45a36; background: #ffe5d9; border: 1px solid #f2b096; }
+        .profile-stats { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; margin-top: 18px; padding: 0 14px; }
         .stat-button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0 8px; border: 0; background: transparent; }
-        .stat-number { color: #1e293b; font-size: 19px; font-weight: 700; line-height: 1.4; }
-        .stat-label { color: #94a3b8; font-size: 11px; font-weight: 600; }
+        .stat-number { color: #5b4022; font-size: 19px; font-weight: 700; line-height: 1.4; }
+        .stat-label { color: #a9895d; font-size: 11px; font-weight: 600; }
         .visitor-lock { padding: 2px 8px; border-radius: 999px; background: #f59e0b; color: #fff; font-size: 10px; font-weight: 800; line-height: 1.5; }
         .stats-divider { width: 1px; height: 32px; margin: 3px auto 0; background: rgba(203,213,225,.7); }
+        .vip-banner { position: relative; display: flex; align-items: center; gap: 12px; min-height: 76px; margin: 0 0 14px; padding: 12px 14px; overflow: hidden; border-radius: 22px; background: linear-gradient(105deg,#f4c65d,#d89b2a 55%,#f8e2a2); box-shadow: 0 8px 20px rgba(190,135,32,.18); color: #6b4214; }
+        .vip-banner-art { display: flex; align-items: center; justify-content: center; width: 54px; height: 54px; border-radius: 18px; background: rgba(255,248,211,.55); color: #9a6815; font-size: 37px; }
+        .vip-banner-copy { display: flex; flex: 1; flex-direction: column; line-height: 1.15; }
+        .vip-banner-copy strong { font-size: 24px; letter-spacing: .08em; }
+        .vip-banner-copy span { margin-top: 4px; font-size: 10px; font-weight: 800; }
+        .vip-banner-button { padding: 8px 15px; border: 0; border-radius: 999px; background: #fff4c9; color: #956117; font-family: inherit; font-size: 11px; font-weight: 800; }
+        .wallet-cards { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin-bottom: 14px; }
+        .wallet-card { display: flex; align-items: center; justify-content: space-between; min-height: 76px; padding: 13px; border: 0; border-radius: 20px; color: #6a3f1e; font-family: inherit; text-align: right; box-shadow: 0 5px 14px rgba(120,80,30,.10); }
+        .wallet-card span:first-child { display: flex; flex-direction: column; gap: 4px; }
+        .wallet-card small { font-size: 11px; font-weight: 800; opacity: .85; }
+        .wallet-card b { font-size: 20px; line-height: 1; }
+        .wallet-coins { background: linear-gradient(135deg,#ffe49c,#f4b54d); }
+        .wallet-diamonds { background: linear-gradient(135deg,#ffd5db,#e9b6e9); color: #713c69; }
+        .wallet-symbol { font-size: 28px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.12)); }
         .quick-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; margin-bottom: 16px; padding: 16px 12px; border: 1px solid #f1f5f9; border-radius: 16px; background: #fff; box-shadow: 0 2px 10px rgba(15,23,42,.04); }
         .quick-card { display: flex; flex-direction: column; align-items: center; gap: 8px; border: 0; background: transparent; color: #475569; font-family: inherit; font-size: 11px; font-weight: 600; }
         .quick-icon { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 16px; }
