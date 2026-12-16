@@ -1,0 +1,1 @@
+const e=[{id:"general",label:"عامة",emoji:"✨"},{id:"celebrities",label:"مشاهير",emoji:"⭐"},{id:"cp",label:"CP",emoji:"💑"},{id:"countries",label:"الدول",emoji:"🌍"},{id:"luck",label:"الحظ",emoji:"🍀"},{id:"horoscope",label:"أبراج",emoji:"♈"},{id:"comedy",label:"فكاهة",emoji:"😂"},{id:"events",label:"الفعاليات",emoji:"⭐"}],i=[1,7,17,77,777];export{i as G,e as a};

@@ -1,0 +1,1 @@
+const i="/assets/privacy/private-person-icon.svg",o="مستخدم مخفي",A="هذا مستخدم خاص، لا يمكنك الدخول إلى ملفه الشخصي";function P(s,t){const n=(s==null?void 0:s.profile)??s,r=(n==null?void 0:n.userId)??(s==null?void 0:s.userId)??(s==null?void 0:s.senderId);return!!(n!=null&&n.isPrivateProfile&&(!t||String(r)!==String(t)))}export{o as P,i as a,A as b,P as i};
