@@ -71,6 +71,7 @@ import type * as profiles from "../profiles.js";
 import type * as pushNotifications from "../pushNotifications.js";
 import type * as pushNotificationsHelper from "../pushNotificationsHelper.js";
 import type * as pushSubscriptions from "../pushSubscriptions.js";
+import type * as r2 from "../r2.js";
 import type * as rechargeGifts from "../rechargeGifts.js";
 import type * as reelShare from "../reelShare.js";
 import type * as reels from "../reels.js";
@@ -189,6 +190,7 @@ declare const fullApi: ApiFromModules<{
   pushNotifications: typeof pushNotifications;
   pushNotificationsHelper: typeof pushNotificationsHelper;
   pushSubscriptions: typeof pushSubscriptions;
+  r2: typeof r2;
   rechargeGifts: typeof rechargeGifts;
   reelShare: typeof reelShare;
   reels: typeof reels;
