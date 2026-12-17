@@ -2087,4 +2087,16 @@ export default defineSchema({
     updatedAt: v.number(),
     updatedBy: v.id("users"),
   }),
+  r2Objects: defineTable({
+    userId: v.id("users"),
+    key: v.string(),
+    publicUrl: v.string(),
+    fileName: v.string(),
+    contentType: v.string(),
+    sizeBytes: v.number(),
+    purpose: v.string(),
+    createdAt: v.number(),
+  })
+    .index("by_user", ["userId"])
+    .index("by_user_purpose", ["userId", "purpose"]),
 });
