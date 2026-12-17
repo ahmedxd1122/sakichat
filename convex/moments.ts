@@ -38,7 +38,7 @@ export const getMoments = query({
             if (freshUrl) return freshUrl;
           }
           return img.url;
-        }))].filter(Boolean);
+        })))] .filter(Boolean);
         // friends-only visibility check
         if (moment.visibility === "friends" && userId && moment.userId !== userId) {
           const u1 = userId < moment.userId ? userId : moment.userId;
