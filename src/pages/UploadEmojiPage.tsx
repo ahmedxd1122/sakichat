@@ -4,6 +4,7 @@ import { useMutation, useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import { Id } from "../../convex/_generated/dataModel";
 import { toast } from "../lib/toast";
+import { useR2Upload } from "../lib/r2Upload";
 
 interface UploadEmojiPageProps {
   onBack: () => void;
@@ -17,6 +18,7 @@ export default function UploadEmojiPage({ onBack }: UploadEmojiPageProps) {
   const createVipEmoji = useMutation(api.roomEmojis.createVipEmoji);
   const deleteRoomEmoji = useMutation(api.roomEmojis.deleteRoomEmoji);
   const emojis = useQuery(api.roomEmojis.getRoomEmojis);
+  const { uploadFile: uploadR2File } = useR2Upload();
 
   const [activeTab, setActiveTab] = useState<EmojiTab>("normal");
 
@@ -66,16 +68,21 @@ export default function UploadEmojiPage({ onBack }: UploadEmojiPageProps) {
     setThumbnailPreview(URL.createObjectURL(file));
   };
 
-  const uploadFile = async (file: File) => {
-    const uploadUrl = await generateUploadUrl();
-    const res = await fetch(uploadUrl, {
-      method: "POST",
-      headers: { "Content-Type": file.type || "application/octet-stream" },
-      body: file,
-    });
-    if (!res.ok) throw new Error("فشل رفع الملف");
-    const { storageId } = await res.json();
-    return storageId;
+  const uploadAsset = async (file: File, purpose: string) => {
+    try {
+      const uploaded = await uploadR2File(file, purpose);
+      return { storageId: undefined, key: uploaded.key, url: uploaded.url };
+    } catch {
+      const uploadUrl = await generateUploadUrl();
+      const res = await fetch(uploadUrl, {
+        method: "POST",
+        headers: { "Content-Type": file.type || "application/octet-stream" },
+        body: file,
+      });
+      if (!res.ok) throw new Error("فشل رفع الملف");
+      const { storageId } = await res.json();
+      return { storageId, key: undefined, url: undefined };
+    }
   };
 
   const handleSaveNormal = async () => {
@@ -83,8 +90,8 @@ export default function UploadEmojiPage({ onBack }: UploadEmojiPageProps) {
     if (!imageFile) { toast.error("اختر صورة الإيموجي"); return; }
     setUploading(true);
     try {
-      const storageId = await uploadFile(imageFile);
-      await createRoomEmoji({ name: name.trim(), imageStorageId: storageId, isVipOnly });
+      const asset = await uploadAsset(imageFile, "room-emojis");
+      await createRoomEmoji({ name: name.trim(), imageStorageId: asset.storageId, imageR2Key: asset.key, imageR2Url: asset.url, isVipOnly });
       toast.success("تم إضافة الإيموجي بنجاح! 🎉");
       setName(""); setIsVipOnly(false); setImageFile(null); setImagePreview(null);
       if (fileInputRef.current) fileInputRef.current.value = "";
@@ -101,9 +108,17 @@ export default function UploadEmojiPage({ onBack }: UploadEmojiPageProps) {
     if (!thumbnailFile) { toast.error("اختر صورة مصغرة PNG"); return; }
     setUploadingVip(true);
     try {
-      const svgaStorageId = await uploadFile(svgaFile);
-      const thumbnailStorageId = await uploadFile(thumbnailFile);
-      await createVipEmoji({ name: vipName.trim(), svgaStorageId, thumbnailStorageId });
+      const svga = await uploadAsset(svgaFile, "room-emojis-svga");
+      const thumbnail = await uploadAsset(thumbnailFile, "room-emojis-thumbnails");
+      await createVipEmoji({
+        name: vipName.trim(),
+        svgaStorageId: svga.storageId,
+        svgaR2Key: svga.key,
+        svgaR2Url: svga.url,
+        thumbnailStorageId: thumbnail.storageId,
+        thumbnailR2Key: thumbnail.key,
+        thumbnailR2Url: thumbnail.url,
+      });
       toast.success("تم إضافة إيموجي VIP بنجاح! 👑");
       setVipName(""); setSvgaFile(null); setThumbnailFile(null); setThumbnailPreview(null);
       if (svgaInputRef.current) svgaInputRef.current.value = "";
