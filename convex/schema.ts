@@ -344,8 +344,10 @@ const roomTables = {
     roomId: v.id("rooms"),
     uploaderId: v.id("users"),
     name: v.string(),
-    audioStorageId: v.id("_storage"),
+    audioStorageId: v.optional(v.id("_storage")),
     audioUrl: v.optional(v.string()),
+    audioR2Key: v.optional(v.string()),
+    audioR2Url: v.optional(v.string()),
     duration: v.optional(v.number()),
     createdAt: v.number(),
   })

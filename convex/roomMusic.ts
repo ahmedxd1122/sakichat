@@ -23,7 +23,9 @@ export const uploadMusic = mutation({
   args: {
     roomId: v.id("rooms"),
     name: v.string(),
-    audioStorageId: v.id("_storage"),
+    audioStorageId: v.optional(v.id("_storage")),
+    audioR2Key: v.optional(v.string()),
+    audioR2Url: v.optional(v.string()),
     duration: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
@@ -35,12 +37,15 @@ export const uploadMusic = mutation({
       .withIndex("by_room_and_user", (q) => q.eq("roomId", args.roomId).eq("userId", userId))
       .unique();
     if (!member) throw new Error("يجب أن تكون عضواً في الغرفة");
-    const audioUrl = await ctx.storage.getUrl(args.audioStorageId);
+    if (!args.audioStorageId && !args.audioR2Url) throw new Error("لم يتم رفع الملف الصوتي");
+    const audioUrl = args.audioR2Url ?? (args.audioStorageId ? await ctx.storage.getUrl(args.audioStorageId) : undefined);
     return await ctx.db.insert("roomMusic", {
       uploaderId: userId,
       roomId: args.roomId,
       name: args.name,
       audioStorageId: args.audioStorageId,
+      audioR2Key: args.audioR2Key,
+      audioR2Url: args.audioR2Url,
       audioUrl: audioUrl ?? undefined,
       duration: args.duration,
       createdAt: Date.now(),
@@ -60,8 +65,8 @@ export const getRoomMusicList = query({
       .order("desc")
       .collect();
     return await Promise.all(tracks.map(async (t) => {
-      let audioUrl = t.audioUrl;
-      if (!audioUrl) audioUrl = await ctx.storage.getUrl(t.audioStorageId) ?? undefined;
+      let audioUrl = t.audioR2Url ?? t.audioUrl;
+      if (!audioUrl && t.audioStorageId) audioUrl = await ctx.storage.getUrl(t.audioStorageId) ?? undefined;
       return { ...t, audioUrl };
     }));
   },
@@ -79,8 +84,8 @@ export const getAllRoomMusic = query({
       .order("desc")
       .collect();
     return await Promise.all(tracks.map(async (t) => {
-      let audioUrl = t.audioUrl;
-      if (!audioUrl) audioUrl = await ctx.storage.getUrl(t.audioStorageId) ?? undefined;
+      let audioUrl = t.audioR2Url ?? t.audioUrl;
+      if (!audioUrl && t.audioStorageId) audioUrl = await ctx.storage.getUrl(t.audioStorageId) ?? undefined;
       const profile = await ctx.db.query("profiles")
         .withIndex("by_userId", (q) => q.eq("userId", t.uploaderId))
         .unique();
@@ -99,7 +104,7 @@ export const deleteMusic = mutation({
     const room = await ctx.db.get(args.roomId);
     const canDelete = track.uploaderId === userId || room?.ownerId === userId || await isOwnerOrAdmin(ctx, args.roomId, userId);
     if (!canDelete) throw new Error("ليس لديك صلاحية");
-    await ctx.storage.delete(track.audioStorageId);
+    if (track.audioStorageId) await ctx.storage.delete(track.audioStorageId);
     await ctx.db.delete(args.trackId);
   },
 });
@@ -120,8 +125,8 @@ export const playMusic = mutation({
     if (!canPlay) throw new Error("فقط مالك الغرفة والمشرف يمكنهم تشغيل الموسيقى 🎵");
     const track = await ctx.db.get(args.trackId);
     if (!track) throw new Error("المقطع غير موجود");
-    let audioUrl = track.audioUrl;
-    if (!audioUrl) audioUrl = await ctx.storage.getUrl(track.audioStorageId) ?? undefined;
+    let audioUrl = track.audioR2Url ?? track.audioUrl;
+    if (!audioUrl && track.audioStorageId) audioUrl = await ctx.storage.getUrl(track.audioStorageId) ?? undefined;
     const uploaderProfile = await ctx.db.query("profiles")
       .withIndex("by_userId", (q) => q.eq("userId", track.uploaderId))
       .unique();
