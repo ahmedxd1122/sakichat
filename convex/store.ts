@@ -126,9 +126,10 @@ export const getCustomGifts = query({
   handler: async (ctx) => {
     const gifts = (await ctx.db.query("customGifts").collect()).filter((gift) => gift.isActive !== false);
     return await Promise.all(gifts.map(async (gift) => {
-      const videoUrl = gift.videoUrl ?? await ctx.storage.getUrl(gift.videoStorageId) ?? undefined;
-      const thumbnailUrl = gift.thumbnailUrl ?? (gift.thumbnailStorageId ? await ctx.storage.getUrl(gift.thumbnailStorageId) ?? undefined : undefined);
-      return { ...gift, videoUrl, thumbnailUrl };
+      const videoUrl = gift.mediaR2Url ?? gift.videoUrl ?? (gift.videoStorageId ? await ctx.storage.getUrl(gift.videoStorageId) : undefined);
+      const thumbnailUrl = gift.thumbnailR2Url ?? gift.thumbnailUrl ?? (gift.thumbnailStorageId ? await ctx.storage.getUrl(gift.thumbnailStorageId) : undefined);
+      const soundUrl = gift.soundR2Url ?? gift.soundUrl ?? (gift.soundStorageId ? await ctx.storage.getUrl(gift.soundStorageId) : undefined);
+      return { ...gift, videoUrl, thumbnailUrl, soundUrl };
     }));
   },
 });

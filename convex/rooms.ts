@@ -844,8 +844,10 @@ export const clearChatBatch = internalMutation({
 
 export const createCustomGift = mutation({
   args: {
-    name: v.string(), price: v.number(), videoStorageId: v.id("_storage"),
-    thumbnailStorageId: v.optional(v.id("_storage")), soundStorageId: v.optional(v.id("_storage")),
+    name: v.string(), price: v.number(), videoStorageId: v.optional(v.id("_storage")),
+    mediaR2Key: v.optional(v.string()), mediaR2Url: v.optional(v.string()),
+    thumbnailStorageId: v.optional(v.id("_storage")), thumbnailR2Key: v.optional(v.string()), thumbnailR2Url: v.optional(v.string()),
+    soundStorageId: v.optional(v.id("_storage")), soundR2Key: v.optional(v.string()), soundR2Url: v.optional(v.string()),
     category: v.string(), mediaType: v.string(), showFullScreen: v.boolean(),
   },
   handler: async (ctx, args) => {
@@ -901,7 +903,8 @@ export const getLatestGlobalGiftEvent = query({
     let videoUrl: string | null = null;
     if (ev.customGiftId) {
       const gift = await ctx.db.get(ev.customGiftId);
-      if (gift?.videoStorageId) videoUrl = await ctx.storage.getUrl(gift.videoStorageId);
+      if (gift?.mediaR2Url) videoUrl = gift.mediaR2Url;
+      else if (gift?.videoStorageId) videoUrl = await ctx.storage.getUrl(gift.videoStorageId);
     }
     return { ...ev, videoUrl };
   },

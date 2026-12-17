@@ -3,6 +3,7 @@ import { useMutation } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import { toast } from "../lib/toast";
 import SVGAPlayer from "../components/SVGAPlayer";
+import { useR2Upload } from "../lib/r2Upload";
 
 interface UploadGiftPageProps {
   onBack: () => void;
@@ -46,8 +47,7 @@ export default function UploadGiftPage({ onBack }: UploadGiftPageProps) {
   const thumbInputRef = useRef<HTMLInputElement>(null);
   const soundInputRef = useRef<HTMLInputElement>(null);
 
-  // @ts-ignore
-  const generateUploadUrl = useMutation(api.rooms.generateUploadUrl);
+  const { uploadFile: uploadR2File } = useR2Upload();
   // @ts-ignore
   const createCustomGift = useMutation(api.rooms.createCustomGift);
 
@@ -112,33 +112,28 @@ export default function UploadGiftPage({ onBack }: UploadGiftPageProps) {
     if (mediaType === "video" && videoDuration > 15) { toast.error("مدة الفيديو يجب أن تكون 15 ثانية أو أقل"); return; }
     setUploading(true);
     try {
-      const uploadUrl = await generateUploadUrl();
-      // For SVGA, use application/octet-stream since browser may not know the MIME type
-      const contentType = mediaType === "svga" ? "application/octet-stream" : mediaFile.type;
-      const res = await fetch(uploadUrl, { method: "POST", headers: { "Content-Type": contentType }, body: mediaFile });
-      if (!res.ok) throw new Error("فشل رفع الملف");
-      const { storageId } = await res.json();
-
-      let thumbnailStorageId: string | undefined;
+      const uploadedMedia = await uploadR2File(mediaFile, "custom-gifts");
+      let thumbnailR2Key: string | undefined;
+      let thumbnailR2Url: string | undefined;
       if (thumbnailFile) {
-        const thumbUrl = await generateUploadUrl();
-        const thumbRes = await fetch(thumbUrl, { method: "POST", headers: { "Content-Type": thumbnailFile.type }, body: thumbnailFile });
-        if (thumbRes.ok) { const { storageId: tid } = await thumbRes.json(); thumbnailStorageId = tid; }
+        const uploadedThumbnail = await uploadR2File(thumbnailFile, "custom-gift-thumbnails");
+        thumbnailR2Key = uploadedThumbnail.key;
+        thumbnailR2Url = uploadedThumbnail.url;
       }
-
-      let soundStorageId: string | undefined;
+      let soundR2Key: string | undefined;
+      let soundR2Url: string | undefined;
       if (soundFile) {
-        const sUrl = await generateUploadUrl();
-        const sRes = await fetch(sUrl, { method: "POST", headers: { "Content-Type": soundFile.type }, body: soundFile });
-        if (sRes.ok) { const { storageId: sid } = await sRes.json(); soundStorageId = sid; }
+        const uploadedSound = await uploadR2File(soundFile, "custom-gift-sounds");
+        soundR2Key = uploadedSound.key;
+        soundR2Url = uploadedSound.url;
       }
 
       const finalCategory = isWeeklyStarGift ? "events" : category;
 
       await createCustomGift({
-        name: name.trim(), price: priceNum, videoStorageId: storageId,
-        thumbnailStorageId: thumbnailStorageId as any,
-        soundStorageId: soundStorageId as any,
+        name: name.trim(), price: priceNum,
+        mediaR2Key: uploadedMedia.key, mediaR2Url: uploadedMedia.url,
+        thumbnailR2Key, thumbnailR2Url, soundR2Key, soundR2Url,
         category: finalCategory, mediaType, showFullScreen,
       });
       toast.success("تم إضافة الهدية بنجاح! 🎉");
