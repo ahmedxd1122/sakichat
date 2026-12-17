@@ -11,6 +11,7 @@ import AiChatPanel from "../components/AiChatPanel";
 import SharedReelBubble from "../components/SharedReelBubble";
 import { useHardwareBack } from "../hooks/useHardwareBack";
 import { useLang } from "../hooks/useLang";
+import { useR2Upload } from "../lib/r2Upload";
 
 interface ChatPageProps {
   otherUserId: Id<"users">;
@@ -67,6 +68,7 @@ export default function ChatPage({ otherUserId, onBack, onViewProfile, onStartVi
   const submitReport = useMutation(api.userReports.reportBySakiId);
   const markAsRead = useMutation(api.messages.markAsRead);
   const generateUploadUrl = useMutation(api.messages.generateUploadUrl);
+  const { uploadFile } = useR2Upload();
   const setTyping = useMutation(api.typing.setTyping);
 
   const [text, setText] = useState("");
@@ -134,20 +136,29 @@ export default function ChatPage({ otherUserId, onBack, onViewProfile, onStartVi
     setUploadingMedia(true);
     setShowMediaSheet(false);
     try {
-      const uploadUrl = await generateUploadUrl();
-      const result = await fetch(uploadUrl, {
-        method: "POST",
-        headers: { "Content-Type": file.type || "application/octet-stream" },
-        body: file,
-      });
-      if (!result.ok) throw new Error("فشل رفع الملف إلى التخزين");
-      const payload = await result.json();
-      const storageId = payload?.storageId;
-      if (!storageId) throw new Error("لم يتم إرجاع معرف الملف");
+      let storageId: any = undefined;
+      let r2Key: string | undefined;
+      let r2Url: string | undefined;
+      try {
+        const uploaded = await uploadFile(file, "chat");
+        r2Key = uploaded.key;
+        r2Url = uploaded.url;
+      } catch {
+        const uploadUrl = await generateUploadUrl();
+        const result = await fetch(uploadUrl, {
+          method: "POST",
+          headers: { "Content-Type": file.type || "application/octet-stream" },
+          body: file,
+        });
+        if (!result.ok) throw new Error("فشل رفع الملف إلى التخزين");
+        const payload = await result.json();
+        storageId = payload?.storageId;
+        if (!storageId) throw new Error("لم يتم إرجاع معرف الملف");
+      }
       if (type === "image") {
-        await sendImage({ receiverId: otherUserId, imageStorageId: storageId });
+        await sendImage({ receiverId: otherUserId, imageStorageId: storageId, imageR2Key: r2Key, imageR2Url: r2Url });
       } else {
-        await sendVideo({ receiverId: otherUserId, videoStorageId: storageId });
+        await sendVideo({ receiverId: otherUserId, videoStorageId: storageId, videoR2Key: r2Key, videoR2Url: r2Url });
       }
       toast.success(lang === "en" ? "Media sent" : "تم إرسال الوسائط");
     } catch (e: any) {
@@ -187,13 +198,23 @@ export default function ChatPage({ otherUserId, onBack, onViewProfile, onStartVi
         return;
       }
       try {
-        const uploadUrl = await generateUploadUrl();
-        const res = await fetch(uploadUrl, { method: "POST", headers: { "Content-Type": audioBlob.type || "audio/webm" }, body: audioBlob });
-        if (!res.ok) throw new Error("فشل رفع التسجيل الصوتي");
-        const payload = await res.json();
-        const storageId = payload?.storageId;
-        if (!storageId) throw new Error("لم يتم حفظ التسجيل الصوتي");
-        await sendVoice({ receiverId: otherUserId, voiceStorageId: storageId, voiceDuration: duration });
+        let storageId: any = undefined;
+        let voiceR2Key: string | undefined;
+        let voiceR2Url: string | undefined;
+        try {
+          const audioFile = new File([audioBlob], `voice-${Date.now()}.webm`, { type: audioBlob.type || "audio/webm" });
+          const uploaded = await uploadFile(audioFile, "chat-voice");
+          voiceR2Key = uploaded.key;
+          voiceR2Url = uploaded.url;
+        } catch {
+          const uploadUrl = await generateUploadUrl();
+          const res = await fetch(uploadUrl, { method: "POST", headers: { "Content-Type": audioBlob.type || "audio/webm" }, body: audioBlob });
+          if (!res.ok) throw new Error("فشل رفع التسجيل الصوتي");
+          const payload = await res.json();
+          storageId = payload?.storageId;
+          if (!storageId) throw new Error("لم يتم حفظ التسجيل الصوتي");
+        }
+        await sendVoice({ receiverId: otherUserId, voiceStorageId: storageId, voiceR2Key, voiceR2Url, voiceDuration: duration });
       } catch (e: any) {
         toast.error(e.message);
       }
@@ -202,7 +223,7 @@ export default function ChatPage({ otherUserId, onBack, onViewProfile, onStartVi
     mediaRecorderRef.current.stream.getTracks().forEach((t) => t.stop());
     setIsRecording(false);
     if (recordingTimerRef.current) clearInterval(recordingTimerRef.current);
-  }, [isRecording, recordingDuration, otherUserId, sendVoice, generateUploadUrl, lang]);
+  }, [isRecording, recordingDuration, otherUserId, sendVoice, generateUploadUrl, uploadFile, lang]);
 
   useEffect(() => () => {
     if (recordingTimerRef.current) clearInterval(recordingTimerRef.current);

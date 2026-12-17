@@ -124,9 +124,12 @@ export const getDirectMessages = query({
     const all = [...sent, ...received].sort((a, b) => a.createdAt - b.createdAt);
     return await Promise.all(all.map(async (msg) => {
       let imageUrl, videoUrl, voiceUrl;
-      if (msg.imageStorageId) imageUrl = await ctx.storage.getUrl(msg.imageStorageId) ?? undefined;
-      if (msg.videoStorageId) videoUrl = await ctx.storage.getUrl(msg.videoStorageId) ?? undefined;
-      if (msg.voiceStorageId) voiceUrl = await ctx.storage.getUrl(msg.voiceStorageId) ?? undefined;
+      if (msg.imageR2Url) imageUrl = msg.imageR2Url;
+      else if (msg.imageStorageId) imageUrl = await ctx.storage.getUrl(msg.imageStorageId) ?? undefined;
+      if (msg.videoR2Url) videoUrl = msg.videoR2Url;
+      else if (msg.videoStorageId) videoUrl = await ctx.storage.getUrl(msg.videoStorageId) ?? undefined;
+      if (msg.voiceR2Url) voiceUrl = msg.voiceR2Url;
+      else if (msg.voiceStorageId) voiceUrl = await ctx.storage.getUrl(msg.voiceStorageId) ?? undefined;
       return { ...msg, imageUrl, videoUrl, voiceUrl };
     }));
   },
@@ -152,7 +155,7 @@ export const sendDirectMessage = mutation({
 });
 
 export const sendDirectImage = mutation({
-  args: { receiverId: v.id("users"), imageStorageId: v.id("_storage") },
+  args: { receiverId: v.id("users"), imageStorageId: v.optional(v.id("_storage")), imageR2Key: v.optional(v.string()), imageR2Url: v.optional(v.string()) },
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) throw new Error("غير مصرح");
@@ -160,7 +163,8 @@ export const sendDirectImage = mutation({
     if (iBlocked) throw new Error("لقد قمت بحظر هذا المستخدم");
     const theyBlocked = await ctx.db.query("chatBlocks").withIndex("by_blocker_and_blocked", (q) => q.eq("blockerId", args.receiverId).eq("blockedId", userId)).unique();
     if (theyBlocked) throw new Error("لا يمكنك إرسال رسائل لهذا المستخدم");
-    await ctx.db.insert("directMessages", { senderId: userId, receiverId: args.receiverId, content: "📷 صورة", type: "image", imageStorageId: args.imageStorageId, isRead: false, createdAt: Date.now() });
+    if (!args.imageStorageId && !args.imageR2Url) throw new Error("لم يتم رفع الصورة");
+    await ctx.db.insert("directMessages", { senderId: userId, receiverId: args.receiverId, content: "📷 صورة", type: "image", imageStorageId: args.imageStorageId, imageR2Key: args.imageR2Key, imageR2Url: args.imageR2Url, isRead: false, createdAt: Date.now() });
     const senderProfile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", userId)).unique();
     await ctx.scheduler.runAfter(0, internal.pushNotificationsHelper.notifyDirectMessage, {
       receiverId: args.receiverId, senderId: userId, senderName: senderProfile?.name ?? "مستخدم", content: "📷 صورة", type: "image",
@@ -169,7 +173,7 @@ export const sendDirectImage = mutation({
 });
 
 export const sendDirectVideo = mutation({
-  args: { receiverId: v.id("users"), videoStorageId: v.id("_storage") },
+  args: { receiverId: v.id("users"), videoStorageId: v.optional(v.id("_storage")), videoR2Key: v.optional(v.string()), videoR2Url: v.optional(v.string()) },
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) throw new Error("غير مصرح");
@@ -177,7 +181,8 @@ export const sendDirectVideo = mutation({
     if (iBlocked) throw new Error("لقد قمت بحظر هذا المستخدم");
     const theyBlocked = await ctx.db.query("chatBlocks").withIndex("by_blocker_and_blocked", (q) => q.eq("blockerId", args.receiverId).eq("blockedId", userId)).unique();
     if (theyBlocked) throw new Error("لا يمكنك إرسال رسائل لهذا المستخدم");
-    await ctx.db.insert("directMessages", { senderId: userId, receiverId: args.receiverId, content: "🎥 فيديو", type: "video", videoStorageId: args.videoStorageId, isRead: false, createdAt: Date.now() });
+    if (!args.videoStorageId && !args.videoR2Url) throw new Error("لم يتم رفع الفيديو");
+    await ctx.db.insert("directMessages", { senderId: userId, receiverId: args.receiverId, content: "🎥 فيديو", type: "video", videoStorageId: args.videoStorageId, videoR2Key: args.videoR2Key, videoR2Url: args.videoR2Url, isRead: false, createdAt: Date.now() });
     const senderProfile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", userId)).unique();
     await ctx.scheduler.runAfter(0, internal.pushNotificationsHelper.notifyDirectMessage, {
       receiverId: args.receiverId, senderId: userId, senderName: senderProfile?.name ?? "مستخدم", content: "🎥 فيديو", type: "video",
@@ -186,7 +191,7 @@ export const sendDirectVideo = mutation({
 });
 
 export const sendDirectVoice = mutation({
-  args: { receiverId: v.id("users"), voiceStorageId: v.id("_storage"), voiceDuration: v.number() },
+  args: { receiverId: v.id("users"), voiceStorageId: v.optional(v.id("_storage")), voiceR2Key: v.optional(v.string()), voiceR2Url: v.optional(v.string()), voiceDuration: v.number() },
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) throw new Error("غير مصرح");
@@ -194,7 +199,8 @@ export const sendDirectVoice = mutation({
     if (iBlocked) throw new Error("لقد قمت بحظر هذا المستخدم");
     const theyBlocked = await ctx.db.query("chatBlocks").withIndex("by_blocker_and_blocked", (q) => q.eq("blockerId", args.receiverId).eq("blockedId", userId)).unique();
     if (theyBlocked) throw new Error("لا يمكنك إرسال رسائل لهذا المستخدم");
-    await ctx.db.insert("directMessages", { senderId: userId, receiverId: args.receiverId, content: "🎤 رسالة صوتية", type: "voice", voiceStorageId: args.voiceStorageId, voiceDuration: args.voiceDuration, isRead: false, createdAt: Date.now() });
+    if (!args.voiceStorageId && !args.voiceR2Url) throw new Error("لم يتم رفع التسجيل الصوتي");
+    await ctx.db.insert("directMessages", { senderId: userId, receiverId: args.receiverId, content: "🎤 رسالة صوتية", type: "voice", voiceStorageId: args.voiceStorageId, voiceR2Key: args.voiceR2Key, voiceR2Url: args.voiceR2Url, voiceDuration: args.voiceDuration, isRead: false, createdAt: Date.now() });
     const senderProfile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", userId)).unique();
     await ctx.scheduler.runAfter(0, internal.pushNotificationsHelper.notifyDirectMessage, {
       receiverId: args.receiverId, senderId: userId, senderName: senderProfile?.name ?? "مستخدم", content: "🎤 رسالة صوتية", type: "voice",
