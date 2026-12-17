@@ -101,17 +101,9 @@ export default function RoomSettingsPage({ roomId, onBack }: RoomSettingsPagePro
       let coverStorageId: any = undefined;
       let coverR2Key: string | undefined;
       let coverR2Url: string | undefined;
-      try {
-        const uploaded = await uploadR2File(file, "room-covers");
-        coverR2Key = uploaded.key;
-        coverR2Url = uploaded.url;
-      } catch {
-        const postUrl = await generateUploadUrl();
-        const result = await fetch(postUrl, { method: "POST", headers: { "Content-Type": file.type }, body: file });
-        if (!result.ok) throw new Error("فشل رفع الغلاف");
-        const payload = await result.json();
-        coverStorageId = payload?.storageId;
-      }
+      const uploaded = await uploadR2File(file, "room-covers");
+      coverR2Key = uploaded.key;
+      coverR2Url = uploaded.url;
       await updateRoom({ roomId, coverStorageId, coverR2Key, coverR2Url });
       toast.success("تم التحديث بنجاح");
     } catch (e) { toast.error("فشل الرفع"); }
@@ -126,17 +118,9 @@ export default function RoomSettingsPage({ roomId, onBack }: RoomSettingsPagePro
       let bgStorageId: any = undefined;
       let bgR2Key: string | undefined;
       let bgR2Url: string | undefined;
-      try {
-        const uploaded = await uploadR2File(file, "room-backgrounds");
-        bgR2Key = uploaded.key;
-        bgR2Url = uploaded.url;
-      } catch {
-        const postUrl = await generateUploadUrl();
-        const result = await fetch(postUrl, { method: "POST", headers: { "Content-Type": file.type }, body: file });
-        if (!result.ok) throw new Error("فشل رفع الخلفية");
-        const payload = await result.json();
-        bgStorageId = payload?.storageId;
-      }
+      const uploaded = await uploadR2File(file, "room-backgrounds");
+      bgR2Key = uploaded.key;
+      bgR2Url = uploaded.url;
       await updateRoom({ roomId, bgStorageId, bgR2Key, bgR2Url });
       toast.success("تم تحديث الخلفية");
     } catch (e) { toast.error("فشل الرفع"); }

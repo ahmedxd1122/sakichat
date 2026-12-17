@@ -139,22 +139,9 @@ export default function ChatPage({ otherUserId, onBack, onViewProfile, onStartVi
       let storageId: any = undefined;
       let r2Key: string | undefined;
       let r2Url: string | undefined;
-      try {
-        const uploaded = await uploadFile(file, "chat");
-        r2Key = uploaded.key;
-        r2Url = uploaded.url;
-      } catch {
-        const uploadUrl = await generateUploadUrl();
-        const result = await fetch(uploadUrl, {
-          method: "POST",
-          headers: { "Content-Type": file.type || "application/octet-stream" },
-          body: file,
-        });
-        if (!result.ok) throw new Error("فشل رفع الملف إلى التخزين");
-        const payload = await result.json();
-        storageId = payload?.storageId;
-        if (!storageId) throw new Error("لم يتم إرجاع معرف الملف");
-      }
+      const uploaded = await uploadFile(file, "chat");
+      r2Key = uploaded.key;
+      r2Url = uploaded.url;
       if (type === "image") {
         await sendImage({ receiverId: otherUserId, imageStorageId: storageId, imageR2Key: r2Key, imageR2Url: r2Url });
       } else {
@@ -201,19 +188,10 @@ export default function ChatPage({ otherUserId, onBack, onViewProfile, onStartVi
         let storageId: any = undefined;
         let voiceR2Key: string | undefined;
         let voiceR2Url: string | undefined;
-        try {
-          const audioFile = new File([audioBlob], `voice-${Date.now()}.webm`, { type: audioBlob.type || "audio/webm" });
-          const uploaded = await uploadFile(audioFile, "chat-voice");
-          voiceR2Key = uploaded.key;
-          voiceR2Url = uploaded.url;
-        } catch {
-          const uploadUrl = await generateUploadUrl();
-          const res = await fetch(uploadUrl, { method: "POST", headers: { "Content-Type": audioBlob.type || "audio/webm" }, body: audioBlob });
-          if (!res.ok) throw new Error("فشل رفع التسجيل الصوتي");
-          const payload = await res.json();
-          storageId = payload?.storageId;
-          if (!storageId) throw new Error("لم يتم حفظ التسجيل الصوتي");
-        }
+        const audioFile = new File([audioBlob], `voice-${Date.now()}.webm`, { type: audioBlob.type || "audio/webm" });
+        const uploaded = await uploadFile(audioFile, "chat-voice");
+        voiceR2Key = uploaded.key;
+        voiceR2Url = uploaded.url;
         await sendVoice({ receiverId: otherUserId, voiceStorageId: storageId, voiceR2Key, voiceR2Url, voiceDuration: duration });
       } catch (e: any) {
         toast.error(e.message);

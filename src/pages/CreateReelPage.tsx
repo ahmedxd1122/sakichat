@@ -37,17 +37,9 @@ export default function CreateReelPage({ onBack, onSuccess }: CreateReelPageProp
       let videoR2Key = undefined;
       let videoR2Url = undefined;
       if (selectedVideo) {
-        try {
-          const uploaded = await uploadFile(selectedVideo, "reels");
-          videoR2Key = uploaded.key;
-          videoR2Url = uploaded.url;
-        } catch {
-          const uploadUrl = await generateUploadUrl();
-          const result = await fetch(uploadUrl, { method: "POST", headers: { "Content-Type": selectedVideo.type }, body: selectedVideo });
-          if (!result.ok) throw new Error("فشل رفع الفيديو");
-          const { storageId } = await result.json();
-          videoStorageId = storageId;
-        }
+        const uploaded = await uploadFile(selectedVideo, "reels");
+        videoR2Key = uploaded.key;
+        videoR2Url = uploaded.url;
       }
       await createReel({ caption: caption.trim(), videoStorageId, videoR2Key, videoR2Url });
       toast.success("تم نشر الريل! 🎬");

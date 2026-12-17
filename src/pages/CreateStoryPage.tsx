@@ -67,21 +67,9 @@ export default function CreateStoryPage({ onBack, onSuccess }: CreateStoryPagePr
       let mediaR2Key = undefined;
       let mediaR2Url = undefined;
       if (selectedFile) {
-        try {
-          const uploaded = await uploadFile(selectedFile, "stories");
-          mediaR2Key = uploaded.key;
-          mediaR2Url = uploaded.url;
-        } catch {
-          const uploadUrl = await generateUploadUrl();
-          const result = await fetch(uploadUrl, {
-            method: "POST",
-            headers: { "Content-Type": selectedFile.type },
-            body: selectedFile,
-          });
-          if (!result.ok) throw new Error("فشل رفع الملف");
-          const { storageId } = await result.json();
-          mediaStorageId = storageId;
-        }
+        const uploaded = await uploadFile(selectedFile, "stories");
+        mediaR2Key = uploaded.key;
+        mediaR2Url = uploaded.url;
       }
       await createStory({
         type: storyType,

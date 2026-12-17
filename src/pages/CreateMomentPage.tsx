@@ -82,20 +82,8 @@ export default function CreateMomentPage({ onBack, onSuccess }: CreateMomentPage
       const imageR2Urls: string[] = [];
       
       for (const file of selectedFiles) {
-        try {
-          const uploaded = await uploadR2File(file, "moments");
-          imageR2Urls.push(uploaded.url);
-        } catch {
-          const uploadUrl = await generateUploadUrl();
-          const result = await fetch(uploadUrl, {
-            method: "POST",
-            headers: { "Content-Type": file.type },
-            body: file,
-          });
-          if (!result.ok) throw new Error("فشل رفع إحدى الصور");
-          const { storageId } = await result.json();
-          imageStorageIds.push(storageId);
-        }
+        const uploaded = await uploadR2File(file, "moments");
+        imageR2Urls.push(uploaded.url);
       }
 
       await createMoment({
