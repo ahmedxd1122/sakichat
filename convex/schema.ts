@@ -1117,6 +1117,8 @@ export default defineSchema({
     content: v.optional(v.string()),
     imageStorageId: v.optional(v.id("_storage")),
     imageUrl: v.optional(v.string()),
+    imageR2Url: v.optional(v.string()),
+    imageR2Urls: v.optional(v.array(v.string())),
     images: v.optional(v.array(v.object({ storageId: v.id("_storage"), url: v.optional(v.string()) }))),
     videoStorageId: v.optional(v.id("_storage")),
     videoUrl: v.optional(v.string()),

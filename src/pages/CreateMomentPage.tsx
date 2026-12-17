@@ -3,6 +3,7 @@ import React, { useState, useRef } from "react";
 import { useMutation, useAction, useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import { toast } from "../lib/toast";
+import { useR2Upload } from "../lib/r2Upload";
 
 interface CreateMomentPageProps {
   onBack: () => void;
@@ -20,6 +21,7 @@ export default function CreateMomentPage({ onBack, onSuccess }: CreateMomentPage
   const generateCaption = useAction(api.ai.generateMomentCaption);
   const myFriends = useQuery(api.friends.getMyFriends);
   const profile = useQuery(api.profiles.getMyProfile);
+  const { uploadFile: uploadR2File } = useR2Upload();
   const isPro1 = Boolean(profile?.isVip && Number(profile?.vipLevel ?? 0) >= 1);
 
   const [content, setContent] = useState("");
@@ -77,22 +79,29 @@ export default function CreateMomentPage({ onBack, onSuccess }: CreateMomentPage
     setLoading(true);
     try {
       const imageStorageIds = [];
+      const imageR2Urls: string[] = [];
       
       for (const file of selectedFiles) {
-        const uploadUrl = await generateUploadUrl();
-        const result = await fetch(uploadUrl, {
-          method: "POST",
-          headers: { "Content-Type": file.type },
-          body: file,
-        });
-        if (!result.ok) throw new Error("فشل رفع إحدى الصور");
-        const { storageId } = await result.json();
-        imageStorageIds.push(storageId);
+        try {
+          const uploaded = await uploadR2File(file, "moments");
+          imageR2Urls.push(uploaded.url);
+        } catch {
+          const uploadUrl = await generateUploadUrl();
+          const result = await fetch(uploadUrl, {
+            method: "POST",
+            headers: { "Content-Type": file.type },
+            body: file,
+          });
+          if (!result.ok) throw new Error("فشل رفع إحدى الصور");
+          const { storageId } = await result.json();
+          imageStorageIds.push(storageId);
+        }
       }
 
       await createMoment({
         content: content.trim(),
         imageStorageIds,
+        imageR2Urls,
         hashtags,
         visibility,
       });

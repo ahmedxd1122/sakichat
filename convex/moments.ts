@@ -21,7 +21,7 @@ export const getMoments = query({
           if (freshAvatarUrl) avatarUrl = freshAvatarUrl;
         }
         
-        let imageUrl = moment.imageUrl;
+        let imageUrl = moment.imageR2Url ?? moment.imageUrl;
         if (moment.imageStorageId) {
           const freshImageUrl = await ctx.storage.getUrl(moment.imageStorageId);
           if (freshImageUrl) imageUrl = freshImageUrl;
@@ -32,13 +32,13 @@ export const getMoments = query({
           images = [{ storageId: moment.imageStorageId, url: imageUrl }];
         }
         
-        const resolvedImages = await Promise.all(images.map(async (img) => {
+        const resolvedImages = [...(moment.imageR2Urls ?? []), ...(await Promise.all(images.map(async (img) => {
           if (img.storageId) {
             const freshUrl = await ctx.storage.getUrl(img.storageId);
             if (freshUrl) return freshUrl;
           }
           return img.url;
-        }));
+        }))].filter(Boolean);
         // friends-only visibility check
         if (moment.visibility === "friends" && userId && moment.userId !== userId) {
           const u1 = userId < moment.userId ? userId : moment.userId;
@@ -69,6 +69,7 @@ export const createMoment = mutation({
     content: v.string(),
     imageStorageId: v.optional(v.id("_storage")),
     imageStorageIds: v.optional(v.array(v.id("_storage"))),
+    imageR2Urls: v.optional(v.array(v.string())),
     hashtags: v.optional(v.array(v.string())),
     visibility: v.optional(v.union(v.literal("public"), v.literal("friends"))),
   },
@@ -87,6 +88,8 @@ export const createMoment = mutation({
       userId, 
       content: args.content, 
       imageStorageId: imageStorageIds[0] ?? undefined,
+      imageR2Url: args.imageR2Urls?.[0],
+      imageR2Urls: args.imageR2Urls,
       images: images.length > 0 ? images : undefined,
       hashtags: args.hashtags ?? [],
       visibility: args.visibility ?? "public",
