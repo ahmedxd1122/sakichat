@@ -1,4 +1,4 @@
-name: Deploy Saki Web App
+name: Deploy Multaqana Web App
 
 on:
   push:
