@@ -66,8 +66,8 @@ export const listRooms = query({
     const result = await Promise.all(rooms.map(async (room) => {
       const ownerProfileCandidates = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", room.ownerId)).order("desc").take(1);
       const ownerProfile = ownerProfileCandidates[0];
-      const coverUrl = await resolveUrl(ctx, room.coverUrl, room.coverStorageId);
-      const bgImageUrl = await resolveUrl(ctx, room.bgImageUrl, room.bgStorageId);
+      const coverUrl = room.coverR2Url ?? await resolveUrl(ctx, room.coverUrl, room.coverStorageId);
+      const bgImageUrl = room.bgR2Url ?? await resolveUrl(ctx, room.bgImageUrl, room.bgStorageId);
       const ownerAvatarUrl = await resolveUrl(ctx, ownerProfile?.avatarUrl, ownerProfile?.avatarStorageId);
       const todayCoins = room.todayCoinsDate === today ? (room.todayCoins ?? 0) : 0;
       return {
@@ -109,8 +109,8 @@ export const getRoom = query({
     if (!room) return null;
     const ownerProfileCandidates = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", room.ownerId)).order("desc").take(1);
     const ownerProfile = ownerProfileCandidates[0];
-    const coverUrl = await resolveUrl(ctx, room.coverUrl, room.coverStorageId);
-    const bgImageUrl = await resolveUrl(ctx, room.bgImageUrl, room.bgStorageId);
+    const coverUrl = room.coverR2Url ?? await resolveUrl(ctx, room.coverUrl, room.coverStorageId);
+    const bgImageUrl = room.bgR2Url ?? await resolveUrl(ctx, room.bgImageUrl, room.bgStorageId);
     return { ...room, coverUrl, bgImageUrl, ownerName: ownerProfile?.name ?? "مجهول", ownerIsVip: ownerProfile?.isVip ?? false };
   },
 });
@@ -147,7 +147,7 @@ export const generateUploadUrl = mutation({
 export const createRoom = mutation({
   args: {
     name: v.string(), description: v.optional(v.string()), country: v.string(),
-    coverUrl: v.optional(v.string()), coverStorageId: v.optional(v.id("_storage")),
+    coverUrl: v.optional(v.string()), coverStorageId: v.optional(v.id("_storage")), coverR2Key: v.optional(v.string()), coverR2Url: v.optional(v.string()),
     tags: v.optional(v.array(v.string())), roomTheme: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
@@ -160,7 +160,7 @@ export const createRoom = mutation({
     const roomNumericId = await generateRoomNumericId(ctx);
     const roomId = await ctx.db.insert("rooms", {
       name: args.name, description: args.description, ownerId: userId,
-      country: args.country, coverUrl: args.coverUrl, coverStorageId: args.coverStorageId,
+      country: args.country, coverUrl: args.coverUrl, coverStorageId: args.coverStorageId, coverR2Key: args.coverR2Key, coverR2Url: args.coverR2Url,
       isLive: true, memberCount: 1, maxSeats: 8, isFeatured: false,
       tags: args.tags, roomNumericId, totalCoinsSpent: 0,
       roomTheme: args.roomTheme, createdAt: Date.now(),
@@ -183,8 +183,8 @@ export const updateRoom = mutation({
   args: {
     roomId: v.id("rooms"), name: v.optional(v.string()), description: v.optional(v.string()),
     country: v.optional(v.string()), coverUrl: v.optional(v.string()),
-    coverStorageId: v.optional(v.id("_storage")), bgColor: v.optional(v.string()),
-    bgStorageId: v.optional(v.id("_storage")),     maxSeats: v.optional(v.number()),
+    coverStorageId: v.optional(v.id("_storage")), coverR2Key: v.optional(v.string()), coverR2Url: v.optional(v.string()), bgColor: v.optional(v.string()),
+    bgStorageId: v.optional(v.id("_storage")), bgR2Key: v.optional(v.string()), bgR2Url: v.optional(v.string()),     maxSeats: v.optional(v.number()),
     roomTheme: v.optional(v.string()),
     bgPresetKey: v.optional(v.string()),
     removeBg: v.optional(v.boolean()),
@@ -207,10 +207,12 @@ export const updateRoom = mutation({
     if (args.country !== undefined) patch.country = args.country;
     if (args.coverUrl !== undefined) patch.coverUrl = args.coverUrl;
     if (args.coverStorageId !== undefined) patch.coverStorageId = args.coverStorageId;
+    if (args.coverR2Key !== undefined) patch.coverR2Key = args.coverR2Key;
+    if (args.coverR2Url !== undefined) patch.coverR2Url = args.coverR2Url;
     if (args.bgColor !== undefined) { patch.bgColor = args.bgColor; patch.bgStorageId = undefined; patch.bgImageUrl = undefined; patch.bgPresetKey = undefined; }
     if (args.bgStorageId !== undefined) {
       const bgUrl = await ctx.storage.getUrl(args.bgStorageId);
-      patch.bgStorageId = args.bgStorageId; patch.bgImageUrl = bgUrl ?? undefined; patch.bgColor = undefined; patch.bgPresetKey = undefined;
+      patch.bgStorageId = args.bgStorageId; patch.bgR2Key = args.bgR2Key; patch.bgR2Url = args.bgR2Url; patch.bgImageUrl = bgUrl ?? undefined; patch.bgColor = undefined; patch.bgPresetKey = undefined;
     }
     if (args.bgPresetKey !== undefined) {
       patch.bgPresetKey = args.bgPresetKey || undefined;

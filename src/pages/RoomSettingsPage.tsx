@@ -4,6 +4,7 @@ import { useQuery, useMutation } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import { Id } from "../../convex/_generated/dataModel";
 import { toast } from "../lib/toast";
+import { useR2Upload } from "../lib/r2Upload";
 
 interface RoomSettingsPageProps {
   roomId: Id<"rooms">;
@@ -57,6 +58,7 @@ export default function RoomSettingsPage({ roomId, onBack }: RoomSettingsPagePro
   const unbanMember = useMutation(api.rooms.unbanMember);
   const setAdminRole = useMutation(api.rooms.setAdminRole);
   const generateUploadUrl = useMutation(api.rooms.generateUploadUrl);
+  const { uploadFile: uploadR2File } = useR2Upload();
 
   const [subPage, setSubPage] = useState<SubPage>(null);
   const [uploading, setUploading] = useState(false);
@@ -96,10 +98,21 @@ export default function RoomSettingsPage({ roomId, onBack }: RoomSettingsPagePro
     if (!file) return;
     setUploading(true);
     try {
-      const postUrl = await generateUploadUrl();
-      const result = await fetch(postUrl, { method: "POST", headers: { "Content-Type": file.type }, body: file });
-      const { storageId } = await result.json();
-      await updateRoom({ roomId, coverStorageId: storageId });
+      let coverStorageId: any = undefined;
+      let coverR2Key: string | undefined;
+      let coverR2Url: string | undefined;
+      try {
+        const uploaded = await uploadR2File(file, "room-covers");
+        coverR2Key = uploaded.key;
+        coverR2Url = uploaded.url;
+      } catch {
+        const postUrl = await generateUploadUrl();
+        const result = await fetch(postUrl, { method: "POST", headers: { "Content-Type": file.type }, body: file });
+        if (!result.ok) throw new Error("فشل رفع الغلاف");
+        const payload = await result.json();
+        coverStorageId = payload?.storageId;
+      }
+      await updateRoom({ roomId, coverStorageId, coverR2Key, coverR2Url });
       toast.success("تم التحديث بنجاح");
     } catch (e) { toast.error("فشل الرفع"); }
     finally { setUploading(false); }
@@ -110,10 +123,21 @@ export default function RoomSettingsPage({ roomId, onBack }: RoomSettingsPagePro
     if (!file) return;
     setUploadingBg(true);
     try {
-      const postUrl = await generateUploadUrl();
-      const result = await fetch(postUrl, { method: "POST", headers: { "Content-Type": file.type }, body: file });
-      const { storageId } = await result.json();
-      await updateRoom({ roomId, bgStorageId: storageId });
+      let bgStorageId: any = undefined;
+      let bgR2Key: string | undefined;
+      let bgR2Url: string | undefined;
+      try {
+        const uploaded = await uploadR2File(file, "room-backgrounds");
+        bgR2Key = uploaded.key;
+        bgR2Url = uploaded.url;
+      } catch {
+        const postUrl = await generateUploadUrl();
+        const result = await fetch(postUrl, { method: "POST", headers: { "Content-Type": file.type }, body: file });
+        if (!result.ok) throw new Error("فشل رفع الخلفية");
+        const payload = await result.json();
+        bgStorageId = payload?.storageId;
+      }
+      await updateRoom({ roomId, bgStorageId, bgR2Key, bgR2Url });
       toast.success("تم تحديث الخلفية");
     } catch (e) { toast.error("فشل الرفع"); }
     finally { setUploadingBg(false); }
