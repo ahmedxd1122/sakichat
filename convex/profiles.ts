@@ -15,6 +15,12 @@ export const createProfile = mutation({
     country: v.string(),
     gender: v.union(v.literal("male"), v.literal("female")),
     avatarUrl: v.optional(v.string()),
+    avatarR2Key: v.optional(v.string()),
+    avatarR2Url: v.optional(v.string()),
+    coverR2Key: v.optional(v.string()),
+    coverR2Url: v.optional(v.string()),
+    profileBgR2Key: v.optional(v.string()),
+    profileBgR2Url: v.optional(v.string()),
     avatarStorageId: v.optional(v.id("_storage")),
     referralCode: v.optional(v.string()),
   },
@@ -172,18 +178,18 @@ export const getMyProfile = query({
     const profileCandidates = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", userId)).order("desc").take(1);
     const profile = profileCandidates[0];
     if (!profile) return null;
-    let avatarUrl = profile.avatarUrl;
+    let avatarUrl = (profile as any).avatarR2Url ?? profile.avatarUrl;
     if (profile.avatarStorageId) {
       const freshAvatarUrl = await ctx.storage.getUrl(profile.avatarStorageId);
       if (freshAvatarUrl) avatarUrl = freshAvatarUrl;
     }
-    let coverUrl = profile.coverUrl;
+    let coverUrl = (profile as any).coverR2Url ?? profile.coverUrl;
     if (profile.coverStorageId) {
       const freshCoverUrl = await ctx.storage.getUrl(profile.coverStorageId);
       if (freshCoverUrl) coverUrl = freshCoverUrl;
     }
     const bgId = (profile as any).profileBgStorageId;
-    const profileBgUrl = bgId ? (await ctx.storage.getUrl(bgId) ?? undefined) : (profile as any).profileBgUrl;
+    const profileBgUrl = (profile as any).profileBgR2Url ?? (bgId ? (await ctx.storage.getUrl(bgId) ?? undefined) : (profile as any).profileBgUrl);
     let sakiIdIconUrl = (profile as any).sakiIdIconUrl;
     const iconStorageId = (profile as any).sakiIdIconStorageId;
     if (iconStorageId && !sakiIdIconUrl) sakiIdIconUrl = await ctx.storage.getUrl(iconStorageId) ?? undefined;
@@ -234,12 +240,12 @@ export const getProfileByUserId = query({
         isPrivateProfile: true,
       } as any;
     }
-    let avatarUrl = profile.avatarUrl;
+    let avatarUrl = (profile as any).avatarR2Url ?? profile.avatarUrl;
     if (profile.avatarStorageId) {
       const freshAvatarUrl = await ctx.storage.getUrl(profile.avatarStorageId);
       if (freshAvatarUrl) avatarUrl = freshAvatarUrl;
     }
-    let coverUrl = profile.coverUrl;
+    let coverUrl = (profile as any).coverR2Url ?? profile.coverUrl;
     if (profile.coverStorageId) {
       const freshCoverUrl = await ctx.storage.getUrl(profile.coverStorageId);
       if (freshCoverUrl) coverUrl = freshCoverUrl;
@@ -293,7 +299,7 @@ export const getProfileBySakiId = query({
         isPrivateProfile: true,
       } as any;
     }
-    let avatarUrl = profile.avatarUrl;
+    let avatarUrl = (profile as any).avatarR2Url ?? profile.avatarUrl;
     if (profile.avatarStorageId && !avatarUrl) avatarUrl = await ctx.storage.getUrl(profile.avatarStorageId) ?? undefined;
     let sakiIdIconUrl = (profile as any).sakiIdIconUrl;
     const iconStorageId = (profile as any).sakiIdIconStorageId;
@@ -310,6 +316,8 @@ export const updateProfile = mutation({
     gender: v.optional(v.union(v.literal("male"), v.literal("female"))),
     avatarUrl: v.optional(v.string()),
     avatarStorageId: v.optional(v.id("_storage")),
+    avatarR2Key: v.optional(v.string()),
+    avatarR2Url: v.optional(v.string()),
     coverUrl: v.optional(v.string()),
     isPrivateProfile: v.optional(v.boolean()),
     hideRoomPresence: v.optional(v.boolean()),
@@ -334,14 +342,15 @@ export const generateAvatarUploadUrl = mutation({
 });
 
 export const updateAvatar = mutation({
-  args: { avatarStorageId: v.id("_storage") },
+  args: { avatarStorageId: v.optional(v.id("_storage")), avatarR2Key: v.optional(v.string()), avatarR2Url: v.optional(v.string()) },
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) throw new Error("غير مصرح");
     const profile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", userId)).unique();
     if (!profile) throw new Error("الملف الشخصي غير موجود");
-    const url = await ctx.storage.getUrl(args.avatarStorageId);
-    await ctx.db.patch(profile._id, { avatarStorageId: args.avatarStorageId, avatarUrl: url ?? undefined });
+    if (!args.avatarStorageId && !args.avatarR2Url) throw new Error("لم يتم رفع الصورة");
+    const url = args.avatarR2Url ?? (args.avatarStorageId ? await ctx.storage.getUrl(args.avatarStorageId) : undefined);
+    await ctx.db.patch(profile._id, { avatarStorageId: args.avatarStorageId, avatarR2Key: args.avatarR2Key, avatarR2Url: args.avatarR2Url, avatarUrl: url ?? undefined });
     return profile._id;
   },
 });
@@ -356,14 +365,15 @@ export const generateCoverUploadUrl = mutation({
 });
 
 export const updateCover = mutation({
-  args: { coverStorageId: v.id("_storage") },
+  args: { coverStorageId: v.optional(v.id("_storage")), coverR2Key: v.optional(v.string()), coverR2Url: v.optional(v.string()) },
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) throw new Error("غير مصرح");
     const profile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", userId)).unique();
     if (!profile) throw new Error("الملف الشخصي غير موجود");
-    const url = await ctx.storage.getUrl(args.coverStorageId);
-    await ctx.db.patch(profile._id, { coverStorageId: args.coverStorageId, coverUrl: url ?? undefined });
+    if (!args.coverStorageId && !args.coverR2Url) throw new Error("لم يتم رفع الغلاف");
+    const url = args.coverR2Url ?? (args.coverStorageId ? await ctx.storage.getUrl(args.coverStorageId) : undefined);
+    await ctx.db.patch(profile._id, { coverStorageId: args.coverStorageId, coverR2Key: args.coverR2Key, coverR2Url: args.coverR2Url, coverUrl: url ?? undefined });
     return profile._id;
   },
 });
@@ -378,14 +388,15 @@ export const generateProfileBgUploadUrl = mutation({
 });
 
 export const updateProfileBg = mutation({
-  args: { profileBgStorageId: v.id("_storage") },
+  args: { profileBgStorageId: v.optional(v.id("_storage")), profileBgR2Key: v.optional(v.string()), profileBgR2Url: v.optional(v.string()) },
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) throw new Error("غير مصرح");
     const profile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", userId)).unique();
     if (!profile) throw new Error("الملف الشخصي غير موجود");
-    const url = await ctx.storage.getUrl(args.profileBgStorageId);
-    await ctx.db.patch(profile._id, { profileBgStorageId: args.profileBgStorageId, profileBgUrl: url ?? undefined });
+    if (!args.profileBgStorageId && !args.profileBgR2Url) throw new Error("لم يتم رفع الخلفية");
+    const url = args.profileBgR2Url ?? (args.profileBgStorageId ? await ctx.storage.getUrl(args.profileBgStorageId) : undefined);
+    await ctx.db.patch(profile._id, { profileBgStorageId: args.profileBgStorageId, profileBgR2Key: args.profileBgR2Key, profileBgR2Url: args.profileBgR2Url, profileBgUrl: url ?? undefined });
     return profile._id;
   },
 });

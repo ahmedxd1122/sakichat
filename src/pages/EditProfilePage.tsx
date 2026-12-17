@@ -3,6 +3,7 @@ import { useMutation, useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import { toast } from "../lib/toast";
 import { ARAB_COUNTRIES } from "../data/countries";
+import { useR2Upload } from "../lib/r2Upload";
 
 interface EditProfilePageProps {
   onBack: () => void;
@@ -12,6 +13,7 @@ export default function EditProfilePage({ onBack }: EditProfilePageProps) {
   const profile = useQuery(api.profiles.getMyProfile);
   const updateProfile = useMutation(api.profiles.updateProfile);
   const generateAvatarUploadUrl = useMutation(api.profiles.generateAvatarUploadUrl);
+  const { uploadFile: uploadR2File } = useR2Upload();
 
   const [name, setName] = useState("");
   const [bio, setBio] = useState("");
@@ -57,21 +59,31 @@ export default function EditProfilePage({ onBack }: EditProfilePageProps) {
     setLoading(true);
     try {
       let avatarStorageId = undefined;
+      let avatarR2Key = undefined;
+      let avatarR2Url = undefined;
       if (selectedFile) {
-        const uploadUrl = await generateAvatarUploadUrl();
-        const result = await fetch(uploadUrl, {
-          method: "POST",
-          headers: { "Content-Type": selectedFile.type },
-          body: selectedFile,
-        });
-        if (!result.ok) throw new Error("فشل رفع الصورة");
-        const { storageId } = await result.json();
-        avatarStorageId = storageId;
+        try {
+          const uploaded = await uploadR2File(selectedFile, "avatars");
+          avatarR2Key = uploaded.key;
+          avatarR2Url = uploaded.url;
+        } catch {
+          const uploadUrl = await generateAvatarUploadUrl();
+          const result = await fetch(uploadUrl, {
+            method: "POST",
+            headers: { "Content-Type": selectedFile.type },
+            body: selectedFile,
+          });
+          if (!result.ok) throw new Error("فشل رفع الصورة");
+          const { storageId } = await result.json();
+          avatarStorageId = storageId;
+        }
       }
       await updateProfile({
         name: name.trim(),
         bio: bio.trim(),
         avatarStorageId,
+        avatarR2Key,
+        avatarR2Url,
       });
       toast.success("تم تحديث الملف الشخصي ✅");
       onBack();
