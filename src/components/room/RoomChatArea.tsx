@@ -226,11 +226,11 @@ const MessageItem = memo(function MessageItem({ m, isMe, members, membersMap, on
     <div className="flex items-end gap-1.5">
       <div className="flex-shrink-0 self-end w-8 h-8 rounded-full overflow-hidden flex items-center justify-center"
         style={{ background: "linear-gradient(135deg,#16a34a,#0f766e)", border: "2px solid rgba(134,239,172,0.75)", boxShadow: "0 0 12px rgba(34,197,94,0.35)" }}>
-        <img src="/saki-icon.png" alt="نظام ساكي" className="w-full h-full object-cover" />
+        <img src="/saki-icon.png" alt="نظام ملتقانا" className="w-full h-full object-cover" />
       </div>
       <div className="flex flex-col gap-0.5 items-start max-w-[86%]">
         <div className="flex items-center gap-1.5">
-          <span className="text-[10px] font-black" style={{ color: "#86efac" }}>نظام ساكي</span>
+          <span className="text-[10px] font-black" style={{ color: "#86efac" }}>نظام ملتقانا</span>
           <span className="text-[8px] px-1.5 py-0.5 rounded-full font-bold" style={{ color: "#bbf7d0", background: "rgba(34,197,94,0.18)", border: "1px solid rgba(134,239,172,0.3)" }}>رسالة النظام</span>
         </div>
         <div className="rounded-2xl rounded-bl-sm px-3 py-2 text-[10px] leading-relaxed"

@@ -1,6 +1,6 @@
 {
   "appId": "saki.chat.co",
-  "appName": "Saki",
+  "appName": "ملتقانا",
   "webDir": "dist",
   "bundledWebRuntime": false,
   "android": {

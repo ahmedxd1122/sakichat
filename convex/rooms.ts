@@ -68,7 +68,7 @@ export const listRooms = query({
       const ownerProfile = ownerProfileCandidates[0];
       const coverUrl = room.coverR2Url ?? await resolveUrl(ctx, room.coverUrl, room.coverStorageId);
       const bgImageUrl = room.bgR2Url ?? await resolveUrl(ctx, room.bgImageUrl, room.bgStorageId);
-      const ownerAvatarUrl = await resolveUrl(ctx, ownerProfile?.avatarUrl, ownerProfile?.avatarStorageId);
+      const ownerAvatarUrl = await resolveUrl(ctx, ownerProfile?.avatarR2Url ?? ownerProfile?.avatarUrl, ownerProfile?.avatarStorageId);
       const todayCoins = room.todayCoinsDate === today ? (room.todayCoins ?? 0) : 0;
       return {
         ...room, coverUrl, bgImageUrl,
@@ -656,8 +656,8 @@ export const sendCustomGift = mutation({
     if (!profile || (profile.goldCoins ?? 0) < total) throw new Error("رصيد غير كافٍ");
     const receiverProfile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", args.receiverId)).unique();
     const receiverName = receiverProfile?.name ?? "مستخدم";
-    const senderAvatarUrl = await resolveUrl(ctx, profile.avatarUrl, profile.avatarStorageId);
-    const receiverAvatarUrl = await resolveUrl(ctx, receiverProfile?.avatarUrl, receiverProfile?.avatarStorageId);
+    const senderAvatarUrl = await resolveUrl(ctx, profile.avatarR2Url ?? profile.avatarUrl, profile.avatarStorageId);
+    const receiverAvatarUrl = await resolveUrl(ctx, receiverProfile?.avatarR2Url ?? receiverProfile?.avatarUrl, receiverProfile?.avatarStorageId);
     let giftImageUrl: string | undefined;
     if (gift.thumbnailStorageId) giftImageUrl = await ctx.storage.getUrl(gift.thumbnailStorageId) ?? undefined;
     let videoUrl: string | undefined;
@@ -790,7 +790,7 @@ export const getLeaderboard = query({
 
     return await Promise.all(sorted.map(async ([userId, data], i) => {
       const profile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", userId as any)).unique();
-      const avatarUrl = await resolveUrl(ctx, data.senderAvatarUrl ?? profile?.avatarUrl, profile?.avatarStorageId);
+      const avatarUrl = await resolveUrl(ctx, data.senderAvatarUrl ?? profile?.avatarR2Url ?? profile?.avatarUrl, profile?.avatarStorageId);
       return {
         rank: i + 1, userId,
         name: profile?.name ?? data.senderName ?? "مجهول",
@@ -996,13 +996,13 @@ export const getLatestGiftEvent = query({
     if (!senderAvatarUrl) {
       const senderProfileCandidates = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", ev.senderId)).order("desc").take(1);
       const senderProfile = senderProfileCandidates[0];
-      senderAvatarUrl = await resolveUrl(ctx, senderProfile?.avatarUrl, senderProfile?.avatarStorageId);
+      senderAvatarUrl = await resolveUrl(ctx, senderProfile?.avatarR2Url ?? senderProfile?.avatarUrl, senderProfile?.avatarStorageId);
     }
     let receiverAvatarUrl = ev.receiverAvatarUrl;
     if (!receiverAvatarUrl) {
       const receiverProfileCandidates = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", ev.receiverId)).order("desc").take(1);
       const receiverProfile = receiverProfileCandidates[0];
-      receiverAvatarUrl = await resolveUrl(ctx, receiverProfile?.avatarUrl, receiverProfile?.avatarStorageId);
+      receiverAvatarUrl = await resolveUrl(ctx, receiverProfile?.avatarR2Url ?? receiverProfile?.avatarUrl, receiverProfile?.avatarStorageId);
     }
     return { ...ev, videoUrl, svgaUrl, giftImageUrl, senderAvatarUrl, receiverAvatarUrl, mediaType, soundUrl };
   },
@@ -1223,7 +1223,7 @@ export const getRoomMembers = query({
 
     return await Promise.all(members.map(async (member) => {
       const profile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", member.userId)).unique();
-      const avatarUrl = await resolveUrl(ctx, profile?.avatarUrl, profile?.avatarStorageId);
+      const avatarUrl = await resolveUrl(ctx, profile?.avatarR2Url ?? profile?.avatarUrl, profile?.avatarStorageId);
       const effectiveRole = room && room.ownerId === member.userId ? "owner" : member.role;
 
       // جلب seatSkin

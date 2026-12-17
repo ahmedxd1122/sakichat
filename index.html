@@ -8,16 +8,16 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 
-    <title>ساكي</title>
-    <meta name="description" content="تواصل • ترفيه • مجتمع - غرف الصوت العربية" />
-    <meta name="theme-color" content="#ff6a00" />
+    <title>ملتقانا</title>
+    <meta name="description" content="تواصل • ترفيه • مجتمع - غرف الدردشة الصوتية العربية" />
+    <meta name="theme-color" content="#5b21b6" />
     <meta name="format-detection" content="telephone=no" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="ساكي" />
-    <meta name="application-name" content="ساكي" />
-    <meta name="msapplication-TileColor" content="#ff6a00" />
+    <meta name="apple-mobile-web-app-title" content="ملتقانا" />
+    <meta name="application-name" content="ملتقانا" />
+    <meta name="msapplication-TileColor" content="#5b21b6" />
     <meta name="msapplication-TileImage" content="/saki-icon.png" />
 
     <!-- PWA Manifest -->
@@ -39,7 +39,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 
     <!-- Open Graph -->
-    <meta property="og:title" content="ساكي - غرف الصوت العربية" />
+    <meta property="og:title" content="ملتقانا - غرف الدردشة الصوتية العربية" />
     <meta property="og:description" content="تواصل • ترفيه • مجتمع" />
     <meta property="og:image" content="/og-preview.png" />
     <meta property="og:type" content="website" />
@@ -102,7 +102,7 @@
   <body>
     <!-- Native splash: shows instantly, hidden by JS after React mounts -->
     <div id="native-splash">
-        <img src="/saki-icon.png" alt="ساكي" />
+        <img src="/saki-icon.png" alt="ملتقانا" />
       <div class="dots">
         <div class="dot"></div>
         <div class="dot"></div>
@@ -114,7 +114,7 @@
     <script type="module" src="/src/main.tsx"></script>
 
     <script>
-      // Saki startup diagnostics: never reload automatically. Capture the real
+      // Multaqana startup diagnostics: never reload automatically. Capture the real
       // bootstrap error and show it on the splash when React/plugin startup stalls.
       (function () {
         var splash = document.getElementById('native-splash');
@@ -135,7 +135,7 @@
         }
         function formatDetails() {
           var report = {
-            app: 'Saki Chat',
+            app: 'Multaqana',
             url: location.href,
             platform: navigator.userAgent,
             online: navigator.onLine,
