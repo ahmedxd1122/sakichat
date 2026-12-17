@@ -4,6 +4,7 @@ import { useMutation, useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import { toast } from "../lib/toast";
 import SVGAPlayer, { isSvgaUrl } from "../components/SVGAPlayer";
+import { useR2Upload } from "../lib/r2Upload";
 
 type ItemType = "frame" | "entry" | "cp" | "bubble" | "seat_skin";
 type FrameAccessType = "normal" | "cp" | "vip" | "aristocracy" | "superadmin";
@@ -120,7 +121,7 @@ export default function UploadStoreItemPage({ onBack }: UploadStoreItemPageProps
   const frameThumbnailRef = useRef<HTMLInputElement>(null);
 
   const myProfile = useQuery(api.profiles.getMyProfile);
-  const generateUploadUrl = useMutation(api.store.generateUploadUrl);
+  const { uploadFile: uploadR2File } = useR2Upload();
   const createStoreItem = useMutation(api.store.createStoreItem);
 
   const resetType = (t: ItemType) => {
@@ -206,25 +207,22 @@ export default function UploadStoreItemPage({ onBack }: UploadStoreItemPageProps
     }
     setUploading(true);
     try {
-      const uploadUrl = await generateUploadUrl();
-      const isSvgaFile = file.name.toLowerCase().endsWith(".svga");
-      const contentType = isSvgaFile ? "application/octet-stream" : file.type;
-      const result = await fetch(uploadUrl, { method: "POST", headers: { "Content-Type": contentType }, body: file });
-      const json = await result.json();
-      if (!result.ok) throw new Error("فشل رفع الملف");
-      if (!json.storageId) throw new Error("فشل الحصول على معرف الملف من الخادم");
+      const contentType = file.name.toLowerCase().endsWith(".svga") ? "application/octet-stream" : file.type;
+      const uploadedMedia = await uploadR2File(file, "store-items");
+      const mediaR2Key = uploadedMedia.key;
+      const mediaR2Url = uploadedMedia.url;
 
       const storeType = selectedType;
       const isFrameTypeLocal = selectedType === "frame";
       const isEntryTypeLocal = selectedType === "entry";
 
-      let thumbnailStorageId: string | undefined;
       const thumbFileToUpload = isEntryTypeLocal ? thumbnailFile : ((isFrameTypeLocal || selectedType === "cp") ? frameThumbnailFile : (isSeatSkinType ? frameThumbnailFile : null));
+      let thumbnailR2Key: string | undefined;
+      let thumbnailR2Url: string | undefined;
       if (thumbFileToUpload) {
-        const thumbUrl = await generateUploadUrl();
-        const thumbResult = await fetch(thumbUrl, { method: "POST", headers: { "Content-Type": thumbFileToUpload.type }, body: thumbFileToUpload });
-        const thumbJson = await thumbResult.json();
-        if (thumbResult.ok) thumbnailStorageId = thumbJson.storageId;
+        const uploadedThumb = await uploadR2File(thumbFileToUpload, "store-thumbnails");
+        thumbnailR2Key = uploadedThumb.key;
+        thumbnailR2Url = uploadedThumb.url;
       }
 
       let mediaType: string | undefined;
@@ -276,8 +274,10 @@ export default function UploadStoreItemPage({ onBack }: UploadStoreItemPageProps
         name: name.trim(),
         price: priceNum,
         durationDays: durationDays ? parseInt(durationDays) : undefined,
-        mediaStorageId: json.storageId,
-        thumbnailStorageId: thumbnailStorageId as any,
+        mediaR2Key,
+        mediaR2Url,
+        thumbnailR2Key,
+        thumbnailR2Url,
         frameScale: isFrameTypeLocal ? frameScale : undefined,
         mediaType,
         isVipFrame: extraArgs.isVipFrame,

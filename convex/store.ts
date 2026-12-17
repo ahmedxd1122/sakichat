@@ -9,8 +9,12 @@ export const createStoreItem = mutation({
     name: v.string(),
     price: v.number(),
     durationDays: v.optional(v.number()),
-    mediaStorageId: v.id("_storage"),
+    mediaStorageId: v.optional(v.id("_storage")),
+    mediaR2Key: v.optional(v.string()),
+    mediaR2Url: v.optional(v.string()),
     thumbnailStorageId: v.optional(v.id("_storage")),
+    thumbnailR2Key: v.optional(v.string()),
+    thumbnailR2Url: v.optional(v.string()),
     frameScale: v.optional(v.number()),
     mediaType: v.optional(v.string()),
     isVipFrame: v.optional(v.boolean()),
@@ -30,18 +34,22 @@ export const createStoreItem = mutation({
     if (!userId) throw new Error("غير مصرح");
     const profile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", userId)).unique();
     if (!profile?.isSuperAdmin) throw new Error("هذه الميزة للمدير فقط");
-    const mediaUrl = await ctx.storage.getUrl(args.mediaStorageId);
-    const thumbnailUrl = args.thumbnailStorageId
+    const mediaUrl = args.mediaR2Url ?? (args.mediaStorageId ? await ctx.storage.getUrl(args.mediaStorageId) : undefined);
+    const thumbnailUrl = args.thumbnailR2Url ?? (args.thumbnailStorageId
       ? (await ctx.storage.getUrl(args.thumbnailStorageId)) ?? undefined
-      : undefined;
+      : undefined);
     return await ctx.db.insert("storeItems", {
       type: args.type,
       name: args.name,
       price: args.price,
       durationDays: args.durationDays,
       mediaStorageId: args.mediaStorageId,
+      mediaR2Key: args.mediaR2Key,
+      mediaR2Url: args.mediaR2Url,
       mediaUrl: mediaUrl ?? undefined,
       thumbnailStorageId: args.thumbnailStorageId,
+      thumbnailR2Key: args.thumbnailR2Key,
+      thumbnailR2Url: args.thumbnailR2Url,
       thumbnailUrl,
       isActive: true,
       frameScale: args.frameScale,
