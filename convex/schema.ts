@@ -1143,6 +1143,8 @@ export default defineSchema({
     userId: v.id("users"),
     videoStorageId: v.optional(v.id("_storage")),
     videoUrl: v.optional(v.string()),
+    videoR2Key: v.optional(v.string()),
+    videoR2Url: v.optional(v.string()),
     thumbnailStorageId: v.optional(v.id("_storage")),
     thumbnailUrl: v.optional(v.string()),
     caption: v.optional(v.string()),

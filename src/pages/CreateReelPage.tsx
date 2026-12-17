@@ -2,6 +2,7 @@ import { useState, useRef } from "react";
 import { useMutation } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import { toast } from "../lib/toast";
+import { useR2Upload } from "../lib/r2Upload";
 
 interface CreateReelPageProps {
   onBack: () => void;
@@ -11,6 +12,7 @@ interface CreateReelPageProps {
 export default function CreateReelPage({ onBack, onSuccess }: CreateReelPageProps) {
   const createReel = useMutation(api.reels.createReel);
   const generateUploadUrl = useMutation(api.reels.generateReelUploadUrl);
+  const { uploadFile } = useR2Upload();
 
   const [caption, setCaption] = useState("");
   const [selectedVideo, setSelectedVideo] = useState<File | null>(null);
@@ -32,14 +34,22 @@ export default function CreateReelPage({ onBack, onSuccess }: CreateReelPageProp
     setLoading(true);
     try {
       let videoStorageId = undefined;
+      let videoR2Key = undefined;
+      let videoR2Url = undefined;
       if (selectedVideo) {
-        const uploadUrl = await generateUploadUrl();
-        const result = await fetch(uploadUrl, { method: "POST", headers: { "Content-Type": selectedVideo.type }, body: selectedVideo });
-        if (!result.ok) throw new Error("فشل رفع الفيديو");
-        const { storageId } = await result.json();
-        videoStorageId = storageId;
+        try {
+          const uploaded = await uploadFile(selectedVideo, "reels");
+          videoR2Key = uploaded.key;
+          videoR2Url = uploaded.url;
+        } catch {
+          const uploadUrl = await generateUploadUrl();
+          const result = await fetch(uploadUrl, { method: "POST", headers: { "Content-Type": selectedVideo.type }, body: selectedVideo });
+          if (!result.ok) throw new Error("فشل رفع الفيديو");
+          const { storageId } = await result.json();
+          videoStorageId = storageId;
+        }
       }
-      await createReel({ caption: caption.trim(), videoStorageId });
+      await createReel({ caption: caption.trim(), videoStorageId, videoR2Key, videoR2Url });
       toast.success("تم نشر الريل! 🎬");
       onSuccess();
     } catch (e: any) {

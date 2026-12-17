@@ -14,7 +14,7 @@ export const getReels = query({
         const profile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", reel.userId)).unique();
         let avatarUrl = profile?.avatarUrl;
         if (profile?.avatarStorageId && !avatarUrl) avatarUrl = await ctx.storage.getUrl(profile.avatarStorageId) ?? undefined;
-        let videoUrl = reel.videoUrl;
+        let videoUrl = reel.videoR2Url ?? reel.videoUrl;
         if (reel.videoStorageId && !videoUrl) videoUrl = await ctx.storage.getUrl(reel.videoStorageId) ?? undefined;
         let vipConfig = null;
         if (profile?.isVip && profile.vipLevel) {
@@ -47,7 +47,7 @@ export const getReelsByFollowing = query({
         const profile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", reel.userId)).unique();
         let avatarUrl = profile?.avatarUrl;
         if (profile?.avatarStorageId && !avatarUrl) avatarUrl = await ctx.storage.getUrl(profile.avatarStorageId) ?? undefined;
-        let videoUrl = reel.videoUrl;
+        let videoUrl = reel.videoR2Url ?? reel.videoUrl;
         if (reel.videoStorageId && !videoUrl) videoUrl = await ctx.storage.getUrl(reel.videoStorageId) ?? undefined;
         let vipConfig = null;
         if (profile?.isVip && profile.vipLevel) {
@@ -64,6 +64,8 @@ export const createReel = mutation({
     caption: v.string(),
     videoStorageId: v.optional(v.id("_storage")),
     videoUrl: v.optional(v.string()),
+    videoR2Key: v.optional(v.string()),
+    videoR2Url: v.optional(v.string()),
     thumbnailUrl: v.optional(v.string()),
     hashtags: v.optional(v.array(v.string())),
   },
@@ -78,6 +80,7 @@ export const createReel = mutation({
     await ctx.db.insert("reels", {
       userId, caption: args.caption,
       videoStorageId: args.videoStorageId, videoUrl: args.videoUrl,
+      videoR2Key: args.videoR2Key, videoR2Url: args.videoR2Url,
       thumbnailUrl: args.thumbnailUrl,
       hashtags: args.hashtags ?? [],
       likes: 0, likedBy: [],
@@ -195,7 +198,7 @@ export const shareReelToDM = mutation({
     const theyBlocked = await ctx.db.query("chatBlocks").withIndex("by_blocker_and_blocked", (q) => q.eq("blockerId", args.receiverId).eq("blockedId", userId)).unique();
     if (theyBlocked) throw new Error("لا يمكنك إرسال رسائل لهذا المستخدم");
     // Get video URL
-    let videoUrl = reel.videoUrl;
+    let videoUrl = reel.videoR2Url ?? reel.videoUrl;
     if (reel.videoStorageId && !videoUrl) videoUrl = await ctx.storage.getUrl(reel.videoStorageId) ?? undefined;
     await ctx.db.insert("directMessages", {
       senderId: userId, receiverId: args.receiverId,
