@@ -42,6 +42,7 @@ jobs:
         env:
           VITE_BASE_PATH: /sakichat/
           VITE_CONVEX_URL: https://hidden-gazelle-464.convex.cloud
+          VITE_AGORA_APP_ID: 4b664dfc2da24731a4b4c70f221cf599
         run: pnpm build
 
       - name: Add SPA fallback
