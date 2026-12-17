@@ -51,17 +51,9 @@ export default function CreateRoomPage({ onBack, onSuccess }: CreateRoomPageProp
       let coverR2Key: string | undefined;
       let coverR2Url: string | undefined;
       if (coverFile) {
-        try {
-          const uploaded = await uploadR2File(coverFile, "room-covers");
-          coverR2Key = uploaded.key;
-          coverR2Url = uploaded.url;
-        } catch {
-          const uploadUrl = await generateUploadUrl();
-          const result = await fetch(uploadUrl, { method: "POST", headers: { "Content-Type": coverFile.type }, body: coverFile });
-          const json = await result.json();
-          if (!result.ok) throw new Error("فشل رفع الصورة");
-          coverStorageId = json.storageId;
-        }
+        const uploaded = await uploadR2File(coverFile, "room-covers");
+        coverR2Key = uploaded.key;
+        coverR2Url = uploaded.url;
       }
       const roomId = await createRoom({
         name: name.trim(),

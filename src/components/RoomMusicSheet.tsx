@@ -63,17 +63,9 @@ export default function RoomMusicSheet({ roomId, isOwner, activeMusicUrl, active
       let storageId: any = undefined;
       let audioR2Key: string | undefined;
       let audioR2Url: string | undefined;
-      try {
-        const uploaded = await uploadFile(file, "room-music");
-        audioR2Key = uploaded.key;
-        audioR2Url = uploaded.url;
-      } catch {
-        const uploadUrl = await generateUrl();
-        const res = await fetch(uploadUrl, { method: "POST", headers: { "Content-Type": file.type }, body: file });
-        if (!res.ok) throw new Error("فشل رفع الملف الصوتي");
-        const payload = await res.json();
-        storageId = payload?.storageId;
-      }
+      const uploaded = await uploadFile(file, "room-music");
+      audioR2Key = uploaded.key;
+      audioR2Url = uploaded.url;
       const name = file.name.replace(/\.[^/.]+$/, "");
       await uploadMusic({ roomId, name, audioStorageId: storageId, audioR2Key, audioR2Url });
       toast.success("تم رفع الموسيقى ✅");

@@ -62,21 +62,9 @@ export default function EditProfilePage({ onBack }: EditProfilePageProps) {
       let avatarR2Key = undefined;
       let avatarR2Url = undefined;
       if (selectedFile) {
-        try {
-          const uploaded = await uploadR2File(selectedFile, "avatars");
-          avatarR2Key = uploaded.key;
-          avatarR2Url = uploaded.url;
-        } catch {
-          const uploadUrl = await generateAvatarUploadUrl();
-          const result = await fetch(uploadUrl, {
-            method: "POST",
-            headers: { "Content-Type": selectedFile.type },
-            body: selectedFile,
-          });
-          if (!result.ok) throw new Error("فشل رفع الصورة");
-          const { storageId } = await result.json();
-          avatarStorageId = storageId;
-        }
+        const uploaded = await uploadR2File(selectedFile, "avatars");
+        avatarR2Key = uploaded.key;
+        avatarR2Url = uploaded.url;
       }
       await updateProfile({
         name: name.trim(),

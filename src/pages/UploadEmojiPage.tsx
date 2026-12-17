@@ -69,20 +69,8 @@ export default function UploadEmojiPage({ onBack }: UploadEmojiPageProps) {
   };
 
   const uploadAsset = async (file: File, purpose: string) => {
-    try {
-      const uploaded = await uploadR2File(file, purpose);
-      return { storageId: undefined, key: uploaded.key, url: uploaded.url };
-    } catch {
-      const uploadUrl = await generateUploadUrl();
-      const res = await fetch(uploadUrl, {
-        method: "POST",
-        headers: { "Content-Type": file.type || "application/octet-stream" },
-        body: file,
-      });
-      if (!res.ok) throw new Error("فشل رفع الملف");
-      const { storageId } = await res.json();
-      return { storageId, key: undefined, url: undefined };
-    }
+    const uploaded = await uploadR2File(file, purpose);
+    return { storageId: undefined, key: uploaded.key, url: uploaded.url };
   };
 
   const handleSaveNormal = async () => {
