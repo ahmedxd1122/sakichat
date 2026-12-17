@@ -40,7 +40,7 @@ export const getActiveStories = query({
       // Resolve media URLs
       const storiesWithUrls = await Promise.all(
         stories.map(async (s) => {
-          let mediaUrl = s.mediaUrl;
+          let mediaUrl = s.mediaR2Url ?? s.mediaUrl;
           if (s.mediaStorageId && !mediaUrl) {
             mediaUrl = (await ctx.storage.getUrl(s.mediaStorageId)) ?? undefined;
           }
@@ -105,7 +105,7 @@ export const getMyStories = query({
       stories
         .filter((s) => s.expiresAt > now)
         .map(async (s) => {
-          let mediaUrl = s.mediaUrl;
+          let mediaUrl = s.mediaR2Url ?? s.mediaUrl;
           if (s.mediaStorageId && !mediaUrl) {
             mediaUrl = (await ctx.storage.getUrl(s.mediaStorageId)) ?? undefined;
           }
@@ -128,6 +128,8 @@ export const createStory = mutation({
   args: {
     type: v.union(v.literal("image"), v.literal("video"), v.literal("text")),
     mediaStorageId: v.optional(v.id("_storage")),
+    mediaR2Key: v.optional(v.string()),
+    mediaR2Url: v.optional(v.string()),
     text: v.optional(v.string()),
     textBg: v.optional(v.string()),
     caption: v.optional(v.string()),
@@ -144,7 +146,7 @@ export const createStory = mutation({
     if (!profile.isVip || !profile.vipLevel || profile.vipLevel < 10) {
       throw new Error("نشر القصص متاح لأعضاء VIP 10 وأعلى فقط 👑");
     }
-    if (args.type !== "text" && !args.mediaStorageId) {
+    if (args.type !== "text" && !args.mediaStorageId && !args.mediaR2Url) {
       throw new Error("يجب رفع صورة أو فيديو");
     }
     if (args.type === "text" && !args.text?.trim()) {
@@ -154,6 +156,8 @@ export const createStory = mutation({
       userId,
       type: args.type,
       mediaStorageId: args.mediaStorageId,
+      mediaR2Key: args.mediaR2Key,
+      mediaR2Url: args.mediaR2Url,
       text: args.text,
       textBg: args.textBg,
       caption: args.caption,

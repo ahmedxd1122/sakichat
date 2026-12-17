@@ -1124,6 +1124,8 @@ export default defineSchema({
     userId: v.id("users"),
     mediaStorageId: v.optional(v.id("_storage")),
     mediaUrl: v.optional(v.string()),
+    mediaR2Key: v.optional(v.string()),
+    mediaR2Url: v.optional(v.string()),
     mediaType: v.optional(v.string()),
     text: v.optional(v.string()),
     viewsCount: v.optional(v.number()),

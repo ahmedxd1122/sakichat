@@ -2,6 +2,7 @@ import { useState, useRef } from "react";
 import { useMutation } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import { toast } from "../lib/toast";
+import { useR2Upload } from "../lib/r2Upload";
 
 interface CreateStoryPageProps {
   onBack: () => void;
@@ -28,6 +29,7 @@ type StoryType = "image" | "video" | "text";
 export default function CreateStoryPage({ onBack, onSuccess }: CreateStoryPageProps) {
   const createStory = useMutation(api.stories.createStory);
   const generateUploadUrl = useMutation(api.stories.generateStoryUploadUrl);
+  const { uploadFile } = useR2Upload();
 
   const [storyType, setStoryType] = useState<StoryType>("image");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -62,20 +64,30 @@ export default function CreateStoryPage({ onBack, onSuccess }: CreateStoryPagePr
     setLoading(true);
     try {
       let mediaStorageId: any = undefined;
+      let mediaR2Key = undefined;
+      let mediaR2Url = undefined;
       if (selectedFile) {
-        const uploadUrl = await generateUploadUrl();
-        const result = await fetch(uploadUrl, {
-          method: "POST",
-          headers: { "Content-Type": selectedFile.type },
-          body: selectedFile,
-        });
-        if (!result.ok) throw new Error("فشل رفع الملف");
-        const { storageId } = await result.json();
-        mediaStorageId = storageId;
+        try {
+          const uploaded = await uploadFile(selectedFile, "stories");
+          mediaR2Key = uploaded.key;
+          mediaR2Url = uploaded.url;
+        } catch {
+          const uploadUrl = await generateUploadUrl();
+          const result = await fetch(uploadUrl, {
+            method: "POST",
+            headers: { "Content-Type": selectedFile.type },
+            body: selectedFile,
+          });
+          if (!result.ok) throw new Error("فشل رفع الملف");
+          const { storageId } = await result.json();
+          mediaStorageId = storageId;
+        }
       }
       await createStory({
         type: storyType,
         mediaStorageId,
+        mediaR2Key,
+        mediaR2Url,
         text: storyType === "text" ? text.trim() : undefined,
         textBg: storyType === "text" ? selectedBg : undefined,
         caption: caption.trim() || undefined,
