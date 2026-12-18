@@ -115,7 +115,6 @@ export default function HomePage({ onRoomSelect, setCurrentPage, onUserSelect, o
   const rooms = useQuery(api.rooms.listRooms, {});
   const banners = useQuery(api.banners.getBanners);
   const profile = useQuery(api.profiles.getMyProfile);
-  const rechargeGiftSettings = useQuery(api.rechargeGifts.getSettings);
   const myRoom = useQuery(api.rooms.getMyRoom);
   const myRooms = useQuery(api.myRooms.getMyRoomsDashboard);
   const seedBanners = useMutation(api.banners.seedBanners);
@@ -123,7 +122,6 @@ export default function HomePage({ onRoomSelect, setCurrentPage, onUserSelect, o
 
   const [selectedCountry, setSelectedCountry] = useState("all");
   const [currentBanner, setCurrentBanner] = useState(0);
-  const [rechargeBanner, setRechargeBanner] = useState(0);
   const [showSearch, setShowSearch] = useState(false);
   const [subPage, setSubPage] = useState<SubPage>("home");
   const [roomTab, setRoomTab] = useState<RoomTab>("all");
@@ -150,11 +148,6 @@ export default function HomePage({ onRoomSelect, setCurrentPage, onUserSelect, o
     }, 3000);
     return () => clearInterval(t);
   }, [banners]);
-  useEffect(() => {
-    const t = setInterval(() => setRechargeBanner((prev) => (prev + 1) % 2), 4000);
-    return () => clearInterval(t);
-  }, []);
-
   if (showSearch) return <SearchPage onBack={closeSearch} onRoomSelect={(id) => { closeSearch(); onRoomSelect(id); }} onUserSelect={(id) => { closeSearch(); onUserSelect(id); }} />;
   if (subPage === "leaderboard") return <LeaderboardPage onBack={backToHome} onRoomSelect={onRoomSelect} onUserSelect={onUserSelect} />;
   if (subPage === "wealth") return <WealthPage onBack={backToHome} />;
@@ -358,11 +351,6 @@ export default function HomePage({ onRoomSelect, setCurrentPage, onUserSelect, o
             {filteredRooms.map((room: any, idx: number) => (
               <Fragment key={room._id}>
                 <ReferenceRoomCard room={room} onSelect={() => onRoomSelect(room._id)} rank={idx + 1} />
-                {idx === 0 && (
-                  <button type="button" onClick={() => goToSubPage(rechargeBanner === 0 ? "recharge" : "weekly-star")} className="group relative mt-0.5 overflow-hidden rounded-2xl border border-amber-300/60 bg-[#3b0712] shadow-[0_8px_24px_rgba(87,11,24,.18)] active:scale-[.99]">
-                    {rechargeBanner === 0 ? <><img src={rechargeGiftSettings?.bannerUrl ?? "/manus-storage/saki-recharge-royal-banner_228d5f43.png"} alt="هدية إعادة الشحن" className="h-[124px] w-full object-cover transition duration-500 group-hover:scale-[1.02]" /><span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#26040c]/90 to-transparent px-3 pb-2 pt-7 text-right text-[11px] font-black text-amber-100">هدايا إعادة الشحن</span></> : <><div className="flex h-[124px] items-center gap-4 bg-[radial-gradient(circle_at_20%_20%,rgba(251,191,36,.35),transparent_35%),linear-gradient(135deg,#160a2d,#3b1157,#120718)] px-5"><img src="/manus-storage/weekly-star-title_79761d37.png" alt="النجم الأسبوعي" className="h-24 w-24 object-contain drop-shadow-[0_0_18px_rgba(251,191,36,.8)]" /><div className="text-right"><p className="text-xs font-bold text-amber-200/70">هذا الأسبوع</p><p className="text-2xl font-black text-amber-100">النجم الأسبوعي</p><p className="text-[11px] text-white/60">اضغط لمعرفة الترتيب والمكافآت</p></div></div><span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#160a2d]/90 to-transparent px-3 pb-2 pt-7 text-right text-[11px] font-black text-amber-100">النجم الأسبوعي</span></>}
-                  </button>
-                )}
               </Fragment>
             ))}
           </div>
