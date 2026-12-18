@@ -79,16 +79,19 @@ export default function CreateMomentPage({ onBack, onSuccess }: CreateMomentPage
     setLoading(true);
     try {
       const imageStorageIds = [];
+      const imageR2Keys: string[] = [];
       const imageR2Urls: string[] = [];
       
       for (const file of selectedFiles) {
         const uploaded = await uploadR2File(file, "moments");
+        imageR2Keys.push(uploaded.key);
         imageR2Urls.push(uploaded.url);
       }
 
       await createMoment({
         content: content.trim(),
         imageStorageIds,
+        imageR2Keys,
         imageR2Urls,
         hashtags,
         visibility,

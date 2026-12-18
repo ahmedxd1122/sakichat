@@ -22,7 +22,7 @@ export const getMoments = query({
         }
         
         let imageUrl = moment.imageR2Url ?? moment.imageUrl;
-        if (moment.imageStorageId) {
+        if (!imageUrl && moment.imageStorageId) {
           const freshImageUrl = await ctx.storage.getUrl(moment.imageStorageId);
           if (freshImageUrl) imageUrl = freshImageUrl;
         }
@@ -69,6 +69,7 @@ export const createMoment = mutation({
     content: v.string(),
     imageStorageId: v.optional(v.id("_storage")),
     imageStorageIds: v.optional(v.array(v.id("_storage"))),
+    imageR2Keys: v.optional(v.array(v.string())),
     imageR2Urls: v.optional(v.array(v.string())),
     hashtags: v.optional(v.array(v.string())),
     visibility: v.optional(v.union(v.literal("public"), v.literal("friends"))),
@@ -88,6 +89,8 @@ export const createMoment = mutation({
       userId, 
       content: args.content, 
       imageStorageId: imageStorageIds[0] ?? undefined,
+      imageR2Key: args.imageR2Keys?.[0],
+      imageR2Keys: args.imageR2Keys,
       imageR2Url: args.imageR2Urls?.[0],
       imageR2Urls: args.imageR2Urls,
       images: images.length > 0 ? images : undefined,

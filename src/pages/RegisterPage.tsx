@@ -5,6 +5,7 @@ import { toast } from "../lib/toast";
 import { ARAB_COUNTRIES } from "../data/countries";
 import { useDeviceFingerprint } from "../hooks/useDeviceFingerprint";
 import BannedScreen from "../components/BannedScreen";
+import { useR2Upload } from "../lib/r2Upload";
 
 interface RegisterPageProps {
   onBack: () => void;
@@ -32,7 +33,7 @@ function ReferralCodeChecker({ code }: { code: string }) {
 
 export default function RegisterPage({ onBack, isProfileSetup }: RegisterPageProps) {
   const createProfile = useMutation(api.profiles.createProfile);
-  const generateUploadUrl = useMutation(api.hostAgency.generateUploadUrl);
+  const { uploadFile } = useR2Upload();
   const fingerprint = useDeviceFingerprint();
   const registrationCheck = useQuery(
     api.appBan.checkRegistrationAllowed,
@@ -74,22 +75,19 @@ export default function RegisterPage({ onBack, isProfileSetup }: RegisterPagePro
 
     setLoading(true);
     try {
-      let avatarStorageId: any = undefined;
+      let avatarR2Key: string | undefined;
+      let avatarR2Url: string | undefined;
       if (avatarFile) {
-        const uploadUrl = await generateUploadUrl();
-        const res = await fetch(uploadUrl, {
-          method: "POST",
-          headers: { "Content-Type": avatarFile.type },
-          body: avatarFile,
-        });
-        const json = await res.json();
-        avatarStorageId = json.storageId;
+        const uploaded = await uploadFile(avatarFile, "avatars");
+        avatarR2Key = uploaded.key;
+        avatarR2Url = uploaded.url;
       }
       await createProfile({
         name: name.trim(),
         country,
         gender: gender as "male" | "female",
-        avatarStorageId,
+        avatarR2Key,
+        avatarR2Url,
         referralCode: referralCode.trim() || undefined,
       });
       toast.success("تم إنشاء الحساب بنجاح! 🎉");

@@ -47,6 +47,8 @@ export const createAgency = mutation({
     name: v.string(),
     description: v.optional(v.string()),
     logoStorageId: v.optional(v.id("_storage")),
+    logoR2Key: v.optional(v.string()),
+    logoR2Url: v.optional(v.string()),
     country: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
@@ -65,10 +67,8 @@ export const createAgency = mutation({
       .withIndex("by_owner", (q) => q.eq("ownerId", userId)).first();
     if (existingOwner) throw new Error("لديك وكالة مضيفين بالفعل أو طلب قيد المراجعة");
 
-    let logoUrl: string | undefined;
-    if (args.logoStorageId) {
-      logoUrl = await ctx.storage.getUrl(args.logoStorageId) ?? undefined;
-    }
+    let logoUrl: string | undefined = args.logoR2Url;
+    if (!logoUrl && args.logoStorageId) logoUrl = await ctx.storage.getUrl(args.logoStorageId) ?? undefined;
 
     const aginsId = await generateUniqueAginsId(ctx);
 
@@ -77,6 +77,8 @@ export const createAgency = mutation({
       description: args.description,
       ownerId: userId,
       logoStorageId: args.logoStorageId,
+      logoR2Key: args.logoR2Key,
+      logoR2Url: args.logoR2Url,
       logoUrl,
       country: args.country ?? profile.country,
       totalDiamonds: 0,
@@ -178,10 +180,10 @@ export const getPendingAgencies = query({
     const agencies = await ctx.db.query("hostAgencies")
       .withIndex("by_status", (q) => q.eq("status", "pending")).collect();
     return await Promise.all(agencies.map(async (a) => {
-      let logoUrl = a.logoUrl;
+      let logoUrl = (a as any).logoR2Url ?? a.logoUrl;
       if (a.logoStorageId && !logoUrl) logoUrl = await ctx.storage.getUrl(a.logoStorageId) ?? undefined;
       const ownerProfile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", a.ownerId)).unique();
-      let ownerAvatarUrl = ownerProfile?.avatarUrl;
+      let ownerAvatarUrl = (ownerProfile as any)?.avatarR2Url ?? ownerProfile?.avatarUrl;
       if (ownerProfile?.avatarStorageId && !ownerAvatarUrl) ownerAvatarUrl = await ctx.storage.getUrl(ownerProfile.avatarStorageId) ?? undefined;
       return { ...a, logoUrl, ownerName: ownerProfile?.name ?? "مجهول", ownerSakiId: ownerProfile?.sakiId ?? "", ownerAvatarUrl };
     }));
@@ -208,7 +210,7 @@ export const listAllAgenciesForAdmin = query({
     return await Promise.all(agencies.map(async (agency: any) => {
       const owner = await ctx.db.query("profiles").withIndex("by_userId", (q: any) => q.eq("userId", agency.ownerId)).unique();
       const members = await ctx.db.query("hostAgencyMembers").withIndex("by_agency", (q: any) => q.eq("agencyId", agency._id)).collect();
-      const logoUrl = agency.logoStorageId ? (await ctx.storage.getUrl(agency.logoStorageId) ?? agency.logoUrl) : agency.logoUrl;
+      const logoUrl = (agency as any).logoR2Url ?? (agency.logoStorageId ? (await ctx.storage.getUrl(agency.logoStorageId) ?? agency.logoUrl) : agency.logoUrl);
       return { ...agency, logoUrl, ownerName: owner?.name ?? agency.ownerName ?? "مجهول", ownerSakiId: owner?.sakiId ?? "", memberCount: members.length || agency.memberCount || 0 };
     }));
   },
@@ -265,7 +267,7 @@ export const getMyAgency = query({
       const ownedAgency = await ctx.db.query("hostAgencies")
         .withIndex("by_owner", (q) => q.eq("ownerId", userId)).first();
       if (ownedAgency && ownedAgency.status === "pending") {
-        let logoUrl = ownedAgency.logoUrl;
+        let logoUrl = (ownedAgency as any).logoR2Url ?? ownedAgency.logoUrl;
         if (ownedAgency.logoStorageId && !logoUrl) logoUrl = await ctx.storage.getUrl(ownedAgency.logoStorageId) ?? undefined;
         return { ...ownedAgency, logoUrl, members: [], myRole: "owner", myDiamonds: 0, myPendingDiamonds: 0, pendingCount: 0 };
       }
@@ -275,7 +277,7 @@ export const getMyAgency = query({
     const agency = await ctx.db.get(membership.agencyId);
     if (!agency) return null;
 
-    let logoUrl = agency.logoUrl;
+    let logoUrl = (agency as any).logoR2Url ?? agency.logoUrl;
     if (agency.logoStorageId && !logoUrl) {
       logoUrl = await ctx.storage.getUrl(agency.logoStorageId) ?? undefined;
     }
@@ -289,7 +291,7 @@ export const getMyAgency = query({
 
     const membersWithProfiles = await Promise.all(members.map(async (m) => {
       const p = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", m.userId)).unique();
-      let avatarUrl = p?.avatarUrl;
+      let avatarUrl = (p as any)?.avatarR2Url ?? p?.avatarUrl;
       if (p?.avatarStorageId && !avatarUrl) avatarUrl = await ctx.storage.getUrl(p.avatarStorageId) ?? undefined;
       return { ...m, profile: p ? { ...p, avatarUrl } : null };
     }));
@@ -329,7 +331,7 @@ export const getMyMembership = query({
     if (!membership) return null;
     const agency = await ctx.db.get(membership.agencyId);
     if (!agency) return null;
-    let logoUrl = agency.logoUrl;
+    let logoUrl = (agency as any).logoR2Url ?? agency.logoUrl;
     if (agency.logoStorageId && !logoUrl) {
       logoUrl = await ctx.storage.getUrl(agency.logoStorageId) ?? undefined;
     }
@@ -345,10 +347,10 @@ export const listAgencies = query({
     // عرض الوكالات النشطة فقط
     const activeAgencies = agencies.filter(a => a.status === "active" || a.isActive);
     const result = await Promise.all(activeAgencies.map(async (a) => {
-      let logoUrl = a.logoUrl;
+      let logoUrl = (a as any).logoR2Url ?? a.logoUrl;
       if (a.logoStorageId && !logoUrl) logoUrl = await ctx.storage.getUrl(a.logoStorageId) ?? undefined;
       const ownerProfile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", a.ownerId)).unique();
-      let ownerAvatarUrl = ownerProfile?.avatarUrl;
+      let ownerAvatarUrl = (ownerProfile as any)?.avatarR2Url ?? ownerProfile?.avatarUrl;
       if (ownerProfile?.avatarStorageId && !ownerAvatarUrl) ownerAvatarUrl = await ctx.storage.getUrl(ownerProfile.avatarStorageId) ?? undefined;
       return {
         ...a,
@@ -486,6 +488,8 @@ export const updateAgency = mutation({
     name: v.optional(v.string()),
     description: v.optional(v.string()),
     logoStorageId: v.optional(v.id("_storage")),
+    logoR2Key: v.optional(v.string()),
+    logoR2Url: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
@@ -496,10 +500,9 @@ export const updateAgency = mutation({
     const updates: any = {};
     if (args.name) updates.name = args.name;
     if (args.description !== undefined) updates.description = args.description;
-    if (args.logoStorageId) {
-      updates.logoStorageId = args.logoStorageId;
-      updates.logoUrl = await ctx.storage.getUrl(args.logoStorageId) ?? undefined;
-    }
+    if (args.logoR2Key !== undefined) updates.logoR2Key = args.logoR2Key;
+    if (args.logoR2Url !== undefined) { updates.logoR2Url = args.logoR2Url; updates.logoUrl = args.logoR2Url; }
+    else if (args.logoStorageId) { updates.logoStorageId = args.logoStorageId; updates.logoUrl = await ctx.storage.getUrl(args.logoStorageId) ?? undefined; }
     await ctx.db.patch(membership.agencyId, updates);
   },
 });
@@ -709,7 +712,7 @@ export const getPendingJoinRequests = query({
     const pending = requests.filter(r => r.status === "pending");
     return await Promise.all(pending.map(async (r) => {
       const p = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", r.userId)).unique();
-      let avatarUrl = p?.avatarUrl;
+      let avatarUrl = (p as any)?.avatarR2Url ?? p?.avatarUrl;
       if (p?.avatarStorageId && !avatarUrl) avatarUrl = await ctx.storage.getUrl(p.avatarStorageId) ?? undefined;
       return { ...r, profile: p ? { ...p, avatarUrl } : null };
     }));

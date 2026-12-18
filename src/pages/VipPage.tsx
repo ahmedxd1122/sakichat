@@ -6,6 +6,7 @@ import { toast } from "../lib/toast";
 import { Id } from "../../convex/_generated/dataModel";
 import VipTitleUpload from "../components/VipTitleUpload";
 import SVGAPlayer, { isSvgaUrl } from "../components/SVGAPlayer";
+import { useR2Upload } from "../lib/r2Upload";
 
 interface VipPageProps { onBack: () => void; }
 
@@ -620,6 +621,7 @@ export default function VipPage({ onBack }: VipPageProps) {
 function VipAdminPanel({ onBack }: { onBack: () => void }) {
   const vipLevels = useQuery(api.vip.getVipLevels) ?? [];
   const generateUploadUrl = useMutation(api.vip.generateVipBadgeUploadUrl);
+  const { uploadFile } = useR2Upload();
   const upsertVipLevel = useMutation(api.vip.upsertVipLevel);
   const deleteVipLevel = useMutation(api.vip.deleteVipLevel);
   const upgradeUserVip = useMutation(api.vip.upgradeUserVip);
@@ -642,6 +644,7 @@ function VipAdminPanel({ onBack }: { onBack: () => void }) {
   const [chatBubblePreview, setChatBubblePreview] = useState<string | null>(null);
   const [titleStorageId, setTitleStorageId] = useState<Id<"_storage"> | null>(null);
   const [titlePreview, setTitlePreview] = useState<string | null>(null);
+  const [r2Assets, setR2Assets] = useState<Record<string, { key: string; url: string }>>({});
   const [nameColor, setNameColor] = useState("#fbbf24");
   const [frameColor, setFrameColor] = useState("#fbbf24");
   const [voiceWaveColor, setVoiceWaveColor] = useState("#fbbf24");
@@ -676,6 +679,7 @@ function VipAdminPanel({ onBack }: { onBack: () => void }) {
     setBadgeStorageId(null); setFrameStorageId(null); setChatBubbleStorageId(null);
     setBadgePreview(null); setFramePreview(null); setChatBubblePreview(null);
     setTitleStorageId(null); setTitlePreview(null);
+    setR2Assets({});
     setNameColor("#fbbf24"); setFrameColor("#fbbf24"); setVoiceWaveColor("#fbbf24"); setChatNameColor("#fbbf24");
     setDailyCoinsReward(1000); setSeatOrder(0);
     setHasShinyName(true); setHasShinyFrame(false); setHasCustomSakiId(false);
@@ -702,6 +706,7 @@ function VipAdminPanel({ onBack }: { onBack: () => void }) {
     setBadgePreview(lvl.badgeUrl ?? null); setFramePreview(lvl.frameUrl ?? null); setChatBubblePreview(lvl.chatBubbleUrl ?? null);
     setTitlePreview(lvl.titleUrl ?? null);
     setBadgeStorageId(null); setFrameStorageId(null); setChatBubbleStorageId(null); setTitleStorageId(null);
+    setR2Assets({});
     setEditingLevel(lvl);
     setMode("create");
   };
@@ -711,15 +716,13 @@ function VipAdminPanel({ onBack }: { onBack: () => void }) {
     if (!file) return;
     setUploading(true);
     try {
-      const uploadUrl = await generateUploadUrl();
-      const result = await fetch(uploadUrl, { method: "POST", headers: { "Content-Type": file.type }, body: file });
-      if (!result.ok) throw new Error("فشل رفع الملف");
-      const { storageId } = await result.json();
+      const uploaded = await uploadFile(file, `vip-${type}`);
       const preview = URL.createObjectURL(file);
-      if (type === "badge") { setBadgeStorageId(storageId); setBadgePreview(preview); }
-      if (type === "frame") { setFrameStorageId(storageId); setFramePreview(preview); }
-      if (type === "bubble") { setChatBubbleStorageId(storageId); setChatBubblePreview(preview); }
-      if (type === "title") { setTitleStorageId(storageId); setTitlePreview(preview); }
+      setR2Assets((prev) => ({ ...prev, [type]: uploaded }));
+      if (type === "badge") { setBadgeStorageId(null); setBadgePreview(preview); }
+      if (type === "frame") { setFrameStorageId(null); setFramePreview(preview); }
+      if (type === "bubble") { setChatBubbleStorageId(null); setChatBubblePreview(preview); }
+      if (type === "title") { setTitleStorageId(null); setTitlePreview(preview); }
       toast.success("تم رفع الملف");
     } catch (e: any) { toast.error(e.message); } finally { setUploading(false); }
   };
@@ -739,6 +742,10 @@ function VipAdminPanel({ onBack }: { onBack: () => void }) {
         nameColor, frameColor, voiceWaveColor, chatNameColor,
         hasRoyalSeat, canKickProtection, canBanProtection, canMuteProtection, seatOrder,
         titleStorageId: titleStorageId ?? undefined,
+        badgeR2Key: r2Assets.badge?.key, badgeR2Url: r2Assets.badge?.url,
+        frameR2Key: r2Assets.frame?.key, frameR2Url: r2Assets.frame?.url,
+        chatBubbleR2Key: r2Assets.bubble?.key, chatBubbleR2Url: r2Assets.bubble?.url,
+        titleR2Key: r2Assets.title?.key, titleR2Url: r2Assets.title?.url,
       });
       toast.success("تم حفظ المستوى ✅");
       resetForm();

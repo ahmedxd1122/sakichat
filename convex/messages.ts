@@ -58,7 +58,7 @@ export const sendMessage = mutation({
 });
 
 export const sendImageMessage = mutation({
-  args: { roomId: v.id("rooms"), imageStorageId: v.id("_storage") },
+  args: { roomId: v.id("rooms"), imageStorageId: v.optional(v.id("_storage")), imageR2Key: v.optional(v.string()), imageR2Url: v.optional(v.string()) },
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) throw new Error("غير مصرح");
@@ -66,8 +66,9 @@ export const sendImageMessage = mutation({
     if (!profile?.isVip || (profile.vipLevel ?? 0) < 5) throw new Error("إرسال الصور متاح فقط لأعضاء VIP 5 وما فوق 💎");
     const member = await ctx.db.query("roomMembers").withIndex("by_room_and_user", (q) => q.eq("roomId", args.roomId).eq("userId", userId)).unique();
     if (member?.isChatMuted) throw new Error("أنت مكتوم في الدردشة");
-    const imageUrl = await ctx.storage.getUrl(args.imageStorageId);
-    await ctx.db.insert("messages", { roomId: args.roomId, senderId: userId, content: imageUrl ?? "", type: "image", imageStorageId: args.imageStorageId, createdAt: Date.now() });
+    if (!args.imageStorageId && !args.imageR2Url) throw new Error("لم يتم رفع الصورة");
+    const imageUrl = args.imageR2Url ?? (args.imageStorageId ? await ctx.storage.getUrl(args.imageStorageId) : undefined);
+    await ctx.db.insert("messages", { roomId: args.roomId, senderId: userId, content: imageUrl ?? "", type: "image", imageStorageId: args.imageStorageId, imageR2Key: args.imageR2Key, imageR2Url: args.imageR2Url, createdAt: Date.now() });
   },
 });
 
@@ -91,7 +92,10 @@ export const getRoomMessages = query({
       let avatarUrl = profile?.avatarUrl;
       if (profile?.avatarStorageId && !avatarUrl) avatarUrl = await ctx.storage.getUrl(profile.avatarStorageId) ?? undefined;
       let imageUrl;
-      if (msg.type === "image" && msg.imageStorageId) imageUrl = await ctx.storage.getUrl(msg.imageStorageId) ?? undefined;
+      if (msg.type === "image") {
+        imageUrl = msg.imageR2Url;
+        if (!imageUrl && msg.imageStorageId) imageUrl = await ctx.storage.getUrl(msg.imageStorageId) ?? undefined;
+      }
       const now = Date.now();
       const aristLevel = profile?.aristocracyLevel ?? 0;
       const aristExpiry = profile?.aristocracyExpiresAt ?? 0;

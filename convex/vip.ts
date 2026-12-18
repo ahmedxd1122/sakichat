@@ -11,14 +11,16 @@ export const DEFAULT_VIP_PRICES: Record<number, number> = {
 export const getVipLevels = query({
   args: {},
   handler: async (ctx) => {
-    return await ctx.db.query("vipLevels").order("asc").collect();
+    const levels = await ctx.db.query("vipLevels").order("asc").collect();
+    return levels.map((level) => ({ ...level, badgeUrl: level.badgeR2Url ?? level.badgeUrl, frameUrl: level.frameR2Url ?? level.frameUrl, chatBubbleUrl: level.chatBubbleR2Url ?? level.chatBubbleUrl, titleUrl: level.titleR2Url ?? level.titleUrl, entryUrl: level.entryR2Url ?? level.entryUrl, entryThumbnailUrl: level.entryThumbnailR2Url ?? level.entryThumbnailUrl }));
   },
 });
 
 export const getVipLevel = query({
   args: { level: v.number() },
   handler: async (ctx, args) => {
-    return await ctx.db.query("vipLevels").withIndex("by_level", (q) => q.eq("level", args.level)).first();
+    const level = await ctx.db.query("vipLevels").withIndex("by_level", (q) => q.eq("level", args.level)).first();
+    return level ? { ...level, badgeUrl: level.badgeR2Url ?? level.badgeUrl, frameUrl: level.frameR2Url ?? level.frameUrl, chatBubbleUrl: level.chatBubbleR2Url ?? level.chatBubbleUrl, titleUrl: level.titleR2Url ?? level.titleUrl, entryUrl: level.entryR2Url ?? level.entryUrl, entryThumbnailUrl: level.entryThumbnailR2Url ?? level.entryThumbnailUrl } : null;
   },
 });
 
@@ -29,11 +31,23 @@ export const upsertVipLevel = mutation({
     price: v.optional(v.number()),
     durationDays: v.optional(v.number()),
     badgeStorageId: v.optional(v.id("_storage")),
+    badgeR2Key: v.optional(v.string()),
+    badgeR2Url: v.optional(v.string()),
     frameStorageId: v.optional(v.id("_storage")),
+    frameR2Key: v.optional(v.string()),
+    frameR2Url: v.optional(v.string()),
     chatBubbleStorageId: v.optional(v.id("_storage")),
+    chatBubbleR2Key: v.optional(v.string()),
+    chatBubbleR2Url: v.optional(v.string()),
     titleStorageId: v.optional(v.id("_storage")),
+    titleR2Key: v.optional(v.string()),
+    titleR2Url: v.optional(v.string()),
     entryStorageId: v.optional(v.id("_storage")),
+    entryR2Key: v.optional(v.string()),
+    entryR2Url: v.optional(v.string()),
     entryThumbnailStorageId: v.optional(v.id("_storage")),
+    entryThumbnailR2Key: v.optional(v.string()),
+    entryThumbnailR2Url: v.optional(v.string()),
     badgeMediaType: v.optional(v.string()),
     frameMediaType: v.optional(v.string()),
     titleMediaType: v.optional(v.string()),
@@ -82,6 +96,9 @@ export const upsertVipLevel = mutation({
     if (args.titleStorageId) titleUrl = (await ctx.storage.getUrl(args.titleStorageId)) ?? undefined;
     if (args.entryStorageId) entryUrl = (await ctx.storage.getUrl(args.entryStorageId)) ?? undefined;
     if (args.entryThumbnailStorageId) entryThumbnailUrl = (await ctx.storage.getUrl(args.entryThumbnailStorageId)) ?? undefined;
+    badgeUrl = args.badgeR2Url ?? badgeUrl; frameUrl = args.frameR2Url ?? frameUrl;
+    chatBubbleUrl = args.chatBubbleR2Url ?? chatBubbleUrl; titleUrl = args.titleR2Url ?? titleUrl;
+    entryUrl = args.entryR2Url ?? entryUrl; entryThumbnailUrl = args.entryThumbnailR2Url ?? entryThumbnailUrl;
 
     const badgeMediaType = args.badgeMediaType ?? existing?.badgeMediaType;
     const frameMediaType = args.frameMediaType ?? existing?.frameMediaType;
@@ -89,13 +106,13 @@ export const upsertVipLevel = mutation({
 
     const data: any = {
       level: args.level, name: args.name, price: args.price, durationDays: args.durationDays,
-      badgeStorageId: args.badgeStorageId ?? existing?.badgeStorageId, badgeUrl, badgeMediaType,
-      frameStorageId: args.frameStorageId ?? existing?.frameStorageId, frameUrl, frameMediaType,
-      chatBubbleStorageId: args.chatBubbleStorageId ?? existing?.chatBubbleStorageId, chatBubbleUrl,
-      titleStorageId: args.titleStorageId ?? existing?.titleStorageId, titleUrl,
+      badgeStorageId: args.badgeStorageId ?? existing?.badgeStorageId, badgeUrl, badgeMediaType, badgeR2Key: args.badgeR2Key ?? existing?.badgeR2Key, badgeR2Url: args.badgeR2Url ?? existing?.badgeR2Url,
+      frameStorageId: args.frameStorageId ?? existing?.frameStorageId, frameUrl, frameMediaType, frameR2Key: args.frameR2Key ?? existing?.frameR2Key, frameR2Url: args.frameR2Url ?? existing?.frameR2Url,
+      chatBubbleStorageId: args.chatBubbleStorageId ?? existing?.chatBubbleStorageId, chatBubbleUrl, chatBubbleR2Key: args.chatBubbleR2Key ?? existing?.chatBubbleR2Key, chatBubbleR2Url: args.chatBubbleR2Url ?? existing?.chatBubbleR2Url,
+      titleStorageId: args.titleStorageId ?? existing?.titleStorageId, titleUrl, titleR2Key: args.titleR2Key ?? existing?.titleR2Key, titleR2Url: args.titleR2Url ?? existing?.titleR2Url,
       titleMediaType: args.titleMediaType ?? existing?.titleMediaType,
-      entryStorageId: args.entryStorageId ?? existing?.entryStorageId, entryUrl, entryMediaType,
-      entryThumbnailStorageId: args.entryThumbnailStorageId ?? existing?.entryThumbnailStorageId, entryThumbnailUrl,
+      entryStorageId: args.entryStorageId ?? existing?.entryStorageId, entryUrl, entryMediaType, entryR2Key: args.entryR2Key ?? existing?.entryR2Key, entryR2Url: args.entryR2Url ?? existing?.entryR2Url,
+      entryThumbnailStorageId: args.entryThumbnailStorageId ?? existing?.entryThumbnailStorageId, entryThumbnailUrl, entryThumbnailR2Key: args.entryThumbnailR2Key ?? existing?.entryThumbnailR2Key, entryThumbnailR2Url: args.entryThumbnailR2Url ?? existing?.entryThumbnailR2Url,
       hasShinyName: args.hasShinyName, hasShinyFrame: args.hasShinyFrame,
       hasCustomSakiId: args.hasCustomSakiId, hasGifAvatar: args.hasGifAvatar,
       hasCustomEntry: args.hasCustomEntry, hasCustomMomentCard: args.hasCustomMomentCard,
@@ -313,7 +330,7 @@ export const getMyVipInfo = query({
     return {
       level: profile.vipLevel,
       expiresAt: profile.vipExpiresAt,
-      config: vipLevel,
+      config: vipLevel ? { ...vipLevel, badgeUrl: vipLevel.badgeR2Url ?? vipLevel.badgeUrl, frameUrl: vipLevel.frameR2Url ?? vipLevel.frameUrl, chatBubbleUrl: vipLevel.chatBubbleR2Url ?? vipLevel.chatBubbleUrl, titleUrl: vipLevel.titleR2Url ?? vipLevel.titleUrl, entryUrl: vipLevel.entryR2Url ?? vipLevel.entryUrl, entryThumbnailUrl: vipLevel.entryThumbnailR2Url ?? vipLevel.entryThumbnailUrl } : vipLevel,
       lastVipDailyClaim: (profile as any).lastVipDailyClaim ?? 0,
     };
   },
@@ -325,7 +342,7 @@ export const getVipConfigForUser = query({
     const profile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", args.userId)).unique();
     if (!profile?.isVip || !profile.vipLevel) return null;
     const vipLevel = await ctx.db.query("vipLevels").withIndex("by_level", (q) => q.eq("level", profile.vipLevel!)).first();
-    return vipLevel ?? null;
+    return vipLevel ? { ...vipLevel, badgeUrl: vipLevel.badgeR2Url ?? vipLevel.badgeUrl, frameUrl: vipLevel.frameR2Url ?? vipLevel.frameUrl, chatBubbleUrl: vipLevel.chatBubbleR2Url ?? vipLevel.chatBubbleUrl, titleUrl: vipLevel.titleR2Url ?? vipLevel.titleUrl, entryUrl: vipLevel.entryR2Url ?? vipLevel.entryUrl, entryThumbnailUrl: vipLevel.entryThumbnailR2Url ?? vipLevel.entryThumbnailUrl } : null;
   },
 });
 

@@ -5,6 +5,7 @@ import { toast } from "../lib/toast";
 import { useMutation } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import { ARAB_COUNTRIES } from "../data/countries";
+import { useR2Upload } from "../lib/r2Upload";
 import { useDeviceFingerprint } from "../hooks/useDeviceFingerprint";
 
 // ── Privacy Policy Page ──
@@ -139,7 +140,7 @@ function RegisterStep1({ onNext, onBack }: { onNext: (email: string, password: s
 // ── Register Step 2: Profile Info ──
 function RegisterStep2({ onBack }: { onBack: () => void }) {
   const createProfile = useMutation(api.profiles.createProfile);
-  const generateUploadUrl = useMutation(api.hostAgency.generateUploadUrl);
+  const { uploadFile } = useR2Upload();
 
   const [name, setName] = useState("");
   const [country, setCountry] = useState("");
@@ -165,22 +166,19 @@ function RegisterStep2({ onBack }: { onBack: () => void }) {
     if (!gender) { toast.error("اختر جنسك"); return; }
     setSubmitting(true);
     try {
-      let avatarStorageId: any = undefined;
+      let avatarR2Key: string | undefined;
+      let avatarR2Url: string | undefined;
       if (avatarFile) {
-        const uploadUrl = await generateUploadUrl();
-        const res = await fetch(uploadUrl, {
-          method: "POST",
-          headers: { "Content-Type": avatarFile.type },
-          body: avatarFile,
-        });
-        const json = await res.json();
-        avatarStorageId = json.storageId;
+        const uploaded = await uploadFile(avatarFile, "avatars");
+        avatarR2Key = uploaded.key;
+        avatarR2Url = uploaded.url;
       }
       await createProfile({
         name: name.trim(),
         country,
         gender: gender as "male" | "female",
-        avatarStorageId,
+        avatarR2Key,
+        avatarR2Url,
         referralCode: referralCode.trim() || undefined,
       });
       toast.success("تم إنشاء الحساب بنجاح! 🎉");

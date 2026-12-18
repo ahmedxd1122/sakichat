@@ -12,6 +12,7 @@ import CurrentRoomCard from "../components/CurrentRoomCard";
 import { formatNumber } from "../lib/formatNumber";
 import { getLevelColor } from "../lib/levelSystem";
 import { LevelIconSvg } from "../components/LevelBadgeInline";
+import { useR2Upload } from "../lib/r2Upload";
 import ProfileMomentsTab from "./ProfileMomentsTab";
 import { CustomerServiceBadge } from "../components/CustomerServiceBadge";
 import { TitleBadges } from "../components/TitleBadges";
@@ -122,8 +123,8 @@ export default function UserProfilePage({ userId, onBack, onMessage, onRoomSelec
   const reportUser = useMutation(api.userReports.reportUser);
   const blockUser = useMutation(api.chatBlocks.blockUser);
   const unblockUser = useMutation(api.chatBlocks.unblockUser);
-  const generateBgUploadUrl = useMutation(api.profiles.generateProfileBgUploadUrl);
   const updateProfileBackground = useMutation(api.profiles.updateProfileBg);
+  const { uploadFile: uploadR2File } = useR2Upload();
   
   // Friend Logic
   const friendshipStatus = useQuery(api.friends.getFriendshipStatus, { targetUserId: userId });
@@ -232,11 +233,8 @@ export default function UserProfilePage({ userId, onBack, onMessage, onRoomSelec
     if (file.size > 10 * 1024 * 1024) { toast.error("حجم الصورة يجب أن يكون أقل من 10 ميجابايت"); return; }
     setBgUploading(true);
     try {
-      const uploadUrl = await generateBgUploadUrl();
-      const result = await fetch(uploadUrl, { method: "POST", headers: { "Content-Type": file.type }, body: file });
-      if (!result.ok) throw new Error("تعذر رفع الصورة");
-      const { storageId } = await result.json();
-      await updateProfileBackground({ profileBgStorageId: storageId });
+      const uploaded = await uploadR2File(file, "profile-background");
+      await updateProfileBackground({ profileBgR2Key: uploaded.key, profileBgR2Url: uploaded.url });
       toast.success("تم تحديث غلاف الملف الشخصي");
     } catch (error: any) {
       toast.error(error?.message ?? "فشل تحديث الغلاف");

@@ -43,6 +43,8 @@ export const createProfile = mutation({
       userId, name: args.name, sakiId, country: args.country, gender: args.gender,
       avatarUrl: args.avatarUrl,
       avatarStorageId: args.avatarStorageId,
+      avatarR2Key: args.avatarR2Key,
+      avatarR2Url: args.avatarR2Url,
       goldCoins: 5000, isActive: true, isVip: false,
       isSuperAdmin: false, isAgent: false, referralCode: myCode, createdAt: Date.now(),
     });
@@ -260,7 +262,9 @@ export const getProfileByUserId = query({
       const freshUrl = await ctx.storage.getUrl(adminTitleIconStorageId);
       if (freshUrl) adminTitleIconUrl = freshUrl;
     }
-    return { ...profile, avatarUrl, coverUrl, sakiIdIconUrl, adminTitleIconUrl };
+    const bgId = (profile as any).profileBgStorageId;
+    const profileBgUrl = (profile as any).profileBgR2Url ?? (bgId ? (await ctx.storage.getUrl(bgId) ?? undefined) : (profile as any).profileBgUrl);
+    return { ...profile, avatarUrl, coverUrl, profileBgUrl, sakiIdIconUrl, adminTitleIconUrl };
   },
 });
 
@@ -396,7 +400,16 @@ export const updateProfileBg = mutation({
     if (!profile) throw new Error("الملف الشخصي غير موجود");
     if (!args.profileBgStorageId && !args.profileBgR2Url) throw new Error("لم يتم رفع الخلفية");
     const url = args.profileBgR2Url ?? (args.profileBgStorageId ? await ctx.storage.getUrl(args.profileBgStorageId) : undefined);
-    await ctx.db.patch(profile._id, { profileBgStorageId: args.profileBgStorageId, profileBgR2Key: args.profileBgR2Key, profileBgR2Url: args.profileBgR2Url, profileBgUrl: url ?? undefined });
+    const patch: Record<string, unknown> = { profileBgUrl: url ?? undefined };
+    if (args.profileBgR2Url) {
+      patch.profileBgR2Key = args.profileBgR2Key;
+      patch.profileBgR2Url = args.profileBgR2Url;
+    } else {
+      patch.profileBgStorageId = args.profileBgStorageId;
+      patch.profileBgR2Key = undefined;
+      patch.profileBgR2Url = undefined;
+    }
+    await ctx.db.patch(profile._id, patch);
     return profile._id;
   },
 });

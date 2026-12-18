@@ -10,7 +10,8 @@ export const getBanners = query({
       .query("banners")
       .withIndex("by_active", (q) => q.eq("isActive", true))
       .collect();
-    return banners.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    return banners.map((banner) => ({ ...banner, imageUrl: banner.imageR2Url ?? banner.imageUrl }))
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   },
 });
 
@@ -63,7 +64,9 @@ export const generateUploadUrl = mutation({
 
 export const addBanner = mutation({
   args: {
-    storageId: v.id("_storage"),
+    storageId: v.optional(v.id("_storage")),
+    imageR2Key: v.optional(v.string()),
+    imageR2Url: v.optional(v.string()),
     title: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
@@ -72,7 +75,7 @@ export const addBanner = mutation({
     const profile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", userId)).unique();
     if (!profile?.isSuperAdmin) throw new Error("غير مصرح - سوبر أدمن فقط");
 
-    const url = await ctx.storage.getUrl(args.storageId);
+    const url = args.imageR2Url ?? (args.storageId ? await ctx.storage.getUrl(args.storageId) : null);
     if (!url) throw new Error("فشل رفع الصورة");
 
     const allBanners = await ctx.db.query("banners").collect();
@@ -81,6 +84,8 @@ export const addBanner = mutation({
     await ctx.db.insert("banners", {
       imageStorageId: args.storageId,
       imageUrl: url,
+      imageR2Key: args.imageR2Key,
+      imageR2Url: args.imageR2Url,
       title: args.title,
       isActive: true,
       order: maxOrder + 1,
@@ -107,6 +112,7 @@ export const getAllBannersAdmin = query({
     if (!userId) return null;
     const profile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", userId)).unique();
     if (!profile?.isSuperAdmin) return null;
-    return await ctx.db.query("banners").collect();
+    const banners = await ctx.db.query("banners").collect();
+    return banners.map((banner) => ({ ...banner, imageUrl: banner.imageR2Url ?? banner.imageUrl }));
   },
 });

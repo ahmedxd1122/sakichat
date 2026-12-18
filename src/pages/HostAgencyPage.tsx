@@ -5,6 +5,7 @@ import { useState, useRef } from "react";
 import { toast } from "../lib/toast";
 import HostAgencyOwnerDashboard from "./HostAgencyOwnerDashboard";
 import HostAgencyMemberDashboard from "./HostAgencyMemberDashboard";
+import { useR2Upload } from "../lib/r2Upload";
 
 interface Props { onBack: () => void; }
 
@@ -14,7 +15,7 @@ export default function HostAgencyPage({ onBack }: Props) {
   const agencies = useQuery(api.hostAgency.listAgencies, { search: undefined });
   const createAgency = useMutation(api.hostAgency.createAgency);
   const requestJoin = useMutation(api.hostAgency.requestJoinAgency);
-  const generateUploadUrl = useMutation(api.hostAgency.generateUploadUrl);
+  const { uploadFile } = useR2Upload();
 
   const [view, setView] = useState<"list" | "create">("list");
   const [search, setSearch] = useState("");
@@ -34,14 +35,10 @@ export default function HostAgencyPage({ onBack }: Props) {
     if (!createName.trim()) { toast.error("أدخل اسم الوكالة"); return; }
     setCreating(true);
     try {
-      let logoStorageId: any;
-      if (logoFile) {
-        const url = await generateUploadUrl();
-        const res = await fetch(url, { method: "POST", headers: { "Content-Type": logoFile.type }, body: logoFile });
-        const { storageId } = await res.json();
-        logoStorageId = storageId;
-      }
-      await createAgency({ name: createName.trim(), description: createDesc.trim() || undefined, logoStorageId });
+      let logoR2Key: string | undefined;
+      let logoR2Url: string | undefined;
+      if (logoFile) { const uploaded = await uploadFile(logoFile, "agency-logos"); logoR2Key = uploaded.key; logoR2Url = uploaded.url; }
+      await createAgency({ name: createName.trim(), description: createDesc.trim() || undefined, logoR2Key, logoR2Url });
       toast.success("تم إرسال طلب إنشاء الوكالة! ⏳ بانتظار موافقة الإدارة");
       setView("list");
     } catch (e: any) {

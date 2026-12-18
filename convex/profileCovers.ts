@@ -35,7 +35,9 @@ export const generateProfileCoverUploadUrl = mutation({
 export const assignProfileCover = mutation({
   args: {
     targetSakiId: v.string(),
-    svgaStorageId: v.id("_storage"),
+    svgaStorageId: v.optional(v.id("_storage")),
+    svgaR2Key: v.optional(v.string()),
+    svgaR2Url: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
@@ -53,7 +55,7 @@ export const assignProfileCover = mutation({
       .unique();
     if (!targetProfile) throw new Error("المستخدم غير موجود");
 
-    const svgaUrl = await ctx.storage.getUrl(args.svgaStorageId);
+    const svgaUrl = args.svgaR2Url ?? (args.svgaStorageId ? await ctx.storage.getUrl(args.svgaStorageId) : null);
     if (!svgaUrl) throw new Error("فشل في الحصول على رابط الملف");
 
     // حذف الغلاف القديم إن وجد
@@ -68,6 +70,8 @@ export const assignProfileCover = mutation({
       userId: targetProfile.userId,
       svgaStorageId: args.svgaStorageId,
       svgaUrl,
+      svgaR2Key: args.svgaR2Key,
+      svgaR2Url: args.svgaR2Url,
       assignedBy: userId,
       createdAt: Date.now(),
     });
@@ -133,6 +137,7 @@ export const listAllProfileCovers = query({
           .unique();
         return {
           ...c,
+          svgaUrl: c.svgaR2Url ?? c.svgaUrl,
           userName: profile?.name ?? "مجهول",
           userSakiId: profile?.sakiId ?? "",
           userAvatarUrl: profile?.avatarUrl ?? null,

@@ -3,6 +3,7 @@ import { useMutation } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import { Id } from "../../convex/_generated/dataModel";
 import { toast } from "../lib/toast";
+import { useR2Upload } from "../lib/r2Upload";
 
 interface RoomMenuSheetProps {
   roomId: Id<"rooms">;
@@ -32,9 +33,8 @@ export default function RoomMenuSheet({ roomId, isOwner, isAdmin, isVip, isEmper
   const [luckyPicking, setLuckyPicking] = useState(false);
   const [showClearConfirm, setShowClearConfirm] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { uploadFile } = useR2Upload();
 
-  // @ts-ignore
-  const generateUploadUrl = useMutation(api.rooms.generateUploadUrl);
   const sendImageMessage = useMutation(api.messages.sendImageMessage);
   // @ts-ignore
   const clearChat = useMutation(api.rooms.clearChat);
@@ -47,11 +47,8 @@ export default function RoomMenuSheet({ roomId, isOwner, isAdmin, isVip, isEmper
     if (file.size > 10 * 1024 * 1024) { toast.error("حجم الصورة يجب أن يكون أقل من 10 ميجابايت"); return; }
     setUploading(true);
     try {
-      const uploadUrl = await generateUploadUrl();
-      const res = await fetch(uploadUrl, { method: "POST", headers: { "Content-Type": file.type }, body: file });
-      if (!res.ok) throw new Error("فشل رفع الصورة");
-      const { storageId } = await res.json();
-      await sendImageMessage({ roomId, imageStorageId: storageId });
+      const uploaded = await uploadFile(file, "room-messages");
+      await sendImageMessage({ roomId, imageR2Key: uploaded.key, imageR2Url: uploaded.url });
       toast.success("تم إرسال الصورة 📸");
       onClose();
     } catch (e: any) {

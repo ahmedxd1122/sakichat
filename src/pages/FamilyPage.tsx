@@ -9,6 +9,7 @@ import AgentSystemBadge from "../components/AgentSystemBadge";
 import FamilyLeaderboard from "./family/FamilyLeaderboard";
 import FamilyWithdraw from "./family/FamilyWithdraw";
 import { FamilyView } from "./family/familyUtils";
+import { useR2Upload } from "../lib/r2Upload";
 
 interface FamilyPageProps { onBack: () => void; }
 type View = FamilyView;
@@ -23,7 +24,7 @@ export default function FamilyPage({ onBack }: FamilyPageProps) {
 
   const myCreationRequest = useQuery(api.families.getMyFamilyCreationRequest);
   const createFamilyMutation = useMutation(api.families.createFamily);
-  const generateUploadUrl = useMutation(api.families.generateUploadUrl);
+  const { uploadFile } = useR2Upload();
   const inviteMember = useMutation(api.families.inviteToFamily);
   const removeMember = useMutation(api.families.removeMemberFromFamily);
   const respondToRequest = useMutation(api.families.respondToJoinRequest);
@@ -67,20 +68,16 @@ export default function FamilyPage({ onBack }: FamilyPageProps) {
     reader.readAsDataURL(file);
   };
 
-  const uploadAvatar = async (file: File): Promise<Id<"_storage">> => {
-    const uploadUrl = await generateUploadUrl();
-    const result = await fetch(uploadUrl, { method: "POST", headers: { "Content-Type": file.type }, body: file });
-    const { storageId } = await result.json();
-    return storageId;
-  };
+  const uploadAvatar = async (file: File) => uploadFile(file, "family-avatars");
 
   const handleCreate = async () => {
     if (!createName.trim()) { toast.error("أدخل اسم العائلة"); return; }
     setLoading(true);
     try {
-      let storageId: Id<"_storage">|undefined;
-      if (createAvatarFile) storageId = await uploadAvatar(createAvatarFile);
-      await createFamilyMutation({ name: createName.trim(), description: createDesc||undefined, avatarStorageId: storageId });
+      let avatarR2Key: string|undefined;
+      let avatarR2Url: string|undefined;
+      if (createAvatarFile) { const uploaded = await uploadAvatar(createAvatarFile); avatarR2Key = uploaded.key; avatarR2Url = uploaded.url; }
+      await createFamilyMutation({ name: createName.trim(), description: createDesc||undefined, avatarR2Key, avatarR2Url });
       toast.success("✅ تم إرسال طلب إنشاء العائلة! بانتظار موافقة الإدارة.");
       setCreateName(""); setCreateDesc(""); setCreateAvatarFile(null); setCreateAvatarPreview("");
       setView("list");
@@ -91,9 +88,10 @@ export default function FamilyPage({ onBack }: FamilyPageProps) {
   const handleUpdateFamily = async () => {
     setLoading(true);
     try {
-      let storageId: Id<"_storage">|undefined;
-      if (editAvatarFile) storageId = await uploadAvatar(editAvatarFile);
-      await updateFamilyMutation({ name: editName||undefined, description: editDesc||undefined, avatarStorageId: storageId });
+      let avatarR2Key: string|undefined;
+      let avatarR2Url: string|undefined;
+      if (editAvatarFile) { const uploaded = await uploadAvatar(editAvatarFile); avatarR2Key = uploaded.key; avatarR2Url = uploaded.url; }
+      await updateFamilyMutation({ name: editName||undefined, description: editDesc||undefined, avatarR2Key, avatarR2Url });
       toast.success("✅ تم تحديث العائلة");
       setView("settings");
     } catch (e: any) { toast.error(e.message); }

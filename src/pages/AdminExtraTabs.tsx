@@ -5,6 +5,7 @@ import { Id } from "../../convex/_generated/dataModel";
 import { useState } from "react";
 import { toast } from "../lib/toast";
 import UserAvatar from "../components/UserAvatar";
+import { useR2Upload } from "../lib/r2Upload";
 
 const Spin = ({ color = "purple" }: { color?: string }) => (
   <div className="flex justify-center py-8">
@@ -293,16 +294,15 @@ function BannersTab() {
   const deleteBanner = useMutation(api.banners.deleteBanner);
   const generateUrl = useMutation(api.banners.generateUploadUrl);
   const addBanner = useMutation(api.banners.addBanner);
+  const { uploadFile } = useR2Upload();
   const [title, setTitle] = useState("");
   const [uploading, setUploading] = useState(false);
 
   const handleUpload = async (file: File) => {
     setUploading(true);
     try {
-      const url = await generateUrl();
-      const res = await fetch(url, { method: "POST", headers: { "Content-Type": file.type }, body: file });
-      const { storageId } = await res.json();
-      await addBanner({ storageId, title: title || undefined });
+      const uploaded = await uploadFile(file, "banners");
+      await addBanner({ imageR2Key: uploaded.key, imageR2Url: uploaded.url, title: title || undefined });
       toast.success("✅ تم رفع البنر");
       setTitle("");
     } catch (e: any) { toast.error(e.message); }

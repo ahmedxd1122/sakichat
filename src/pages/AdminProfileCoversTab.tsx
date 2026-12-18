@@ -5,6 +5,7 @@ import { Id } from "../../convex/_generated/dataModel";
 import { useState, useRef } from "react";
 import { toast } from "../lib/toast";
 import UserAvatar from "../components/UserAvatar";
+import { useR2Upload } from "../lib/r2Upload";
 
 export default function AdminProfileCoversTab() {
   const [sakiId, setSakiId] = useState("");
@@ -17,22 +18,18 @@ export default function AdminProfileCoversTab() {
   const generateUploadUrl = useMutation(api.profileCovers.generateProfileCoverUploadUrl);
   const assignCover = useMutation(api.profileCovers.assignProfileCover);
   const removeCover = useMutation(api.profileCovers.removeProfileCover);
+  const { uploadFile } = useR2Upload();
 
   const handleAssign = async () => {
     if (!sakiId.trim()) { toast.error("أدخل معرف المستخدم (Saki ID)"); return; }
     if (!selectedFile) { toast.error("اختر ملف SVGA"); return; }
     setUploading(true);
     try {
-      const uploadUrl = await generateUploadUrl();
-      const res = await fetch(uploadUrl, {
-        method: "POST",
-        headers: { "Content-Type": selectedFile.type || "application/octet-stream" },
-        body: selectedFile,
-      });
-      const { storageId } = await res.json();
+      const uploaded = await uploadFile(selectedFile, "profileCovers");
       const result = await assignCover({
         targetSakiId: sakiId.trim(),
-        svgaStorageId: storageId,
+        svgaR2Key: uploaded.key,
+        svgaR2Url: uploaded.url,
       });
       toast.success(`✅ تم إرسال الغلاف لـ ${result.targetName}`);
       setSakiId("");
