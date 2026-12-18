@@ -88,7 +88,7 @@ export default function PWAUpdatePopup({ registration, onDismiss }: PWAUpdatePop
             >
               <img
                 src="https://j.top4top.io/p_37559m1p51.jpg"
-                alt="ساكي"
+                alt="ملتقانا"
                 className="w-full h-full object-cover"
                 style={{ borderRadius: 16 }}
               />

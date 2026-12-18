@@ -75,7 +75,7 @@ function BroadcastTicker({ onOpen }: { onOpen: () => void }) {
         <div className="flex items-center whitespace-nowrap" style={{ animation: "bc-fly 24s linear infinite", gap: 32 }}>
           {loopMsgs.length > 0 ? loopMsgs.map((item: any, i: number) => (
             <div key={`${item._id ?? "broadcast"}-${i}`} className="flex items-center flex-shrink-0 gap-2">
-              <span className="text-xs font-bold text-amber-600">{item.senderName ?? "Saki Chat"}:</span>
+              <span className="text-xs font-bold text-amber-600">{item.senderName ?? "ملتقانا"}:</span>
               <span className="text-xs text-slate-600">{item.content}</span>
             </div>
           )) : (

@@ -179,12 +179,12 @@ export const getMyProfile = query({
     const profile = profileCandidates[0];
     if (!profile) return null;
     let avatarUrl = (profile as any).avatarR2Url ?? profile.avatarUrl;
-    if (profile.avatarStorageId) {
+    if (!avatarUrl && profile.avatarStorageId) {
       const freshAvatarUrl = await ctx.storage.getUrl(profile.avatarStorageId);
       if (freshAvatarUrl) avatarUrl = freshAvatarUrl;
     }
     let coverUrl = (profile as any).coverR2Url ?? profile.coverUrl;
-    if (profile.coverStorageId) {
+    if (!coverUrl && profile.coverStorageId) {
       const freshCoverUrl = await ctx.storage.getUrl(profile.coverStorageId);
       if (freshCoverUrl) coverUrl = freshCoverUrl;
     }
@@ -241,12 +241,12 @@ export const getProfileByUserId = query({
       } as any;
     }
     let avatarUrl = (profile as any).avatarR2Url ?? profile.avatarUrl;
-    if (profile.avatarStorageId) {
+    if (!avatarUrl && profile.avatarStorageId) {
       const freshAvatarUrl = await ctx.storage.getUrl(profile.avatarStorageId);
       if (freshAvatarUrl) avatarUrl = freshAvatarUrl;
     }
     let coverUrl = (profile as any).coverR2Url ?? profile.coverUrl;
-    if (profile.coverStorageId) {
+    if (!coverUrl && profile.coverStorageId) {
       const freshCoverUrl = await ctx.storage.getUrl(profile.coverStorageId);
       if (freshCoverUrl) coverUrl = freshCoverUrl;
     }
@@ -446,7 +446,7 @@ export const searchProfiles = query({
     return allProfiles
       .filter((p) => p.name?.toLowerCase().includes(q) || p.sakiId?.includes(q))
       .slice(0, 20)
-      .map((p) => ({ _id: p._id, userId: p.userId, name: p.name, sakiId: p.sakiId, avatarUrl: p.avatarUrl, isVip: p.isVip, vipLevel: p.vipLevel }));
+      .map((p) => ({ _id: p._id, userId: p.userId, name: p.name, sakiId: p.sakiId, avatarUrl: (p as any).avatarR2Url ?? p.avatarUrl, isVip: p.isVip, vipLevel: p.vipLevel }));
   },
 });
 
@@ -457,7 +457,7 @@ export const getTopProfiles = query({
     return profiles
       .sort((a, b) => (b.goldCoins ?? 0) - (a.goldCoins ?? 0))
       .slice(0, 50)
-      .map((p) => ({ _id: p._id, userId: p.userId, name: p.name, sakiId: p.sakiId, avatarUrl: p.avatarUrl, goldCoins: p.goldCoins, isVip: p.isVip, vipLevel: p.vipLevel }));
+      .map((p) => ({ _id: p._id, userId: p.userId, name: p.name, sakiId: p.sakiId, avatarUrl: (p as any).avatarR2Url ?? p.avatarUrl, goldCoins: p.goldCoins, isVip: p.isVip, vipLevel: p.vipLevel }));
   },
 });
 

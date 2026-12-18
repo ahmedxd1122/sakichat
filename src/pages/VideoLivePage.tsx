@@ -156,7 +156,7 @@ function LiveUserProfileSheet({ user, isHost, livestreamId, liveBans, liveChatMu
             <div className="flex gap-2 mt-2 flex-wrap">
               {(profile?.wealthLevel ?? 0) > 0 && <div className="flex items-center gap-1 px-2 py-0.5 rounded-full" style={{ background: "rgba(251,191,36,0.15)", border: "1px solid rgba(251,191,36,0.3)" }}><span className="text-xs">💰</span><span className="text-amber-400 text-[10px] font-bold">ثروة {profile.wealthLevel}</span></div>}
               {(profile?.charismaLevel ?? 0) > 0 && <div className="flex items-center gap-1 px-2 py-0.5 rounded-full" style={{ background: "rgba(236,72,153,0.15)", border: "1px solid rgba(236,72,153,0.3)" }}><span className="text-xs">✨</span><span className="text-pink-400 text-[10px] font-bold">كاريزما {profile.charismaLevel}</span></div>}
-              {profile?.isSakiAmbassador && <div className="flex items-center gap-1 px-2 py-0.5 rounded-full" style={{ background: "rgba(255,215,0,0.15)", border: "1px solid rgba(255,215,0,0.3)" }}><span className="text-xs">⭐</span><span className="text-yellow-400 text-[10px] font-bold">سفير ساكي</span></div>}
+              {profile?.isSakiAmbassador && <div className="flex items-center gap-1 px-2 py-0.5 rounded-full" style={{ background: "rgba(255,215,0,0.15)", border: "1px solid rgba(255,215,0,0.3)" }}><span className="text-xs">⭐</span><span className="text-yellow-400 text-[10px] font-bold">سفير ملتقانا</span></div>}
             </div>
           </div>
           {/* Host admin actions */}

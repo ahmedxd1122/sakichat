@@ -10,8 +10,8 @@ function setupMediaSession(name: string, cover?: string) {
   if (!("mediaSession" in navigator)) return;
   try {
     navigator.mediaSession.metadata = new MediaMetadata({
-      title: name || "غرفة ساكي",
-      artist: "ساكي - غرف الصوت العربية",
+      title: name || "غرفة ملتقانا",
+      artist: "ملتقانا - غرف الدردشة الصوتية",
       album: "🎙️ جارٍ البث الصوتي",
       artwork: [
         { src: cover || "https://j.top4top.io/p_37559m1p51.jpg", sizes: "512x512", type: "image/jpeg" },

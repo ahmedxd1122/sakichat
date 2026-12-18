@@ -172,7 +172,7 @@ function GooglePlayUpdateChecker() {
       <div className="w-full max-w-sm rounded-[28px] border border-white/60 bg-white p-6 text-center shadow-2xl">
         <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-3xl">↻</div>
         <h2 className="text-xl font-black text-slate-900">يوجد تحديث جديد</h2>
-        <p className="mt-2 text-sm font-bold leading-6 text-slate-500">يتوفر إصدار أحدث من Saki Chat. حدّث التطبيق الآن للحصول على آخر الإصلاحات والمميزات.</p>
+        <p className="mt-2 text-sm font-bold leading-6 text-slate-500">يتوفر إصدار أحدث من ملتقانا. حدّث التطبيق الآن للحصول على آخر الإصلاحات والمميزات.</p>
         <div className="mt-4 flex items-center justify-center gap-3 text-xs font-bold text-slate-500">
           <span>الإصدار الحالي {updateInfo.current}</span><span className="text-blue-600">←</span><span className="text-blue-700">الإصدار {updateInfo.available ?? "الجديد"}</span>
         </div>
@@ -389,7 +389,7 @@ function AuthenticatedApp() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#0f0f1a]">
         <div className="flex flex-col items-center gap-4">
-          <img src="https://j.top4top.io/p_37559m1p51.jpg" alt="ساكي" style={{ width: 64, height: 64, borderRadius: 18, border: "2px solid rgba(168,85,247,0.5)" }} />
+          <img src="https://j.top4top.io/p_37559m1p51.jpg" alt="ملتقانا" style={{ width: 64, height: 64, borderRadius: 18, border: "2px solid rgba(168,85,247,0.5)" }} />
           <div className="w-8 h-8 border-2 border-purple-500 border-t-transparent rounded-full animate-spin" />
         </div>
       </div>

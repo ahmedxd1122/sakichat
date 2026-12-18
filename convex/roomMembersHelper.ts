@@ -54,7 +54,7 @@ export const getRoomMembersEnhanced = query({
           .take(1);
         const profile = profileCandidates[0];
 
-        const avatarUrl = await resolveUrl(ctx, profile?.avatarUrl, profile?.avatarStorageId);
+        const avatarUrl = await resolveUrl(ctx, profile?.avatarR2Url ?? profile?.avatarUrl, profile?.avatarStorageId);
         const sakiIdIconUrl = await resolveUrl(ctx, (profile as any)?.sakiIdIconUrl, (profile as any)?.sakiIdIconStorageId);
         const adminTitleIconUrl = await resolveUrl(ctx, (profile as any)?.adminTitleIconUrl, (profile as any)?.adminTitleIconStorageId);
 

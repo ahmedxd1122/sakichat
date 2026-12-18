@@ -102,12 +102,12 @@ export default function SplashAdScreen({ onDone }: SplashAdScreenProps) {
           <div className="flex items-center gap-2">
             <img
               src="https://j.top4top.io/p_37559m1p51.jpg"
-              alt="ساكي"
+              alt="ملتقانا"
               className="w-8 h-8 rounded-xl object-cover"
               style={{ border: "1.5px solid rgba(255,255,255,0.3)" }}
             />
             <span className="text-white font-black text-sm" style={{ textShadow: "0 1px 4px rgba(0,0,0,0.8)" }}>
-              ساكي
+              ملتقانا
             </span>
           </div>
 

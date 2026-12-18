@@ -237,7 +237,7 @@ const MessageItem = memo(function MessageItem({ m, isMe, members, membersMap, on
           style={{ background: "linear-gradient(135deg,rgba(22,163,74,0.28),rgba(15,118,110,0.24))", color: "#f0fdf4", border: "1px solid rgba(134,239,172,0.35)" }}>
           <span className="font-black" style={{ color: "#fde68a" }}>{isPrivate ? PRIVATE_DISPLAY_NAME : m.senderName}</span> انضم إلى الغرفة 👋
           <div className="mt-1.5 pt-1.5" style={{ borderTop: "1px solid rgba(187,247,208,0.18)" }}>
-            مرحباً بكم في ساكي، نود إعلامكم أنه سيتم حظر أي محتوى غير لائق. نرجو أن يحترم كل منا الآخر والاستمتاع!
+            مرحباً بكم في ملتقانا، نود إعلامكم أنه سيتم حظر أي محتوى غير لائق. نرجو أن يحترم كل منا الآخر والاستمتاع!
           </div>
         </div>
         <button onClick={() => onWelcome(m.senderName)}

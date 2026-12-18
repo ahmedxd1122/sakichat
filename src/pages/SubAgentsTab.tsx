@@ -75,7 +75,7 @@ export default function SubAgentsTab({ sakiBal }: SubAgentsTabProps) {
   const handleTransfer = async () => {
     if (!selectedAgent) return;
     if (!transferAmount || Number(transferAmount) <= 0) { toast.error("ادخل كمية صحيحة"); return; }
-    if (Number(transferAmount) > sakiBal) { toast.error("رصيد ساكي غير كافٍ"); return; }
+    if (Number(transferAmount) > sakiBal) { toast.error("رصيد ملتقانا غير كافٍ"); return; }
     setTransferLoading(true);
     try {
       const r = await transferSaki({
@@ -83,7 +83,7 @@ export default function SubAgentsTab({ sakiBal }: SubAgentsTabProps) {
         sakiAmount: Number(transferAmount),
         note: transferNote || undefined,
       });
-      toast.success(`تم تحويل ${transferAmount} ساكي لـ ${r.targetName}`);
+      toast.success(`تم تحويل ${transferAmount} ملتقانا لـ ${r.targetName}`);
       setTransferAmount("");
       setTransferNote("");
       setSelectedAgent(null);
@@ -163,7 +163,7 @@ export default function SubAgentsTab({ sakiBal }: SubAgentsTabProps) {
               <path d="M15 18l-6-6 6-6" />
             </svg>
           </button>
-          <h3 className="text-white font-bold text-sm">تحويل ساكي لوكيل فرعي</h3>
+          <h3 className="text-white font-bold text-sm">تحويل ملتقانا لوكيل فرعي</h3>
         </div>
 
         {/* Target Agent Card */}
@@ -176,27 +176,27 @@ export default function SubAgentsTab({ sakiBal }: SubAgentsTabProps) {
           <div className="flex-1">
             <p className="text-white font-bold text-sm">{selectedAgent.name}</p>
             <CopySakiId sakiId={selectedAgent.sakiId} color="#9ca3af" fontSize={11} />
-            <p className="text-amber-300 text-xs">رصيده: {(selectedAgent.sakiBalance ?? 0).toLocaleString()} ساكي</p>
+            <p className="text-amber-300 text-xs">رصيده: {(selectedAgent.sakiBalance ?? 0).toLocaleString()} ملتقانا</p>
           </div>
         </div>
 
         <div className="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-3">
           <div className="flex items-center gap-2">
             <SakiCoinIcon size={16} />
-            <span className="text-white font-bold text-sm">كمية ساكي للتحويل</span>
+            <span className="text-white font-bold text-sm">كمية ملتقانا للتحويل</span>
           </div>
           <input
             type="number"
             value={transferAmount}
             onChange={(e) => setTransferAmount(e.target.value)}
-            placeholder="عدد وحدات ساكي..."
+            placeholder="عدد وحدات ملتقانا..."
             className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-amber-500"
           />
           <div className="grid grid-cols-4 gap-2">
             {[1, 5, 10, 50].map((v) => (
               <button key={v} onClick={() => setTransferAmount(String(v))}
                 className={`py-2 rounded-xl text-xs font-bold border transition-all ${transferAmount === String(v) ? "bg-amber-500/20 border-amber-500/50 text-amber-300" : "bg-white/5 border-white/10 text-gray-400"}`}>
-                {v} ساكي
+                {v} ملتقانا
               </button>
             ))}
           </div>
@@ -209,11 +209,11 @@ export default function SubAgentsTab({ sakiBal }: SubAgentsTabProps) {
                   <span className={`font-black text-sm ${Number(transferAmount) > sakiBal ? "text-red-400" : "text-amber-400"}`}>
                     {Number(transferAmount).toLocaleString()}
                   </span>
-                  <span className="text-gray-400 text-xs">ساكي</span>
+                  <span className="text-gray-400 text-xs">ملتقانا</span>
                 </div>
               </div>
               {Number(transferAmount) > sakiBal && (
-                <p className="text-red-400 text-xs mt-1 font-bold">رصيد ساكي غير كافٍ!</p>
+                <p className="text-red-400 text-xs mt-1 font-bold">رصيد ملتقانا غير كافٍ!</p>
               )}
             </div>
           )}
@@ -233,7 +233,7 @@ export default function SubAgentsTab({ sakiBal }: SubAgentsTabProps) {
           {transferLoading
             ? <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
             : <SakiCoinIcon size={20} />}
-          <span>{transferLoading ? "جارٍ التحويل..." : `تحويل ${transferAmount || "0"} ساكي`}</span>
+          <span>{transferLoading ? "جارٍ التحويل..." : `تحويل ${transferAmount || "0"} ملتقانا`}</span>
         </button>
       </div>
     );
@@ -267,7 +267,7 @@ export default function SubAgentsTab({ sakiBal }: SubAgentsTabProps) {
         <div className="text-center py-16">
           <div className="text-5xl mb-3">👥</div>
           <p className="text-gray-500 text-sm">لا يوجد وكلاء فرعيين بعد</p>
-          <p className="text-gray-600 text-xs mt-1">أضف وكلاء فرعيين لتوزيع رصيد الساكي</p>
+          <p className="text-gray-600 text-xs mt-1">أضف وكلاء فرعيين لتوزيع رصيد الملتقانا</p>
         </div>
       ) : (
         <div className="space-y-2">

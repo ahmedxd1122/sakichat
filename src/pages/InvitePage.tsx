@@ -56,7 +56,7 @@ export default function InvitePage({ onBack }: InvitePageProps) {
     setClaimLoading(true);
     try {
       await claimAmbassador({});
-      toast.success("🌟 مبروك! أصبحت سفير ساكي! حصلت على 100,000 عملة + إطار حصري");
+      toast.success("🌟 مبروك! أصبحت سفير ملتقانا! حصلت على 100,000 عملة + إطار حصري");
     } catch (e: any) {
       toast.error(e.message ?? "حدث خطأ");
     } finally {
@@ -95,7 +95,7 @@ export default function InvitePage({ onBack }: InvitePageProps) {
         {isAmbassador && (
           <div className="px-3 py-1.5 rounded-full text-xs font-black"
             style={{ background: "linear-gradient(135deg,#ffd700,#ff8c00,#ff4500,#ff8c00,#ffd700)", backgroundSize: "300% 100%", animation: "ambassador-shimmer 2s linear infinite", color: "#000", boxShadow: "0 0 20px rgba(255,215,0,0.6)" }}>
-            🌟 سفير ساكي
+            🌟 سفير ملتقانا
           </div>
         )}
       </div>
@@ -128,8 +128,8 @@ export default function InvitePage({ onBack }: InvitePageProps) {
               <div className="space-y-2 mb-4">
                 {[
                   { icon: "🪙", label: "100,000 عملة ذهبية" },
-                  { icon: "🌟", label: "لقب سفير ساكي الرسمي" },
-                  { icon: "🖼️", label: "إطار سفير ساكي الحصري" },
+                  { icon: "🌟", label: "لقب سفير ملتقانا الرسمي" },
+                  { icon: "🖼️", label: "إطار سفير ملتقانا الحصري" },
                 ].map((r, i) => (
                   <div key={i} className="flex items-center gap-3 px-3 py-2 rounded-xl"
                     style={{ background: "rgba(255,215,0,0.1)", border: "1px solid rgba(255,215,0,0.2)" }}>
@@ -167,7 +167,7 @@ export default function InvitePage({ onBack }: InvitePageProps) {
               <div>
                 <div className="font-black text-base"
                   style={{ background: "linear-gradient(135deg,#ffd700,#ff8c00)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
-                  سفير ساكي الرسمي
+                  سفير ملتقانا الرسمي
                 </div>
                 <div className="text-xs mt-0.5" style={{ color: "#aaa" }}>
                   دعوت {referralCount} صديق · أرباح الشحن: {formatNumber(referralInfo?.totalChargeEarnings ?? 0)} 🪙
@@ -215,7 +215,7 @@ export default function InvitePage({ onBack }: InvitePageProps) {
           <div className="mx-4 mt-3 rounded-2xl p-4"
             style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)" }}>
             <div className="flex items-center justify-between mb-2">
-              <span className="text-sm font-bold text-white">التقدم نحو سفير ساكي 🌟</span>
+              <span className="text-sm font-bold text-white">التقدم نحو سفير ملتقانا 🌟</span>
               <span className="text-xs font-bold" style={{ color: "#a855f7" }}>{referralCount}/10</span>
             </div>
             <div className="h-3 rounded-full overflow-hidden" style={{ background: "rgba(255,255,255,0.1)" }}>
@@ -237,8 +237,8 @@ export default function InvitePage({ onBack }: InvitePageProps) {
             {[
               { icon: "🪙", title: "30% من شحن المدعو", desc: "تحصل على 30% من كل شحن عملات ذهبية يقوم به صديقك عبر وكيل شحن" },
               { icon: "💰", title: "100,000 عملة ذهبية", desc: "عند دعوة 10 أصدقاء يحصل الداعي على 100,000 عملة" },
-              { icon: "🌟", title: "لقب سفير ساكي", desc: "يظهر في ملفك الشخصي مع أيقونة لامعة متحركة" },
-              { icon: "🖼️", title: "إطار سفير ساكي", desc: "إطار ذهبي حصري يظهر حول صورتك في كل مكان" },
+              { icon: "🌟", title: "لقب سفير ملتقانا", desc: "يظهر في ملفك الشخصي مع أيقونة لامعة متحركة" },
+              { icon: "🖼️", title: "إطار سفير ملتقانا", desc: "إطار ذهبي حصري يظهر حول صورتك في كل مكان" },
             ].map((r, i) => (
               <div key={i} className="flex items-start gap-3 p-3 rounded-xl"
                 style={{ background: "rgba(255,255,255,0.04)" }}>

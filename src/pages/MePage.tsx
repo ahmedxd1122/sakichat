@@ -234,7 +234,7 @@ export default function MePage({
           </button>
           <h2 className="profile-name"><ProfileName profile={profile} proLevel={proLevel} isPro={isPro} aristocracyActive={aristocracyActive} aristocracyLevel={aristocracyLevel} aristocracyDbName={aristocracyDbLevel?.name} /></h2>
           {isPro && <div className="mt-1"><ProTitle level={proLevel} size="sm" /></div>}
-          <button type="button" onClick={copySakiId} className="id-pill item-press" aria-label="نسخ معرف ساكي">
+          <button type="button" onClick={copySakiId} className="id-pill item-press" aria-label="نسخ معرف ملتقانا">
             <LineIcon name="copy" className="w-3.5 h-3.5" />
             <span>ID: {profile.sakiId ?? "—"}</span>
             <span className="id-flag">{profile.country === "PS" ? "🇵🇸" : "🌐"}</span>

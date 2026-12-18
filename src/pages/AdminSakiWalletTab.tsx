@@ -68,14 +68,14 @@ export default function AdminSakiWalletTab() {
           amount: Number(amount),
           note: note || undefined,
         });
-        toast.success(`تم اضافة ${Number(amount).toLocaleString()} ساكي لـ ${res.targetName}`);
+        toast.success(`تم اضافة ${Number(amount).toLocaleString()} ملتقانا لـ ${res.targetName}`);
       } else {
         const res = await deductSaki({
           targetUserId: selectedAgent.userId as Id<"users">,
           amount: Number(amount),
           note: note || undefined,
         });
-        toast.success(`تم خصم ${Number(amount).toLocaleString()} ساكي من ${res.targetName}`);
+        toast.success(`تم خصم ${Number(amount).toLocaleString()} ملتقانا من ${res.targetName}`);
       }
       setSelectedAgent(null);
       setAmount("");
@@ -95,8 +95,8 @@ export default function AdminSakiWalletTab() {
           <SakiCoinIcon size={22} />
         </div>
         <div>
-          <h2 className="text-white font-black text-base">محافظ ساكي</h2>
-          <p className="text-xs text-gray-500">ادارة رصيد ساكي للوكلاء</p>
+          <h2 className="text-white font-black text-base">محافظ ملتقانا</h2>
+          <p className="text-xs text-gray-500">ادارة رصيد ملتقانا للوكلاء</p>
         </div>
       </div>
 
@@ -104,8 +104,8 @@ export default function AdminSakiWalletTab() {
         <div className="grid grid-cols-3 gap-2">
           {[
             { label: "اجمالي الوكلاء", value: agents.length, color: "#f59e0b" },
-            { label: "ساكي موزع", value: agents.reduce((s: number, a: any) => s + (a.totalSakiAdded ?? 0), 0).toLocaleString(), color: "#10b981" },
-            { label: "ساكي مستخدم", value: agents.reduce((s: number, a: any) => s + (a.totalSakiUsed ?? 0), 0).toLocaleString(), color: "#6366f1" },
+            { label: "ملتقانا موزع", value: agents.reduce((s: number, a: any) => s + (a.totalSakiAdded ?? 0), 0).toLocaleString(), color: "#10b981" },
+            { label: "ملتقانا مستخدم", value: agents.reduce((s: number, a: any) => s + (a.totalSakiUsed ?? 0), 0).toLocaleString(), color: "#6366f1" },
           ].map((s) => (
             <div key={s.label} className="rounded-2xl p-3 text-center"
               style={{ background: `${s.color}0d`, border: `1px solid ${s.color}20` }}>
@@ -178,12 +178,12 @@ export default function AdminSakiWalletTab() {
                     <button onClick={() => openModal(agent, "add")}
                       className="py-2 rounded-xl text-xs font-bold active:scale-95"
                       style={{ background: "rgba(16,185,129,0.15)", color: "#34d399", border: "1px solid rgba(16,185,129,0.3)" }}>
-                      + اضافة ساكي
+                      + اضافة ملتقانا
                     </button>
                     <button onClick={() => openModal(agent, "deduct")}
                       className="py-2 rounded-xl text-xs font-bold active:scale-95"
                       style={{ background: "rgba(239,68,68,0.12)", color: "#ef4444", border: "1px solid rgba(239,68,68,0.25)" }}>
-                      - خصم ساكي
+                      - خصم ملتقانا
                     </button>
                   </div>
                 </div>
@@ -304,7 +304,7 @@ export default function AdminSakiWalletTab() {
             style={{ background: "#0a0a1f", border: "1px solid rgba(245,158,11,0.3)" }}>
             <div className="flex items-center justify-between">
               <h3 className="text-white font-black text-base">
-                {modalMode === "add" ? "+ اضافة ساكي" : "- خصم ساكي"}
+                {modalMode === "add" ? "+ اضافة ملتقانا" : "- خصم ملتقانا"}
               </h3>
               <button onClick={() => setSelectedAgent(null)} className="text-gray-400 text-xl">X</button>
             </div>
@@ -316,12 +316,12 @@ export default function AdminSakiWalletTab() {
                 <div className="flex items-center gap-1 mt-0.5">
                   <SakiCoinIcon size={14} />
                   <span className="text-amber-400 font-bold text-sm">{(selectedAgent.sakiBalance ?? 0).toLocaleString()}</span>
-                  <span className="text-gray-400 text-xs">ساكي حالياً</span>
+                  <span className="text-gray-400 text-xs">ملتقانا حالياً</span>
                 </div>
               </div>
             </div>
             <div>
-              <label className="text-gray-400 text-xs font-bold mb-2 block">الكمية (ساكي)</label>
+              <label className="text-gray-400 text-xs font-bold mb-2 block">الكمية (ملتقانا)</label>
               <input value={amount} onChange={(e) => setAmount(e.target.value)} type="number" min="1"
                 placeholder="0"
                 className="w-full px-4 py-3 rounded-2xl text-white text-sm outline-none"
@@ -351,8 +351,8 @@ export default function AdminSakiWalletTab() {
               {loading
                 ? "جاري التنفيذ..."
                 : modalMode === "add"
-                  ? `اضافة ${amount ? Number(amount).toLocaleString() : "0"} ساكي`
-                  : `خصم ${amount ? Number(amount).toLocaleString() : "0"} ساكي`}
+                  ? `اضافة ${amount ? Number(amount).toLocaleString() : "0"} ملتقانا`
+                  : `خصم ${amount ? Number(amount).toLocaleString() : "0"} ملتقانا`}
             </button>
           </div>
         </div>

@@ -564,7 +564,7 @@ export default function UserProfilePage({ userId, onBack, onMessage, onRoomSelec
                         <AgentChargeBadgeIf profile={profile} size="md" />
                         <div className="min-w-0">
                           <p className="text-[10px] text-amber-700 font-bold">{parentAgentInfo ? "وكالة فرعية تابعة لـ" : "وكيل شحن معتمد"}</p>
-                          <p className="text-sm text-slate-800 font-black truncate">{parentAgentInfo?.name ?? "معتمد رسمياً من ساكي"}</p>
+                          <p className="text-sm text-slate-800 font-black truncate">{parentAgentInfo?.name ?? "معتمد رسمياً من ملتقانا"}</p>
                           {parentAgentInfo?.sakiId && <p className="text-[10px] text-slate-500 font-mono">#{parentAgentInfo.sakiId}</p>}
                         </div>
                       </div>

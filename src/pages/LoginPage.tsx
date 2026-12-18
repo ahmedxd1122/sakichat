@@ -28,7 +28,7 @@ function PolicyPage({ type, onClose }: { type: "privacy" | "terms"; onClose: () 
       <div className="flex-1 overflow-y-auto px-5 py-6 space-y-5">
         {type === "privacy" ? (
           <>
-            <Section title="مقدمة">نحن في ساكي نلتزم بحماية خصوصيتك وبياناتك الشخصية.</Section>
+            <Section title="مقدمة">نحن في ملتقانا نلتزم بحماية خصوصيتك وبياناتك الشخصية.</Section>
             <Section title="المعلومات التي نجمعها">نجمع المعلومات التي تقدمها مباشرةً مثل الاسم والبريد الإلكتروني وصورة الملف الشخصي.</Section>
             <Section title="كيف نستخدم معلوماتك">نستخدم معلوماتك لتشغيل الخدمة وتحسينها وضمان أمان حسابك.</Section>
             <Section title="الأمان">نستخدم تشفيراً متقدماً لحماية بياناتك.</Section>
@@ -36,7 +36,7 @@ function PolicyPage({ type, onClose }: { type: "privacy" | "terms"; onClose: () 
           </>
         ) : (
           <>
-            <Section title="قبول الشروط">باستخدامك لتطبيق ساكي، فإنك توافق على الالتزام بهذه الشروط.</Section>
+            <Section title="قبول الشروط">باستخدامك لتطبيق ملتقانا، فإنك توافق على الالتزام بهذه الشروط.</Section>
             <Section title="استخدام الخدمة">يجب أن يكون عمرك 13 عاماً أو أكثر لاستخدام التطبيق.</Section>
             <Section title="المحتوى المحظور">يُحظر نشر أي محتوى مسيء أو مخالف للقانون.</Section>
             <Section title="التواصل معنا">support@saki.app</Section>
@@ -348,9 +348,9 @@ function AndroidOnlyLogin({
           className="mb-4 overflow-hidden"
           style={{ width: 92, height: 92, borderRadius: 26, boxShadow: "0 10px 34px rgba(0,0,0,0.42)", border: "2px solid rgba(255,255,255,0.72)" }}
         >
-          <img src={appIcon} alt="Saki Chat" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+          <img src={appIcon} alt="ملتقانا" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
         </div>
-        <h1 className="text-white font-black text-3xl tracking-wide" style={{ textShadow: "0 2px 14px rgba(0,0,0,0.6)" }}>Saki Chat</h1>
+        <h1 className="text-white font-black text-3xl tracking-wide" style={{ textShadow: "0 2px 14px rgba(0,0,0,0.6)" }}>ملتقانا</h1>
         <p className="mt-2 mb-10 text-sm font-bold" style={{ color: "rgba(255,255,255,0.88)", textShadow: "0 1px 8px rgba(0,0,0,0.55)" }}>
           مجتمع رائع للحفلات على الانترنت
         </p>
@@ -572,7 +572,7 @@ export default function LoginPage() {
                 {" "}و{" "}
                 <button type="button" onClick={() => setPolicyPage("privacy")} className="underline underline-offset-2 active:opacity-70" style={{ color: "rgba(255,212,0,0.7)" }}>سياسة الخصوصية</button>
               </p>
-              <p className="text-[10px]" style={{ color: "rgba(255,255,255,0.15)" }}>© 2025 ساكي — جميع الحقوق محفوظة</p>
+              <p className="text-[10px]" style={{ color: "rgba(255,255,255,0.15)" }}>© 2025 ملتقانا — جميع الحقوق محفوظة</p>
             </div>
           </form>
         </div>

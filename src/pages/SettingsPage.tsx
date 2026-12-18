@@ -390,14 +390,14 @@ export default function SettingsPage({ onBack }: SettingsPageProps) {
           <SettingsGroup>
             <SettingsRow label="فحص الشبكة" onClick={handleNetworkCheck} value={networkStatus} />
             <SettingsRow label="تحديث التطبيق" onClick={updateStatus === "found" ? applyUpdate : checkForUpdate} disabled={updateStatus === "checking" || updateStatus === "updating"} value={updateLabel} />
-            <SettingsRow label="حول التطبيق" onClick={() => toast.info(`ساكي · الإصدار الحقيقي ${appVersion}`)} value={`الإصدار ${appVersion}`} />
+            <SettingsRow label="حول التطبيق" onClick={() => toast.info(`ملتقانا · الإصدار الحقيقي ${appVersion}`)} value={`الإصدار ${appVersion}`} />
           </SettingsGroup>
 
           <button type="button" className="logout-button" onClick={handleSignOut} disabled={signingOut}>
             <span className="logout-text">{signingOut ? "جارٍ تسجيل الخروج..." : "خروج"}</span>
           </button>
 
-          <div className="settings-footer">ساكي · الإصدار {appVersion}</div>
+          <div className="settings-footer">ملتقانا · الإصدار {appVersion}</div>
         </main>
 
         {showBlocked && (

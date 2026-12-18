@@ -280,7 +280,7 @@ export function buildBadges({
   if (isSakiAmbassador) {
     badges.push({
       id: "ambassador",
-      label: "سفير ساكي",
+      label: "سفير ملتقانا",
       sublabel: "10 دعوات مكتملة",
       tier: "legendary",
       colors: {
