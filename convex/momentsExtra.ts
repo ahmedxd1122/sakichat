@@ -16,8 +16,8 @@ export const getUserMomentsWithProfile = query({
       .query("profiles")
       .withIndex("by_userId", (q) => q.eq("userId", args.userId))
       .unique();
-    let avatarUrl = profile?.avatarUrl;
-    if (profile?.avatarStorageId) {
+    let avatarUrl = profile?.avatarR2Url ?? profile?.avatarUrl;
+    if (!avatarUrl && profile?.avatarStorageId) {
       const freshAvatarUrl = await ctx.storage.getUrl(profile.avatarStorageId);
       if (freshAvatarUrl) avatarUrl = freshAvatarUrl;
     }
@@ -69,8 +69,8 @@ export const getFollowingMoments = query({
           .query("profiles")
           .withIndex("by_userId", (q) => q.eq("userId", moment.userId))
           .unique();
-        let avatarUrl = profile?.avatarUrl;
-        if (profile?.avatarStorageId) {
+        let avatarUrl = profile?.avatarR2Url ?? profile?.avatarUrl;
+        if (!avatarUrl && profile?.avatarStorageId) {
           const freshAvatarUrl = await ctx.storage.getUrl(profile.avatarStorageId);
           if (freshAvatarUrl) avatarUrl = freshAvatarUrl;
         }

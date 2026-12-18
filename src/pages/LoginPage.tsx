@@ -100,7 +100,7 @@ function RegisterStep1({ onNext, onBack }: { onNext: (email: string, password: s
       <div className="relative z-10 w-full max-w-[340px] flex flex-col items-center">
         {/* Logo */}
         <div className="mb-4" style={{ width: 80, height: 80, borderRadius: 20, overflow: "hidden", boxShadow: "0 8px 24px rgba(0,0,0,0.4)", border: "2px solid rgba(255,255,255,0.15)" }}>
-          <img src={`${import.meta.env.BASE_URL}saki-icon.png`} alt="Saki" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+          <img src={`${import.meta.env.BASE_URL}saki-icon.png`} alt="ملتقانا" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
         </div>
         <h1 className="text-white font-black text-xl mb-1">إنشاء حساب جديد</h1>
         <p className="text-sm mb-6" style={{ color: "rgba(255,255,255,0.65)" }}>أدخل بريدك وكلمة المرور</p>
@@ -480,14 +480,14 @@ export default function LoginPage() {
               boxShadow: "0 8px 32px rgba(0,0,0,0.4)",
               border: "2px solid rgba(255,255,255,0.15)",
             }}>
-            <img src={`${import.meta.env.BASE_URL}saki-icon.png`} alt="Saki"
+            <img src={`${import.meta.env.BASE_URL}saki-icon.png`} alt="ملتقانا"
               style={{ width: "100%", height: "100%", objectFit: "cover" }} />
           </div>
 
           {/* App Name */}
           <h1 className="text-white font-black text-3xl mb-1 tracking-wide"
             style={{ textShadow: "0 2px 12px rgba(0,0,0,0.5)" }}>
-            saki
+            ملتقانا
           </h1>
 
           {/* Subtitle */}

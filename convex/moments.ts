@@ -15,8 +15,8 @@ export const getMoments = query({
     const result = await Promise.all(
       filtered.slice(0, 50).map(async (moment) => {
         const profile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", moment.userId)).unique();
-        let avatarUrl = profile?.avatarUrl;
-        if (profile?.avatarStorageId) {
+        let avatarUrl = profile?.avatarR2Url ?? profile?.avatarUrl;
+        if (!avatarUrl && profile?.avatarStorageId) {
           const freshAvatarUrl = await ctx.storage.getUrl(profile.avatarStorageId);
           if (freshAvatarUrl) avatarUrl = freshAvatarUrl;
         }
@@ -217,8 +217,8 @@ export const getComments = query({
     const comments = await ctx.db.query("momentComments").withIndex("by_moment", (q) => q.eq("momentId", args.momentId)).order("asc").collect();
     return await Promise.all(comments.map(async (c) => {
       const profile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", c.userId)).unique();
-      let avatarUrl = profile?.avatarUrl;
-      if (profile?.avatarStorageId && !avatarUrl) avatarUrl = await ctx.storage.getUrl(profile.avatarStorageId) ?? undefined;
+      let avatarUrl = profile?.avatarR2Url ?? profile?.avatarUrl;
+      if (!avatarUrl && profile?.avatarStorageId) avatarUrl = await ctx.storage.getUrl(profile.avatarStorageId) ?? undefined;
       return { ...c, profile: profile ? { ...profile, avatarUrl } : null };
     }));
   },
