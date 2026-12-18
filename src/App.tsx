@@ -371,6 +371,11 @@ function AuthenticatedApp() {
     if (currentPage === "create-moment") { setCurrentPage("moments"); return; }
     if (currentPage === "create-reel") { setCurrentPage("reels"); return; }
     if (currentPage === "create-story") { setCurrentPage("moments"); return; }
+    // زر الرجوع من الغرفة يحفظها كغرفة خلفية ويعيد المستخدم للرئيسية بدل الخروج من التطبيق.
+    if (currentPage === "room" && selectedRoomId) {
+      handleBackgroundLeave(selectedRoomId);
+      return;
+    }
     if (homeSubActive && homeBackFnRef.current) { homeBackFnRef.current(); return; }
     
     // Handle main navigation back to home

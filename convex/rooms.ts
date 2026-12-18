@@ -659,11 +659,14 @@ export const sendCustomGift = mutation({
     const senderAvatarUrl = await resolveUrl(ctx, profile.avatarR2Url ?? profile.avatarUrl, profile.avatarStorageId);
     const receiverAvatarUrl = await resolveUrl(ctx, receiverProfile?.avatarR2Url ?? receiverProfile?.avatarUrl, receiverProfile?.avatarStorageId);
     let giftImageUrl: string | undefined;
-    if (gift.thumbnailStorageId) giftImageUrl = await ctx.storage.getUrl(gift.thumbnailStorageId) ?? undefined;
+    if (gift.thumbnailR2Url) giftImageUrl = gift.thumbnailR2Url;
+    else if (gift.thumbnailStorageId) giftImageUrl = await ctx.storage.getUrl(gift.thumbnailStorageId) ?? undefined;
     let videoUrl: string | undefined;
-    if (gift.videoStorageId) videoUrl = await ctx.storage.getUrl(gift.videoStorageId) ?? undefined;
+    if (gift.mediaR2Url) videoUrl = gift.mediaR2Url;
+    else if (gift.videoStorageId) videoUrl = await ctx.storage.getUrl(gift.videoStorageId) ?? undefined;
     let soundUrl: string | undefined;
-    if (gift.soundStorageId) soundUrl = await ctx.storage.getUrl(gift.soundStorageId) ?? undefined;
+    if (gift.soundR2Url) soundUrl = gift.soundR2Url;
+    else if (gift.soundStorageId) soundUrl = await ctx.storage.getUrl(gift.soundStorageId) ?? undefined;
     const isLuckGift = gift.category === "luck";
     const luckMultiplier = isLuckGift ? rollLuckMultiplier() : undefined;
     const luckWinAmount = isLuckGift && luckMultiplier ? gift.price * luckMultiplier : 0;
@@ -981,16 +984,15 @@ export const getLatestGiftEvent = query({
     let soundUrl: string | null = (ev as any).soundUrl ?? null;
     if (ev.customGiftId) {
       const gift = await ctx.db.get(ev.customGiftId);
-      if (gift?.videoStorageId && !videoUrl) videoUrl = await ctx.storage.getUrl(gift.videoStorageId);
+      if (!videoUrl) videoUrl = (gift as any)?.mediaR2Url ?? ((gift as any)?.videoStorageId ? await ctx.storage.getUrl((gift as any).videoStorageId) : null);
       if ((gift as any)?.svgaStorageId && !svgaUrl) svgaUrl = await ctx.storage.getUrl((gift as any).svgaStorageId);
-      if ((gift as any)?.soundStorageId && !soundUrl) soundUrl = await ctx.storage.getUrl((gift as any).soundStorageId);
+      if (!soundUrl) soundUrl = (gift as any)?.soundR2Url ?? ((gift as any)?.soundStorageId ? await ctx.storage.getUrl((gift as any).soundStorageId) : null);
       if (!mediaType) mediaType = (gift as any)?.mediaType ?? (svgaUrl ? "svga" : undefined);
-      if (gift?.thumbnailStorageId && !giftImageUrl) {
-        giftImageUrl = await ctx.storage.getUrl(gift.thumbnailStorageId) ?? undefined;
+      if (!giftImageUrl && ((gift as any)?.thumbnailR2Url || (gift as any)?.thumbnailStorageId)) {
+        giftImageUrl = (gift as any)?.thumbnailR2Url ?? ((gift as any)?.thumbnailStorageId ? await ctx.storage.getUrl((gift as any).thumbnailStorageId) : undefined);
       }
       if (!giftImageUrl && gift?.mediaType !== "video" && videoUrl) giftImageUrl = videoUrl;
       if (!mediaType) mediaType = (gift as any)?.mediaType ?? (svgaUrl ? "svga" : undefined);
-      if (gift?.soundStorageId && !soundUrl) soundUrl = await ctx.storage.getUrl(gift.soundStorageId);
     }
     let senderAvatarUrl = ev.senderAvatarUrl;
     if (!senderAvatarUrl) {
@@ -1045,7 +1047,7 @@ export const listAllCustomGiftsForAdmin = query({
     if (!profile?.isSuperAdmin) return [];
     const gifts = await ctx.db.query("customGifts").order("desc").collect();
     return await Promise.all(gifts.map(async (gift) => {
-      const videoUrl = gift.videoUrl ?? await ctx.storage.getUrl(gift.videoStorageId) ?? undefined;
+      const videoUrl = gift.videoUrl ?? gift.mediaR2Url ?? (gift.videoStorageId ? await ctx.storage.getUrl(gift.videoStorageId) : undefined);
       const thumbnailUrl = gift.thumbnailUrl ?? (gift.thumbnailStorageId ? await ctx.storage.getUrl(gift.thumbnailStorageId) ?? undefined : undefined);
       return { ...gift, videoUrl, thumbnailUrl };
     }));
@@ -1063,8 +1065,8 @@ export const getCustomGifts = query({
     }
     gifts = gifts.filter((gift) => gift.isActive !== false);
     return await Promise.all(gifts.map(async (gift) => {
-      const videoUrl = await ctx.storage.getUrl(gift.videoStorageId);
-      const thumbnailUrl = gift.thumbnailStorageId ? await ctx.storage.getUrl(gift.thumbnailStorageId) : null;
+      const videoUrl = gift.videoUrl ?? gift.mediaR2Url ?? (gift.videoStorageId ? await ctx.storage.getUrl(gift.videoStorageId) : null);
+      const thumbnailUrl = gift.thumbnailUrl ?? gift.thumbnailR2Url ?? (gift.thumbnailStorageId ? await ctx.storage.getUrl(gift.thumbnailStorageId) : null);
       return { ...gift, videoUrl, thumbnailUrl };
     }));
   },
