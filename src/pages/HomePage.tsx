@@ -28,7 +28,8 @@ const AHLEEN_PALETTE = {
   bronze: "#d97706",
   slate: "#64748b",
   emerald: "#10b981",
-  pink: "#ec4899"
+  pink: "#ec4899",
+  ruby: "#be123c"
 };
 const AHLEEN_UI = { 
   bg: "#ffffff",
@@ -85,6 +86,29 @@ function BroadcastTicker({ onOpen }: { onOpen: () => void }) {
       </div>
     </button>
   );
+}
+
+function ReferenceRoomCard({ room, onSelect, rank }: { room: any; onSelect: () => void; rank: number }) {
+  const country = ARAB_COUNTRIES.find((c) => c.code === room.country);
+  const cover = room.coverUrl || "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=700&q=80";
+  return (
+    <button type="button" onClick={onSelect} className="group relative overflow-hidden rounded-2xl bg-white text-right shadow-md border border-amber-200/60 active:scale-[.98] transition-transform">
+      <div className="absolute inset-x-0 top-0 z-10 flex h-8 items-center justify-between bg-gradient-to-b from-amber-500/80 to-transparent px-2"><span className="text-xs">{country?.flag ?? "🌍"}</span><span className="glass-badge rounded-full px-1.5 py-0.5 text-[9px] font-bold text-white"><i className="fa-solid fa-heart mr-1 text-[8px] text-rose-400" />{room.isOfficial ? "رسمي" : "مباشر"}</span></div>
+      <div className="relative h-44 w-full overflow-hidden bg-slate-900"><img src={cover} alt={room.name ?? "الغرفة"} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" /><div className="absolute inset-x-2 bottom-2 z-20 flex items-center justify-between"><span className="glass-badge flex items-center gap-1 rounded-full px-2 py-1 text-[10px] font-bold text-white"><span className="flex h-4 items-end gap-0.5">{[1,2,3,4].map((i) => <i key={i} className="wave-bar" />)}</span>{room.memberCount ?? 0}</span><span className="glass-badge rounded-full px-1.5 py-0.5 text-[9px] font-bold text-white">TOP {rank}</span></div></div>
+      <div className="bg-gradient-to-t from-gray-900 via-gray-900/95 to-gray-800 px-2.5 py-2.5 text-white"><h3 className="truncate text-xs font-extrabold text-amber-200">{room.name}</h3><p className="mt-0.5 truncate text-[9px] text-white/60">{room.description || "دردشة ووناسة طوال اليوم"}</p></div>
+    </button>
+  );
+}
+
+function ReferenceTopPanels({ onGoWealth, onGoCharisma, onGoRooms }: { onGoWealth: () => void; onGoCharisma: () => void; onGoRooms: () => void }) {
+  const wealth = useQuery(api.leaderboards.getWealthLeaderboard, { period: "weekly" }) ?? [];
+  const charisma = useQuery(api.leaderboards.getCharismaLeaderboard, { period: "weekly" }) ?? [];
+  const rooms = useQuery(api.leaderboards.getRoomsLeaderboard, { period: "weekly" }) ?? [];
+  const [slide, setSlide] = useState(0);
+  const slides = [{ title: "ترتيب الثروة", icon: "fa-sack-dollar", color: "text-amber-200", users: wealth, onClick: onGoWealth }, { title: "ترتيب الكاريزما", icon: "fa-wand-magic-sparkles", color: "text-pink-200", users: charisma, onClick: onGoCharisma }, { title: "ترتيب الغرف", icon: "fa-house-fire", color: "text-purple-200", users: rooms, onClick: onGoRooms }];
+  useEffect(() => { const timer = setInterval(() => setSlide((v) => (v + 1) % 3), 3000); return () => clearInterval(timer); }, []);
+  const active = slides[slide];
+  return <div className="grid grid-cols-12 gap-2.5 px-3 pb-1"><button type="button" onClick={active.onClick} className="relative col-span-5 min-h-[135px] overflow-hidden rounded-2xl bg-gradient-to-b from-amber-500 via-rose-500 to-purple-600 p-2.5 text-right text-white shadow-md"><div className="flex items-center justify-between"><span className={`flex items-center gap-1 text-xs font-black ${active.color}`}><i className={`fa-solid ${active.icon}`} />{active.title}</span><span className="rounded-full bg-black/30 px-1.5 py-0.5 text-[9px]">{slide + 1}/3</span></div><div className="my-3 flex items-end justify-center -space-x-2 space-x-reverse">{[1, 0, 2].map((idx, pos) => { const user = active.users[idx]; const src = user?.avatarUrl ?? user?.coverUrl; return <div key={pos} className={`relative overflow-hidden rounded-full border-2 ${pos === 1 ? "h-10 w-10 border-amber-300" : "h-8 w-8 border-white/60"} bg-white/20`}>{pos === 1 && <span className="absolute -top-3 left-1/2 z-20 -translate-x-1/2 text-xs">👑</span>}{src ? <img src={src} alt="" className="h-full w-full object-cover" /> : <span className="flex h-full items-center justify-center text-xs font-black">{user?.name?.[0] ?? "?"}</span>}</div>; })}</div><span className={`block truncate text-center text-[11px] font-extrabold ${active.color}`}>{active.users[0]?.name ?? "في انتظار المتصدرين"}</span></button><div className="col-span-7 rounded-2xl border border-purple-200/60 bg-gradient-to-l from-purple-100 via-pink-50 to-purple-50 p-2.5 shadow-sm"><div className="mb-1 flex items-center justify-between"><span className="flex items-center gap-1 text-xs font-extrabold text-purple-900"><i className="fa-solid fa-bullhorn animate-bounce text-purple-600" /> الإذاعة العالمية</span><span className="rounded-full bg-purple-200 px-1.5 py-0.5 text-[9px] font-bold text-purple-800">مباشر</span></div><div className="space-y-1.5"><div className="flex items-center gap-1.5 rounded-xl border border-purple-100 bg-white/90 p-1.5 shadow-sm"><img src="/saki-icon.png" className="h-5 w-5 rounded-full object-cover" alt="ملتقانا" /><p className="truncate text-[10px] font-bold text-gray-800">أهلاً بالجميع في ملتقانا ✨</p></div><div className="flex items-center gap-1.5 rounded-xl border border-purple-100 bg-white/90 p-1.5 shadow-sm"><img src="/saki-icon.png" className="h-5 w-5 rounded-full object-cover" alt="ملتقانا" /><p className="truncate text-[10px] font-bold text-gray-800">غرف صوتية وحفلات يومية 🔥</p></div></div></div></div>;
 }
 
 export default function HomePage({ onRoomSelect, setCurrentPage, onUserSelect, onSubPageChange }: HomePageProps) {
@@ -235,6 +259,21 @@ export default function HomePage({ onRoomSelect, setCurrentPage, onUserSelect, o
         </div>
       </header>
 
+      <style>{`
+        .glass-badge{background:rgba(0,0,0,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+        .wave-bar{width:3px;height:7px;background:#10b981;border-radius:9999px;animation:home-wave 1.2s ease-in-out infinite}
+        .wave-bar:nth-child(2){animation-delay:.2s}.wave-bar:nth-child(3){animation-delay:.4s}.wave-bar:nth-child(4){animation-delay:.1s}
+        @keyframes home-wave{0%,100%{height:4px}50%{height:16px}}
+      `}</style>
+
+      {roomTab === "all" && <>
+        <div className="px-3 pb-2 pt-3"><div className="relative h-36 overflow-hidden rounded-2xl shadow-sm">
+          {activeBanners.map((b: any, index: number) => <img key={index} src={b.imageUrl} alt="ملتقانا" className="absolute inset-0 h-full w-full object-cover transition-opacity duration-700" style={{ opacity: currentBanner === index ? 1 : 0 }} />)}
+          <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-black/70 to-transparent px-3 pb-2 pt-8"><span className="rounded-full bg-amber-400 px-2.5 py-1 text-[10px] font-black text-amber-950">فعاليات ملتقانا</span><div className="flex gap-1">{activeBanners.map((_: any, i: number) => <span key={i} className={`h-1.5 rounded-full transition-all ${currentBanner === i ? "w-[18px] bg-amber-400" : "w-1.5 bg-white/60"}`} />)}</div></div>
+        </div></div>
+        <ReferenceTopPanels onGoWealth={() => goToSubPage("wealth")} onGoCharisma={() => goToSubPage("charisma")} onGoRooms={() => goToSubPage("rooms-lb")} />
+      </>}
+
       {roomTab === "mine" && (
         <section className="px-4 pt-3" dir="rtl">
           <div className="mb-3 flex items-center justify-between">
@@ -279,29 +318,6 @@ export default function HomePage({ onRoomSelect, setCurrentPage, onUserSelect, o
       )}
 
       {roomTab === "all" && <>
-      {/* ── BANNERS CAROUSEL (Rotates every 3 seconds) ── */}
-      <div className="px-4 my-3">
-        <div className="relative overflow-hidden rounded-[24px]" style={{ height: 140, border: `1px solid ${AHLEEN_PALETTE.gold}44`, boxShadow: `0 8px 30px rgba(0,0,0,.35)` }}>
-          {activeBanners.map((b: any, index: number) => (
-            <div key={index} className="absolute inset-0 transition-opacity duration-700"
-              style={{ opacity: currentBanner === index ? 1 : 0, pointerEvents: currentBanner === index ? "auto" : "none" }}>
-              <img src={b.imageUrl} alt="" className="w-full h-full object-cover" />
-              <div className="absolute inset-0" style={{ background: "linear-gradient(0deg, rgba(22,5,13,.8) 0%, transparent 60%)" }} />
-              <div className="absolute bottom-3 right-4 left-4 flex items-center justify-between">
-                <span className="text-xs font-black px-2.5 py-1 rounded-full text-white" style={{ background: AHLEEN_PALETTE.ruby, border: `1px solid ${AHLEEN_PALETTE.gold}66` }}>
-                  فعالية Ahleen الملكية
-                </span>
-                <div className="flex gap-1">
-                  {activeBanners.map((_, i) => (
-                    <div key={i} className="h-1.5 rounded-full transition-all" style={{ width: currentBanner === i ? 18 : 6, background: currentBanner === i ? AHLEEN_PALETTE.gold : "rgba(255,255,255,.4)" }} />
-                  ))}
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
       {/* ── COUNTRY FILTER BAR ── */}
       <section className="px-4 mt-5 mb-4 flex items-center gap-2 overflow-x-auto pb-2 min-h-[48px] w-full relative z-20" aria-label="فلترة الغرف حسب الدولة" style={{ scrollbarWidth: "none", WebkitOverflowScrolling: "touch", background: "#f8fafc", borderTop: `1px solid ${AHLEEN_PALETTE.border}`, borderBottom: `1px solid ${AHLEEN_PALETTE.border}` }}>
         <button
@@ -334,14 +350,14 @@ export default function HomePage({ onRoomSelect, setCurrentPage, onUserSelect, o
         {filteredRooms.length === 0 ? (
           <div className="text-center py-16 rounded-[26px]" style={AHLEEN_UI.panel}>
             <p className="text-3xl mb-2">🎙️</p>
-            <p className="font-bold text-white text-sm">لا توجد غرف نشطة حالياً</p>
-            <p className="text-xs mt-1" style={{ color: "rgba(255,255,255,.45)" }}>أنشئ غرفتك الخاصة وابدأ الدردشة الآن</p>
+            <p className="font-bold text-slate-800 text-sm">لا توجد غرف نشطة حالياً</p>
+            <p className="text-xs mt-1 text-slate-400">أنشئ غرفتك الخاصة وابدأ الدردشة الآن</p>
           </div>
         ) : (
-          <div className="flex flex-col gap-3">
+          <div className="grid grid-cols-2 gap-3">
             {filteredRooms.map((room: any, idx: number) => (
               <Fragment key={room._id}>
-                <RoomListCard room={room} onSelect={() => onRoomSelect(room._id)} rank={idx + 1} />
+                <ReferenceRoomCard room={room} onSelect={() => onRoomSelect(room._id)} rank={idx + 1} />
                 {idx === 0 && (
                   <button type="button" onClick={() => goToSubPage(rechargeBanner === 0 ? "recharge" : "weekly-star")} className="group relative mt-0.5 overflow-hidden rounded-2xl border border-amber-300/60 bg-[#3b0712] shadow-[0_8px_24px_rgba(87,11,24,.18)] active:scale-[.99]">
                     {rechargeBanner === 0 ? <><img src={rechargeGiftSettings?.bannerUrl ?? "/manus-storage/saki-recharge-royal-banner_228d5f43.png"} alt="هدية إعادة الشحن" className="h-[124px] w-full object-cover transition duration-500 group-hover:scale-[1.02]" /><span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#26040c]/90 to-transparent px-3 pb-2 pt-7 text-right text-[11px] font-black text-amber-100">هدايا إعادة الشحن</span></> : <><div className="flex h-[124px] items-center gap-4 bg-[radial-gradient(circle_at_20%_20%,rgba(251,191,36,.35),transparent_35%),linear-gradient(135deg,#160a2d,#3b1157,#120718)] px-5"><img src="/manus-storage/weekly-star-title_79761d37.png" alt="النجم الأسبوعي" className="h-24 w-24 object-contain drop-shadow-[0_0_18px_rgba(251,191,36,.8)]" /><div className="text-right"><p className="text-xs font-bold text-amber-200/70">هذا الأسبوع</p><p className="text-2xl font-black text-amber-100">النجم الأسبوعي</p><p className="text-[11px] text-white/60">اضغط لمعرفة الترتيب والمكافآت</p></div></div><span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#160a2d]/90 to-transparent px-3 pb-2 pt-7 text-right text-[11px] font-black text-amber-100">النجم الأسبوعي</span></>}
