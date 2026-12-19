@@ -65,8 +65,15 @@ const GoogleNative = ConvexCredentials({
   },
 });
 
+// Browser OAuth credentials are supplied only through Convex environment variables.
+// They must never be bundled into the Android app or committed to Git.
+const GoogleOAuth = Google({
+  clientId: process.env.AUTH_GOOGLE_ID ?? "",
+  clientSecret: process.env.AUTH_GOOGLE_SECRET ?? "",
+});
+
 export const { auth, signIn, signOut, store, isAuthenticated } = convexAuth({
-  providers: [Password, Anonymous, Google, GoogleNative],
+  providers: [Password, Anonymous, GoogleOAuth, GoogleNative],
 });
 
 export const loggedInUser = query({
