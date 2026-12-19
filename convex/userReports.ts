@@ -46,7 +46,7 @@ export const submitReport = mutation({
     if (args.evidenceR2Url) {
       evidenceUrl = args.evidenceR2Url;
     } else if (args.evidenceStorageId) {
-      evidenceUrl = (await ctx.storage.getUrl(args.evidenceStorageId)) ?? undefined;
+      evidenceUrl = (await undefined) ?? undefined;
     }
 
     let reportedUserId: any = undefined;
@@ -145,6 +145,6 @@ export const generateEvidenceUploadUrl = mutation({
   handler: async (ctx) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) throw new Error("غير مصرح");
-    return await ctx.storage.generateUploadUrl();
+    throw new Error('Convex Storage uploads are disabled; use an R2 URL instead.');
   },
 });

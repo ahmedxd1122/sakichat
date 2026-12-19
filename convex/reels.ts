@@ -13,9 +13,9 @@ export const getReels = query({
       sorted.map(async (reel) => {
         const profile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", reel.userId)).unique();
         let avatarUrl = profile?.avatarUrl;
-        if (profile?.avatarStorageId && !avatarUrl) avatarUrl = await ctx.storage.getUrl(profile.avatarStorageId) ?? undefined;
+        if (profile?.avatarStorageId && !avatarUrl) avatarUrl = await undefined ?? undefined;
         let videoUrl = reel.videoR2Url ?? reel.videoUrl;
-        if (reel.videoStorageId && !videoUrl) videoUrl = await ctx.storage.getUrl(reel.videoStorageId) ?? undefined;
+        if (reel.videoStorageId && !videoUrl) videoUrl = await undefined ?? undefined;
         let vipConfig = null;
         if (profile?.isVip && profile.vipLevel) {
           vipConfig = await ctx.db.query("vipLevels").withIndex("by_level", (q) => q.eq("level", profile.vipLevel!)).first() ?? null;
@@ -46,9 +46,9 @@ export const getReelsByFollowing = query({
       allReels.slice(0, 50).map(async (reel) => {
         const profile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", reel.userId)).unique();
         let avatarUrl = profile?.avatarUrl;
-        if (profile?.avatarStorageId && !avatarUrl) avatarUrl = await ctx.storage.getUrl(profile.avatarStorageId) ?? undefined;
+        if (profile?.avatarStorageId && !avatarUrl) avatarUrl = await undefined ?? undefined;
         let videoUrl = reel.videoR2Url ?? reel.videoUrl;
-        if (reel.videoStorageId && !videoUrl) videoUrl = await ctx.storage.getUrl(reel.videoStorageId) ?? undefined;
+        if (reel.videoStorageId && !videoUrl) videoUrl = await undefined ?? undefined;
         let vipConfig = null;
         if (profile?.isVip && profile.vipLevel) {
           vipConfig = await ctx.db.query("vipLevels").withIndex("by_level", (q) => q.eq("level", profile.vipLevel!)).first() ?? null;
@@ -140,7 +140,7 @@ export const deleteReel = mutation({
     if (!reel) throw new Error("الريل غير موجود");
     const profile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", userId)).unique();
     if (reel.userId !== userId && !profile?.isSuperAdmin) throw new Error("غير مصرح");
-    if (reel.videoStorageId) await ctx.storage.delete(reel.videoStorageId);
+    if (reel.videoStorageId) await undefined;
     await ctx.db.delete(args.reelId);
   },
 });
@@ -150,7 +150,7 @@ export const generateReelUploadUrl = mutation({
   handler: async (ctx) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) throw new Error("غير مصرح");
-    return await ctx.storage.generateUploadUrl();
+    throw new Error('Convex Storage uploads are disabled; use an R2 URL instead.');
   },
 });
 
@@ -180,7 +180,7 @@ export const getReelComments = query({
     return await Promise.all(comments.map(async (c) => {
       const profile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", c.userId)).unique();
       let avatarUrl = profile?.avatarUrl;
-      if (profile?.avatarStorageId && !avatarUrl) avatarUrl = await ctx.storage.getUrl(profile.avatarStorageId) ?? undefined;
+      if (profile?.avatarStorageId && !avatarUrl) avatarUrl = await undefined ?? undefined;
       return { ...c, profile: profile ? { ...profile, avatarUrl } : null };
     }));
   },
@@ -199,7 +199,7 @@ export const shareReelToDM = mutation({
     if (theyBlocked) throw new Error("لا يمكنك إرسال رسائل لهذا المستخدم");
     // Get video URL
     let videoUrl = reel.videoR2Url ?? reel.videoUrl;
-    if (reel.videoStorageId && !videoUrl) videoUrl = await ctx.storage.getUrl(reel.videoStorageId) ?? undefined;
+    if (reel.videoStorageId && !videoUrl) videoUrl = await undefined ?? undefined;
     await ctx.db.insert("directMessages", {
       senderId: userId, receiverId: args.receiverId,
       content: `شارك ريلز: ${reel.caption?.slice(0, 60) ?? ""}`,

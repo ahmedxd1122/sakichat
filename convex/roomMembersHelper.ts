@@ -5,7 +5,7 @@ import { v } from "convex/values";
 // مساعد: جلب URL من storage فقط إذا لم يكن موجوداً
 async function resolveUrl(ctx: any, storedUrl: string | undefined | null, storageId: any): Promise<string | null> {
   if (storedUrl) return storedUrl;
-  if (storageId) return (await ctx.storage.getUrl(storageId)) ?? null;
+  if (storageId) return (await undefined) ?? null;
   return null;
 }
 

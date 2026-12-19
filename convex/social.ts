@@ -55,7 +55,7 @@ export const searchUsers = query({
     const filtered = allProfiles.filter((p) => p.name.toLowerCase().includes(q) || p.sakiId.includes(q)).slice(0, 20);
     return await Promise.all(filtered.map(async (p) => {
       let avatarUrl = p.avatarUrl;
-      if (p.avatarStorageId && !avatarUrl) avatarUrl = await ctx.storage.getUrl(p.avatarStorageId) ?? undefined;
+      if (p.avatarStorageId && !avatarUrl) avatarUrl = await undefined ?? undefined;
       return { ...p, avatarUrl };
     }));
   },
@@ -69,13 +69,13 @@ export const getUserMoments = query({
     return await Promise.all(moments.map(async (m) => {
       let imageUrl = m.imageUrl;
       if (m.imageStorageId) {
-        const freshImageUrl = await ctx.storage.getUrl(m.imageStorageId);
+        const freshImageUrl = await undefined;
         if (freshImageUrl) imageUrl = freshImageUrl;
       }
       const storedImages = (m as any).images ?? [];
       let images = await Promise.all(storedImages.map(async (img: any) => {
         if (img?.storageId) {
-          const freshUrl = await ctx.storage.getUrl(img.storageId);
+          const freshUrl = await undefined;
           if (freshUrl) return freshUrl;
         }
         return img?.url;
@@ -97,7 +97,7 @@ export const getUserReels = query({
     const reels = await ctx.db.query("reels").withIndex("by_user", (q) => q.eq("userId", args.userId)).order("desc").take(30);
     return await Promise.all(reels.map(async (r) => {
       let videoUrl = r.videoUrl;
-      if (r.videoStorageId && !videoUrl) videoUrl = await ctx.storage.getUrl(r.videoStorageId) ?? undefined;
+      if (r.videoStorageId && !videoUrl) videoUrl = await undefined ?? undefined;
       return { ...r, videoUrl };
     }));
   },
@@ -200,7 +200,7 @@ export const getMomentComments = query({
     return await Promise.all(comments.map(async (c) => {
       const profile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", c.userId)).unique();
       let avatarUrl = profile?.avatarUrl;
-      if (profile?.avatarStorageId && !avatarUrl) avatarUrl = await ctx.storage.getUrl(profile.avatarStorageId) ?? undefined;
+      if (profile?.avatarStorageId && !avatarUrl) avatarUrl = await undefined ?? undefined;
       return { ...c, profile: profile ? { ...profile, avatarUrl } : null };
     }));
   },
@@ -213,7 +213,7 @@ export const getReelComments = query({
     return await Promise.all(comments.map(async (c) => {
       const profile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", c.userId)).unique();
       let avatarUrl = profile?.avatarUrl;
-      if (profile?.avatarStorageId && !avatarUrl) avatarUrl = await ctx.storage.getUrl(profile.avatarStorageId) ?? undefined;
+      if (profile?.avatarStorageId && !avatarUrl) avatarUrl = await undefined ?? undefined;
       return { ...c, profile: profile ? { ...profile, avatarUrl } : null };
     }));
   },

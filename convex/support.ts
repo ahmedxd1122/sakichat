@@ -49,7 +49,7 @@ export const sendSupportMessage = mutation({
     if (args.mediaR2Url) {
       mediaUrl = args.mediaR2Url;
     } else if (args.mediaStorageId) {
-      mediaUrl = (await ctx.storage.getUrl(args.mediaStorageId)) ?? undefined;
+      mediaUrl = (await undefined) ?? undefined;
     }
     await ctx.db.insert("supportMessages", {
       ticketId: args.ticketId,
@@ -98,7 +98,7 @@ export const getTicketMessages = query({
     const messages = await ctx.db.query("supportMessages").withIndex("by_ticket", (q) => q.eq("ticketId", args.ticketId)).order("asc").collect();
     return await Promise.all(messages.map(async (message) => {
       let mediaUrl = message.mediaR2Url ?? message.mediaUrl;
-      if (!mediaUrl && message.mediaStorageId) mediaUrl = await ctx.storage.getUrl(message.mediaStorageId) ?? undefined;
+      if (!mediaUrl && message.mediaStorageId) mediaUrl = await undefined ?? undefined;
       return { ...message, mediaUrl };
     }));
   },
@@ -152,6 +152,6 @@ export const generateUploadUrl = mutation({
   handler: async (ctx) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) throw new Error("غير مصرح");
-    return await ctx.storage.generateUploadUrl();
+    throw new Error('Convex Storage uploads are disabled; use an R2 URL instead.');
   },
 });

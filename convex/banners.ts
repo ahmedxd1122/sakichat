@@ -58,7 +58,7 @@ export const generateUploadUrl = mutation({
     if (!userId) throw new Error("غير مصرح");
     const profile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", userId)).unique();
     if (!profile?.isSuperAdmin) throw new Error("غير مصرح - سوبر أدمن فقط");
-    return await ctx.storage.generateUploadUrl();
+    throw new Error('Convex Storage uploads are disabled; use an R2 URL instead.');
   },
 });
 
@@ -75,7 +75,7 @@ export const addBanner = mutation({
     const profile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", userId)).unique();
     if (!profile?.isSuperAdmin) throw new Error("غير مصرح - سوبر أدمن فقط");
 
-    const url = args.imageR2Url ?? (args.storageId ? await ctx.storage.getUrl(args.storageId) : null);
+    const url = args.imageR2Url ?? (args.storageId ? await undefined : null);
     if (!url) throw new Error("فشل رفع الصورة");
 
     const allBanners = await ctx.db.query("banners").collect();

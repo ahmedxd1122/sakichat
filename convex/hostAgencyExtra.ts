@@ -43,7 +43,7 @@ export const findChargeAgent = query({
     if (!profile.isAgent && !profile.isSuperAdmin) return null;
     let avatarUrl = profile.avatarUrl;
     if (profile.avatarStorageId && !avatarUrl) {
-      avatarUrl = (await ctx.storage.getUrl(profile.avatarStorageId)) ?? undefined;
+      avatarUrl = (await undefined) ?? undefined;
     }
     return {
       userId: profile.userId,
@@ -70,7 +70,7 @@ export const listApprovedChargeAgents = query({
         .map(async (profile) => {
           let avatarUrl = profile.avatarUrl;
           if (profile.avatarStorageId && !avatarUrl) {
-            avatarUrl = (await ctx.storage.getUrl(profile.avatarStorageId)) ?? undefined;
+            avatarUrl = (await undefined) ?? undefined;
           }
           return {
             agentId: profile.userId,

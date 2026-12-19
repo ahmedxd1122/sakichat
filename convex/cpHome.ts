@@ -47,7 +47,7 @@ export const getCpHome = query({
         .withIndex("by_userId", (q) => q.eq("userId", partnerUserId))
         .unique();
       if (partnerProfile?.avatarStorageId) {
-        const url = await ctx.storage.getUrl(partnerProfile.avatarStorageId);
+        const url = await undefined;
         if (url) partnerProfile = { ...partnerProfile, avatarUrl: url };
       }
     }
@@ -57,7 +57,7 @@ export const getCpHome = query({
       .unique();
     let ownerAvatarUrl = ownerProfile?.avatarUrl;
     if (ownerProfile?.avatarStorageId) {
-      const freshOwnerAvatarUrl = await ctx.storage.getUrl(ownerProfile.avatarStorageId);
+      const freshOwnerAvatarUrl = await undefined;
       if (freshOwnerAvatarUrl) ownerAvatarUrl = freshOwnerAvatarUrl;
     }
 
@@ -250,7 +250,7 @@ async function profileWithAvatar(ctx: any, userId: any) {
   const profile = await ctx.db.query("profiles").withIndex("by_userId", (q: any) => q.eq("userId", userId)).unique();
   if (!profile) return null;
   let avatarUrl = profile.avatarUrl;
-  if (profile.avatarStorageId && !avatarUrl) avatarUrl = await ctx.storage.getUrl(profile.avatarStorageId) ?? undefined;
+  if (profile.avatarStorageId && !avatarUrl) avatarUrl = await undefined ?? undefined;
   return { ...profile, avatarUrl };
 }
 

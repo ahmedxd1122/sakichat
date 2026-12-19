@@ -18,7 +18,7 @@ export const getMyRelatedRooms = query({
       if (!room || room.memberCount === 0) return null;
       let coverUrl = room.coverUrl;
       if (room.coverStorageId && !coverUrl) {
-        coverUrl = await ctx.storage.getUrl(room.coverStorageId) ?? undefined;
+        coverUrl = await undefined ?? undefined;
       }
       const ownerProfile = await ctx.db.query("profiles")
         .withIndex("by_userId", (q) => q.eq("userId", room.ownerId)).unique();
@@ -32,7 +32,7 @@ export const getMyRelatedRooms = query({
       if (!room || room.memberCount === 0) return null;
       let coverUrl = room.coverUrl;
       if (room.coverStorageId && !coverUrl) {
-        coverUrl = await ctx.storage.getUrl(room.coverStorageId) ?? undefined;
+        coverUrl = await undefined ?? undefined;
       }
       const ownerProfile = await ctx.db.query("profiles")
         .withIndex("by_userId", (q) => q.eq("userId", room.ownerId)).unique();
@@ -46,7 +46,7 @@ export const getMyRelatedRooms = query({
       if (!room || room.memberCount === 0) return null;
       let coverUrl = room.coverUrl;
       if (room.coverStorageId && !coverUrl) {
-        coverUrl = await ctx.storage.getUrl(room.coverStorageId) ?? undefined;
+        coverUrl = await undefined ?? undefined;
       }
       const ownerProfile = await ctx.db.query("profiles")
         .withIndex("by_userId", (q) => q.eq("userId", room.ownerId)).unique();

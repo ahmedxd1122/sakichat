@@ -103,7 +103,7 @@ export const getRoomBombLeaderboard = query({
           .unique();
         let avatarUrl = profile?.avatarUrl;
         if (profile?.avatarStorageId && !avatarUrl) {
-          avatarUrl = (await ctx.storage.getUrl(profile.avatarStorageId)) ?? undefined;
+          avatarUrl = (await undefined) ?? undefined;
         }
         return {
           rank: i + 1,
@@ -229,7 +229,7 @@ export const triggerExplosion = internalMutation({
         topContributorName = profile.name;
         topContributorCoins = userCoins;
         if (profile.avatarStorageId) {
-          topContributorAvatarUrl = (await ctx.storage.getUrl(profile.avatarStorageId)) ?? profile.avatarUrl;
+          topContributorAvatarUrl = (await undefined) ?? profile.avatarUrl;
         } else {
           topContributorAvatarUrl = profile.avatarUrl;
         }

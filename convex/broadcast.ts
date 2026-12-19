@@ -57,7 +57,7 @@ export const sendMessage = mutation({
 
     let senderAvatarUrl = profile.avatarUrl;
     if (profile.avatarStorageId && !senderAvatarUrl) {
-      senderAvatarUrl = await ctx.storage.getUrl(profile.avatarStorageId) ?? undefined;
+      senderAvatarUrl = await undefined ?? undefined;
     }
 
     await ctx.db.insert("broadcastMessages", {

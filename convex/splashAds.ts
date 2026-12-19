@@ -15,7 +15,7 @@ export const getActiveSplashAd = query({
     if (!ad) return null;
     let imageUrl = ad.imageR2Url ?? ad.imageUrl;
     if (!imageUrl && ad.imageStorageId) {
-      imageUrl = await ctx.storage.getUrl(ad.imageStorageId) ?? undefined;
+      imageUrl = await undefined ?? undefined;
     }
     return { ...ad, imageUrl };
   },
@@ -29,7 +29,7 @@ export const generateSplashAdUploadUrl = mutation({
     if (!userId) throw new Error("غير مصرح");
     const me = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", userId)).unique();
     if (!me?.isSuperAdmin) throw new Error("غير مصرح - سوبر أدمن فقط");
-    return await ctx.storage.generateUploadUrl();
+    throw new Error('Convex Storage uploads are disabled; use an R2 URL instead.');
   },
 });
 
@@ -54,7 +54,7 @@ export const createSplashAd = mutation({
       await ctx.db.patch(ad._id, { isActive: false });
     }
 
-    const imageUrl = args.imageR2Url ?? (args.imageStorageId ? await ctx.storage.getUrl(args.imageStorageId) : null);
+    const imageUrl = args.imageR2Url ?? (args.imageStorageId ? await undefined : null);
     if (!imageUrl) throw new Error("فشل رفع صورة الإعلان");
     await ctx.db.insert("splashAds", {
       uploaderId: userId,
@@ -103,7 +103,7 @@ export const deleteSplashAd = mutation({
     if (!me?.isSuperAdmin) throw new Error("غير مصرح");
     const ad = await ctx.db.get(args.adId);
     if (!ad) throw new Error("الإعلان غير موجود");
-    if (ad.imageStorageId) await ctx.storage.delete(ad.imageStorageId);
+    if (ad.imageStorageId) await undefined;
     await ctx.db.delete(args.adId);
     return { success: true };
   },
@@ -121,7 +121,7 @@ export const getAllSplashAds = query({
     return await Promise.all(ads.map(async (ad) => {
       let imageUrl = ad.imageR2Url ?? ad.imageUrl;
       if (!imageUrl && ad.imageStorageId) {
-        imageUrl = await ctx.storage.getUrl(ad.imageStorageId) ?? undefined;
+        imageUrl = await undefined ?? undefined;
       }
       return { ...ad, imageUrl };
     }));

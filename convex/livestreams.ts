@@ -16,7 +16,7 @@ export const getActiveLivestreams = query({
         const profile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", stream.hostId)).unique();
         const room = stream.roomId ? await ctx.db.get(stream.roomId) : null;
         let avatarUrl = profile?.avatarUrl;
-        if (profile?.avatarStorageId && !avatarUrl) avatarUrl = await ctx.storage.getUrl(profile.avatarStorageId) ?? undefined;
+        if (profile?.avatarStorageId && !avatarUrl) avatarUrl = await undefined ?? undefined;
         return { ...stream, hostProfile: { ...profile, avatarUrl }, roomCoverUrl: room?.coverUrl ?? null, roomName: room?.name ?? null, roomNumericId: room?.roomNumericId ?? null };
       })
     );
@@ -39,7 +39,7 @@ export const getLivestream = query({
     if (!stream) return null;
     const profile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", stream.hostId)).unique();
     let avatarUrl = profile?.avatarUrl;
-    if (profile?.avatarStorageId && !avatarUrl) avatarUrl = await ctx.storage.getUrl(profile.avatarStorageId) ?? undefined;
+    if (profile?.avatarStorageId && !avatarUrl) avatarUrl = await undefined ?? undefined;
     const room = stream.roomId ? await ctx.db.get(stream.roomId) : null;
     return { ...stream, hostProfile: { ...profile, avatarUrl }, roomCoverUrl: room?.coverUrl ?? null, roomName: room?.name ?? null, roomNumericId: room?.roomNumericId ?? null };
   },
@@ -108,7 +108,7 @@ export const joinLivestreamViewer = mutation({
     const existing = await ctx.db.query("liveViewers").withIndex("by_livestream_and_user", (q) => q.eq("livestreamId", args.livestreamId).eq("userId", userId)).unique();
     const profile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", userId)).unique();
     let avatarUrl = profile?.avatarUrl;
-    if (profile?.avatarStorageId && !avatarUrl) avatarUrl = (await ctx.storage.getUrl(profile.avatarStorageId)) ?? undefined;
+    if (profile?.avatarStorageId && !avatarUrl) avatarUrl = (await undefined) ?? undefined;
     if (existing) {
       await ctx.db.patch(existing._id, { lastSeen: Date.now() });
     } else {
@@ -293,8 +293,8 @@ export const sendLiveCustomGift = mutation({
     const totalCost = gift.price * qty;
     if ((profile.goldCoins ?? 0) < totalCost) throw new Error("رصيد غير كافٍ");
     await ctx.db.patch(profile._id, { goldCoins: (profile.goldCoins ?? 0) - totalCost });
-    const videoUrl = (gift as any).videoUrl ?? ((gift as any).videoStorageId ? await ctx.storage.getUrl((gift as any).videoStorageId) ?? undefined : undefined);
-    const thumbnailUrl = (gift as any).thumbnailUrl ?? ((gift as any).thumbnailStorageId ? await ctx.storage.getUrl((gift as any).thumbnailStorageId) ?? undefined : undefined);
+    const videoUrl = (gift as any).videoUrl ?? ((gift as any).videoStorageId ? await undefined ?? undefined : undefined);
+    const thumbnailUrl = (gift as any).thumbnailUrl ?? ((gift as any).thumbnailStorageId ? await undefined ?? undefined : undefined);
     await ctx.db.insert("liveGiftEvents", { livestreamId: args.livestreamId, senderId: userId, senderName: profile.name, senderAvatarUrl: profile.avatarUrl, giftName: gift.name, giftEmoji: "🎁", giftCoins: gift.price, giftImageUrl: thumbnailUrl ?? videoUrl, giftVideoUrl: videoUrl, quantity: qty, createdAt: Date.now() });
     await ctx.db.insert("liveMessages", { livestreamId: args.livestreamId, userId, content: `أرسل هدية ${gift.name} × ${qty}`, senderName: profile.name, senderAvatarUrl: profile.avatarUrl, isVip: profile.isVip ?? false, vipLevel: profile.vipLevel, type: "gift", giftName: gift.name, giftEmoji: "🎁", giftCoins: totalCost, createdAt: Date.now() });
     const stream = await ctx.db.get(args.livestreamId);

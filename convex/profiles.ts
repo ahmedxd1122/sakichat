@@ -138,7 +138,7 @@ export const getChatBubbleUrl = query({
       if (profile.isVip && profile.vipLevel) {
         const vl = await ctx.db.query("vipLevels").withIndex("by_level", (q) => q.eq("level", profile.vipLevel!)).first();
         if (vl?.chatBubbleStorageId) {
-          const f = await ctx.storage.getUrl(vl.chatBubbleStorageId);
+          const f = await undefined;
           if (f) return f;
         }
         return vl?.chatBubbleUrl ?? null;
@@ -151,7 +151,7 @@ export const getChatBubbleUrl = query({
       if (level > 0) {
         const ac = await ctx.db.query("aristocracyLevels").withIndex("by_level", (q) => q.eq("level", level)).first();
         if (ac?.chatBubbleStorageId) {
-          const fresh = await ctx.storage.getUrl(ac.chatBubbleStorageId);
+          const fresh = await undefined;
           if (fresh) return fresh;
         }
         return ac?.chatBubbleUrl ?? null;
@@ -161,7 +161,7 @@ export const getChatBubbleUrl = query({
         const bi = await ctx.db.get(profile.activeBubbleId as any);
         if (bi) {
           if (bi.mediaStorageId) {
-            const fresh = await ctx.storage.getUrl(bi.mediaStorageId);
+            const fresh = await undefined;
             if (fresh) return fresh;
           }
           return bi.mediaUrl ?? null;
@@ -182,24 +182,24 @@ export const getMyProfile = query({
     if (!profile) return null;
     let avatarUrl = (profile as any).avatarR2Url ?? profile.avatarUrl;
     if (!avatarUrl && profile.avatarStorageId) {
-      const freshAvatarUrl = await ctx.storage.getUrl(profile.avatarStorageId);
+      const freshAvatarUrl = await undefined;
       if (freshAvatarUrl) avatarUrl = freshAvatarUrl;
     }
     let coverUrl = (profile as any).coverR2Url ?? profile.coverUrl;
     if (!coverUrl && profile.coverStorageId) {
-      const freshCoverUrl = await ctx.storage.getUrl(profile.coverStorageId);
+      const freshCoverUrl = await undefined;
       if (freshCoverUrl) coverUrl = freshCoverUrl;
     }
     const bgId = (profile as any).profileBgStorageId;
-    const profileBgUrl = (profile as any).profileBgR2Url ?? (bgId ? (await ctx.storage.getUrl(bgId) ?? undefined) : (profile as any).profileBgUrl);
+    const profileBgUrl = (profile as any).profileBgR2Url ?? (bgId ? (await undefined ?? undefined) : (profile as any).profileBgUrl);
     let sakiIdIconUrl = (profile as any).sakiIdIconUrl;
     const iconStorageId = (profile as any).sakiIdIconStorageId;
-    if (iconStorageId && !sakiIdIconUrl) sakiIdIconUrl = await ctx.storage.getUrl(iconStorageId) ?? undefined;
+    if (iconStorageId && !sakiIdIconUrl) sakiIdIconUrl = await undefined ?? undefined;
     // إعادة حساب adminTitleIconUrl من storage
     let adminTitleIconUrl = (profile as any).adminTitleIconUrl;
     const adminTitleIconStorageId = (profile as any).adminTitleIconStorageId;
     if (adminTitleIconStorageId) {
-      const freshUrl = await ctx.storage.getUrl(adminTitleIconStorageId);
+      const freshUrl = await undefined;
       if (freshUrl) adminTitleIconUrl = freshUrl;
     }
     return { ...profile, avatarUrl, coverUrl, profileBgUrl, sakiIdIconUrl, adminTitleIconUrl };
@@ -244,26 +244,26 @@ export const getProfileByUserId = query({
     }
     let avatarUrl = (profile as any).avatarR2Url ?? profile.avatarUrl;
     if (!avatarUrl && profile.avatarStorageId) {
-      const freshAvatarUrl = await ctx.storage.getUrl(profile.avatarStorageId);
+      const freshAvatarUrl = await undefined;
       if (freshAvatarUrl) avatarUrl = freshAvatarUrl;
     }
     let coverUrl = (profile as any).coverR2Url ?? profile.coverUrl;
     if (!coverUrl && profile.coverStorageId) {
-      const freshCoverUrl = await ctx.storage.getUrl(profile.coverStorageId);
+      const freshCoverUrl = await undefined;
       if (freshCoverUrl) coverUrl = freshCoverUrl;
     }
     let sakiIdIconUrl = (profile as any).sakiIdIconUrl;
     const iconStorageId = (profile as any).sakiIdIconStorageId;
-    if (iconStorageId && !sakiIdIconUrl) sakiIdIconUrl = await ctx.storage.getUrl(iconStorageId) ?? undefined;
+    if (iconStorageId && !sakiIdIconUrl) sakiIdIconUrl = await undefined ?? undefined;
     // إعادة حساب adminTitleIconUrl من storage إذا كان موجوداً
     let adminTitleIconUrl = (profile as any).adminTitleIconUrl;
     const adminTitleIconStorageId = (profile as any).adminTitleIconStorageId;
     if (adminTitleIconStorageId) {
-      const freshUrl = await ctx.storage.getUrl(adminTitleIconStorageId);
+      const freshUrl = await undefined;
       if (freshUrl) adminTitleIconUrl = freshUrl;
     }
     const bgId = (profile as any).profileBgStorageId;
-    const profileBgUrl = (profile as any).profileBgR2Url ?? (bgId ? (await ctx.storage.getUrl(bgId) ?? undefined) : (profile as any).profileBgUrl);
+    const profileBgUrl = (profile as any).profileBgR2Url ?? (bgId ? (await undefined ?? undefined) : (profile as any).profileBgUrl);
     return { ...profile, avatarUrl, coverUrl, profileBgUrl, sakiIdIconUrl, adminTitleIconUrl };
   },
 });
@@ -304,10 +304,10 @@ export const getProfileBySakiId = query({
       } as any;
     }
     let avatarUrl = (profile as any).avatarR2Url ?? profile.avatarUrl;
-    if (profile.avatarStorageId && !avatarUrl) avatarUrl = await ctx.storage.getUrl(profile.avatarStorageId) ?? undefined;
+    if (profile.avatarStorageId && !avatarUrl) avatarUrl = await undefined ?? undefined;
     let sakiIdIconUrl = (profile as any).sakiIdIconUrl;
     const iconStorageId = (profile as any).sakiIdIconStorageId;
-    if (iconStorageId && !sakiIdIconUrl) sakiIdIconUrl = await ctx.storage.getUrl(iconStorageId) ?? undefined;
+    if (iconStorageId && !sakiIdIconUrl) sakiIdIconUrl = await undefined ?? undefined;
     return { ...profile, avatarUrl, sakiIdIconUrl };
   },
 });
@@ -341,7 +341,7 @@ export const generateAvatarUploadUrl = mutation({
   handler: async (ctx) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) throw new Error("غير مصرح");
-    return await ctx.storage.generateUploadUrl();
+    throw new Error('Convex Storage uploads are disabled; use an R2 URL instead.');
   },
 });
 
@@ -353,7 +353,7 @@ export const updateAvatar = mutation({
     const profile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", userId)).unique();
     if (!profile) throw new Error("الملف الشخصي غير موجود");
     if (!args.avatarStorageId && !args.avatarR2Url) throw new Error("لم يتم رفع الصورة");
-    const url = args.avatarR2Url ?? (args.avatarStorageId ? await ctx.storage.getUrl(args.avatarStorageId) : undefined);
+    const url = args.avatarR2Url ?? (args.avatarStorageId ? await undefined : undefined);
     await ctx.db.patch(profile._id, { avatarStorageId: args.avatarStorageId, avatarR2Key: args.avatarR2Key, avatarR2Url: args.avatarR2Url, avatarUrl: url ?? undefined });
     return profile._id;
   },
@@ -364,7 +364,7 @@ export const generateCoverUploadUrl = mutation({
   handler: async (ctx) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) throw new Error("غير مصرح");
-    return await ctx.storage.generateUploadUrl();
+    throw new Error('Convex Storage uploads are disabled; use an R2 URL instead.');
   },
 });
 
@@ -376,7 +376,7 @@ export const updateCover = mutation({
     const profile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", userId)).unique();
     if (!profile) throw new Error("الملف الشخصي غير موجود");
     if (!args.coverStorageId && !args.coverR2Url) throw new Error("لم يتم رفع الغلاف");
-    const url = args.coverR2Url ?? (args.coverStorageId ? await ctx.storage.getUrl(args.coverStorageId) : undefined);
+    const url = args.coverR2Url ?? (args.coverStorageId ? await undefined : undefined);
     await ctx.db.patch(profile._id, { coverStorageId: args.coverStorageId, coverR2Key: args.coverR2Key, coverR2Url: args.coverR2Url, coverUrl: url ?? undefined });
     return profile._id;
   },
@@ -387,7 +387,7 @@ export const generateProfileBgUploadUrl = mutation({
   handler: async (ctx) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) throw new Error("غير مصرح");
-    return await ctx.storage.generateUploadUrl();
+    throw new Error('Convex Storage uploads are disabled; use an R2 URL instead.');
   },
 });
 
@@ -399,7 +399,7 @@ export const updateProfileBg = mutation({
     const profile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", userId)).unique();
     if (!profile) throw new Error("الملف الشخصي غير موجود");
     if (!args.profileBgStorageId && !args.profileBgR2Url) throw new Error("لم يتم رفع الخلفية");
-    const url = args.profileBgR2Url ?? (args.profileBgStorageId ? await ctx.storage.getUrl(args.profileBgStorageId) : undefined);
+    const url = args.profileBgR2Url ?? (args.profileBgStorageId ? await undefined : undefined);
     const patch: Record<string, unknown> = { profileBgUrl: url ?? undefined };
     if (args.profileBgR2Url) {
       patch.profileBgR2Key = args.profileBgR2Key;

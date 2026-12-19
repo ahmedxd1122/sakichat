@@ -38,7 +38,7 @@ async function generateAginsId(ctx: any): Promise<string> {
 export const generateUploadUrl = mutation({
   args: {},
   handler: async (ctx) => {
-    return await ctx.storage.generateUploadUrl();
+    throw new Error('Convex Storage uploads are disabled; use an R2 URL instead.');
   },
 });
 
@@ -67,7 +67,7 @@ export const createFamily = mutation({
       throw new Error("لديك طلب إنشاء عائلة معلق بانتظار موافقة الإدارة");
     }
     let avatarUrl = args.avatarR2Url ?? args.avatarUrl;
-    if (!avatarUrl && args.avatarStorageId) avatarUrl = await ctx.storage.getUrl(args.avatarStorageId) ?? undefined;
+    if (!avatarUrl && args.avatarStorageId) avatarUrl = await undefined ?? undefined;
     await ctx.db.insert("familyCreationRequests", {
       userId,
       name: args.name,
@@ -198,7 +198,7 @@ export const getMyFamily = query({
     const membersWithProfiles = await Promise.all(members.map(async (m) => {
       const profile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", m.userId)).unique();
       let avatarUrl = (profile as any)?.avatarR2Url ?? profile?.avatarUrl;
-      if (profile?.avatarStorageId && !avatarUrl) avatarUrl = await ctx.storage.getUrl(profile.avatarStorageId) ?? undefined;
+      if (profile?.avatarStorageId && !avatarUrl) avatarUrl = await undefined ?? undefined;
       return { ...m, profile: profile ? { ...profile, avatarUrl } : null };
     }));
     membersWithProfiles.sort((a, b) => {
@@ -225,7 +225,7 @@ export const getMyFamily = query({
     const ownerRoom = await ctx.db.query("rooms").withIndex("by_owner", (q) => q.eq("ownerId", family.ownerId)).order("desc").first();
     let ownerRoomCoverUrl = ownerRoom?.coverUrl;
     if (ownerRoom?.coverStorageId && !ownerRoomCoverUrl) {
-      ownerRoomCoverUrl = await ctx.storage.getUrl(ownerRoom.coverStorageId) ?? undefined;
+      ownerRoomCoverUrl = await undefined ?? undefined;
     }
 
     const oneMonthAgo = Date.now() - 30 * 24 * 60 * 60 * 1000;
@@ -272,7 +272,7 @@ export const getFamilyById = query({
     const membersWithProfiles = await Promise.all(members.map(async (m) => {
       const profile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", m.userId)).unique();
       let avatarUrl = (profile as any)?.avatarR2Url ?? profile?.avatarUrl;
-      if (profile?.avatarStorageId && !avatarUrl) avatarUrl = await ctx.storage.getUrl(profile.avatarStorageId) ?? undefined;
+      if (profile?.avatarStorageId && !avatarUrl) avatarUrl = await undefined ?? undefined;
       return { ...m, profile: profile ? { ...profile, avatarUrl } : null };
     }));
     return { ...family, members: membersWithProfiles };
@@ -287,9 +287,9 @@ export const listFamilies = query({
       const memberCount = (await ctx.db.query("familyMembers").withIndex("by_family", (q) => q.eq("familyId", f._id)).collect()).length;
       const ownerProfile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", f.ownerId)).unique();
       let avatarUrl = (ownerProfile as any)?.avatarR2Url ?? ownerProfile?.avatarUrl;
-      if (ownerProfile?.avatarStorageId && !avatarUrl) avatarUrl = await ctx.storage.getUrl(ownerProfile.avatarStorageId) ?? undefined;
+      if (ownerProfile?.avatarStorageId && !avatarUrl) avatarUrl = await undefined ?? undefined;
       let familyAvatarUrl = (f as any).avatarR2Url ?? f.avatarUrl;
-      if (f.avatarStorageId && !familyAvatarUrl) familyAvatarUrl = await ctx.storage.getUrl(f.avatarStorageId) ?? undefined;
+      if (f.avatarStorageId && !familyAvatarUrl) familyAvatarUrl = await undefined ?? undefined;
       const totalDiamonds = f.totalDiamonds ?? 0;
       const familyLevel = calcFamilyLevel(totalDiamonds);
       return { ...f, avatarUrl: familyAvatarUrl, memberCount, ownerName: ownerProfile?.name ?? "مجهول", ownerAvatarUrl: avatarUrl, familyLevel, levelName: getFamilyLevelName(familyLevel) };
@@ -340,7 +340,7 @@ export const getPendingJoinRequests = query({
     return await Promise.all(pending.map(async (r) => {
       const profile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", r.userId)).unique();
       let avatarUrl = (profile as any)?.avatarR2Url ?? profile?.avatarUrl;
-      if (profile?.avatarStorageId && !avatarUrl) avatarUrl = await ctx.storage.getUrl(profile.avatarStorageId) ?? undefined;
+      if (profile?.avatarStorageId && !avatarUrl) avatarUrl = await undefined ?? undefined;
       return { ...r, profile: profile ? { ...profile, avatarUrl } : null };
     }));
   },
@@ -496,7 +496,7 @@ export const updateFamily = mutation({
     const membership = await ctx.db.query("familyMembers").withIndex("by_user", (q) => q.eq("userId", userId)).unique();
     if (!membership || membership.role !== "owner") throw new Error("فقط المالك يمكنه تعديل العائلة");
     let avatarUrl = args.avatarR2Url ?? args.avatarUrl;
-    if (!avatarUrl && args.avatarStorageId) avatarUrl = await ctx.storage.getUrl(args.avatarStorageId) ?? undefined;
+    if (!avatarUrl && args.avatarStorageId) avatarUrl = await undefined ?? undefined;
     await ctx.db.patch(membership.familyId, {
       ...(args.name && { name: args.name }),
       ...(args.description !== undefined && { description: args.description }),
@@ -721,7 +721,7 @@ export const getFamilyTopMembers = query({
     const membersData = await Promise.all(members.map(async (m) => {
       const profile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", m.userId)).unique();
       let avatarUrl = (profile as any)?.avatarR2Url ?? profile?.avatarUrl;
-      if (profile?.avatarStorageId && !avatarUrl) avatarUrl = await ctx.storage.getUrl(profile.avatarStorageId) ?? undefined;
+      if (profile?.avatarStorageId && !avatarUrl) avatarUrl = await undefined ?? undefined;
       return {
         userId: m.userId,
         name: profile?.name ?? "مجهول",

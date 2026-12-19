@@ -20,7 +20,7 @@ export const getWealthLeaderboard = query({
     return await Promise.all(sorted.map(async ([userId, total], i) => {
       const profile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", userId as any)).unique();
       let avatarUrl = profile?.avatarUrl;
-      if (profile?.avatarStorageId && !avatarUrl) avatarUrl = await ctx.storage.getUrl(profile.avatarStorageId) ?? undefined;
+      if (profile?.avatarStorageId && !avatarUrl) avatarUrl = await undefined ?? undefined;
       return { rank: i + 1, userId, name: profile?.name ?? "مجهول", avatarUrl, isVip: profile?.isVip ?? false, vipLevel: profile?.vipLevel, wealthLevel: profile?.wealthLevel ?? 0, charismaLevel: profile?.charismaLevel ?? 0, sakiId: profile?.sakiId ?? "", total };
     }));
   },
@@ -36,7 +36,7 @@ export const getCharismaLeaderboard = query({
     return await Promise.all(sorted.map(async ([userId, total], i) => {
       const profile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", userId as any)).unique();
       let avatarUrl = profile?.avatarUrl;
-      if (profile?.avatarStorageId && !avatarUrl) avatarUrl = await ctx.storage.getUrl(profile.avatarStorageId) ?? undefined;
+      if (profile?.avatarStorageId && !avatarUrl) avatarUrl = await undefined ?? undefined;
       return { rank: i + 1, userId, name: profile?.name ?? "مجهول", avatarUrl, isVip: profile?.isVip ?? false, vipLevel: profile?.vipLevel, wealthLevel: profile?.wealthLevel ?? 0, charismaLevel: profile?.charismaLevel ?? 0, sakiId: profile?.sakiId ?? "", total };
     }));
   },
@@ -55,7 +55,7 @@ export const getRoomsLeaderboard = query({
       const room = await ctx.db.get(roomId as any) as any;
       if (!room) return null;
       let coverUrl = room.coverUrl;
-      if (room.coverStorageId && !coverUrl) coverUrl = await ctx.storage.getUrl(room.coverStorageId) ?? undefined;
+      if (room.coverStorageId && !coverUrl) coverUrl = await undefined ?? undefined;
       const ownerProfile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", room.ownerId)).unique();
       return { rank: i + 1, roomId, name: room.name, coverUrl, ownerName: ownerProfile?.name ?? "مجهول", memberCount: room.memberCount, total };
     })).then((r) => r.filter(Boolean));
@@ -95,12 +95,12 @@ export const getCpLeaderboard = query({
       const p1 = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", pair.senderId as any)).unique();
       const p2 = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", pair.receiverId as any)).unique();
       let avatar1 = p1?.avatarUrl;
-      if (p1?.avatarStorageId && !avatar1) avatar1 = await ctx.storage.getUrl(p1.avatarStorageId) ?? undefined;
+      if (p1?.avatarStorageId && !avatar1) avatar1 = await undefined ?? undefined;
       let avatar2 = p2?.avatarUrl;
-      if (p2?.avatarStorageId && !avatar2) avatar2 = await ctx.storage.getUrl(p2.avatarStorageId) ?? undefined;
+      if (p2?.avatarStorageId && !avatar2) avatar2 = await undefined ?? undefined;
       const storeItem = await ctx.db.get(pair.storeItemId as any) as any;
       let ringMediaUrl = storeItem?.mediaUrl;
-      if (storeItem?.mediaStorageId && !ringMediaUrl) ringMediaUrl = await ctx.storage.getUrl(storeItem.mediaStorageId) ?? undefined;
+      if (storeItem?.mediaStorageId && !ringMediaUrl) ringMediaUrl = await undefined ?? undefined;
       return {
         rank: i + 1,
         user1Id: pair.senderId, user1Name: p1?.name ?? "مجهول", user1Avatar: avatar1,

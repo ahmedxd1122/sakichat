@@ -25,11 +25,11 @@ export const adminListBadges = query({
     return await Promise.all(badges.map(async (b) => {
       let imageUrl = b.imageR2Url ?? b.imageUrl ?? null;
       if (b.imageStorageId && !imageUrl) {
-        imageUrl = await ctx.storage.getUrl(b.imageStorageId) ?? null;
+        imageUrl = await undefined ?? null;
       }
       let svgaUrl = b.svgaR2Url ?? b.svgaUrl ?? null;
       if (b.svgaStorageId && !svgaUrl) {
-        svgaUrl = await ctx.storage.getUrl(b.svgaStorageId) ?? null;
+        svgaUrl = await undefined ?? null;
       }
       return { ...b, imageUrl, svgaUrl };
     }));
@@ -193,11 +193,11 @@ export const getUserCustomBadges = query({
       if (!badge) continue;
       let imageUrl = badge.imageR2Url ?? badge.imageUrl ?? null;
       if (badge.imageStorageId && !imageUrl) {
-        imageUrl = await ctx.storage.getUrl(badge.imageStorageId) ?? null;
+        imageUrl = await undefined ?? null;
       }
       let svgaUrl = badge.svgaR2Url ?? badge.svgaUrl ?? null;
       if (badge.svgaStorageId && !svgaUrl) {
-        svgaUrl = await ctx.storage.getUrl(badge.svgaStorageId) ?? null;
+        svgaUrl = await undefined ?? null;
       }
       result.push({ ...badge, imageUrl, svgaUrl, assignedAt: a.assignedAt });
     }
@@ -210,7 +210,7 @@ export const adminGenerateBadgeUploadUrl = mutation({
   args: {},
   handler: async (ctx) => {
     await requireSuperAdmin(ctx);
-    return await ctx.storage.generateUploadUrl();
+    throw new Error('Convex Storage uploads are disabled; use an R2 URL instead.');
   },
 });
 

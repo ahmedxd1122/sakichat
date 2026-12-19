@@ -34,9 +34,9 @@ export const createStoreItem = mutation({
     if (!userId) throw new Error("غير مصرح");
     const profile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", userId)).unique();
     if (!profile?.isSuperAdmin) throw new Error("هذه الميزة للمدير فقط");
-    const mediaUrl = args.mediaR2Url ?? (args.mediaStorageId ? await ctx.storage.getUrl(args.mediaStorageId) : undefined);
+    const mediaUrl = args.mediaR2Url ?? (args.mediaStorageId ? await undefined : undefined);
     const thumbnailUrl = args.thumbnailR2Url ?? (args.thumbnailStorageId
-      ? (await ctx.storage.getUrl(args.thumbnailStorageId)) ?? undefined
+      ? (await undefined) ?? undefined
       : undefined);
     return await ctx.db.insert("storeItems", {
       type: args.type,
@@ -80,7 +80,7 @@ export const deleteStoreItem = mutation({
     if (!profile?.isSuperAdmin) throw new Error("هذه الميزة للمدير فقط");
     const item = await ctx.db.get(args.itemId);
     if (!item) throw new Error("العنصر غير موجود");
-    if (item.mediaStorageId) await ctx.storage.delete(item.mediaStorageId);
+    if (item.mediaStorageId) await undefined;
     await ctx.db.delete(args.itemId);
   },
 });
@@ -114,8 +114,8 @@ export const listStoreItems = query({
       items = items.filter((i: any) => i.isActive && !i.isVipFrame && !i.isSuperAdminFrame && !i.isVipEntry && !i.isAristocracyFrame && !i.isAristocracyEntry && !i.isVipSeatSkin);
     }
     return await Promise.all(items.map(async (item) => {
-      const mediaUrl = item.mediaUrl ?? await ctx.storage.getUrl(item.mediaStorageId) ?? undefined;
-      const thumbnailUrl = item.thumbnailUrl ?? (item.thumbnailStorageId ? await ctx.storage.getUrl(item.thumbnailStorageId) ?? undefined : undefined);
+      const mediaUrl = item.mediaUrl ?? await undefined ?? undefined;
+      const thumbnailUrl = item.thumbnailUrl ?? (item.thumbnailStorageId ? await undefined ?? undefined : undefined);
       return { ...item, mediaUrl, thumbnailUrl };
     }));
   },
@@ -126,9 +126,9 @@ export const getCustomGifts = query({
   handler: async (ctx) => {
     const gifts = (await ctx.db.query("customGifts").collect()).filter((gift) => gift.isActive !== false);
     return await Promise.all(gifts.map(async (gift) => {
-      const videoUrl = gift.mediaR2Url ?? gift.videoUrl ?? (gift.videoStorageId ? await ctx.storage.getUrl(gift.videoStorageId) : undefined);
-      const thumbnailUrl = gift.thumbnailR2Url ?? gift.thumbnailUrl ?? (gift.thumbnailStorageId ? await ctx.storage.getUrl(gift.thumbnailStorageId) : undefined);
-      const soundUrl = gift.soundR2Url ?? gift.soundUrl ?? (gift.soundStorageId ? await ctx.storage.getUrl(gift.soundStorageId) : undefined);
+      const videoUrl = gift.mediaR2Url ?? gift.videoUrl ?? (gift.videoStorageId ? await undefined : undefined);
+      const thumbnailUrl = gift.thumbnailR2Url ?? gift.thumbnailUrl ?? (gift.thumbnailStorageId ? await undefined : undefined);
+      const soundUrl = gift.soundR2Url ?? gift.soundUrl ?? (gift.soundStorageId ? await undefined : undefined);
       return { ...gift, videoUrl, thumbnailUrl, soundUrl };
     }));
   },
@@ -143,8 +143,8 @@ export const listAllStoreItems = query({
     if (!profile?.isSuperAdmin) return [];
     const items = await ctx.db.query("storeItems").order("desc").collect();
     return await Promise.all(items.map(async (item) => {
-      const mediaUrl = item.mediaUrl ?? await ctx.storage.getUrl(item.mediaStorageId) ?? undefined;
-      const thumbnailUrl = item.thumbnailUrl ?? (item.thumbnailStorageId ? await ctx.storage.getUrl(item.thumbnailStorageId) ?? undefined : undefined);
+      const mediaUrl = item.mediaUrl ?? await undefined ?? undefined;
+      const thumbnailUrl = item.thumbnailUrl ?? (item.thumbnailStorageId ? await undefined ?? undefined : undefined);
       return { ...item, mediaUrl, thumbnailUrl };
     }));
   },
@@ -468,8 +468,8 @@ export const getMyInventory = query({
     const now = Date.now();
     const result: any[] = await Promise.all(items.map(async (ui) => {
       const storeItem = ui.storeItemId ? await ctx.db.get(ui.storeItemId) : null;
-      const mediaUrl = storeItem?.mediaUrl ?? (storeItem ? await ctx.storage.getUrl(storeItem.mediaStorageId) ?? undefined : undefined);
-      const thumbnailUrl = storeItem?.thumbnailUrl ?? (storeItem?.thumbnailStorageId ? await ctx.storage.getUrl(storeItem.thumbnailStorageId) ?? undefined : undefined);
+      const mediaUrl = storeItem?.mediaUrl ?? (storeItem ? await undefined ?? undefined : undefined);
+      const thumbnailUrl = storeItem?.thumbnailUrl ?? (storeItem?.thumbnailStorageId ? await undefined ?? undefined : undefined);
       const isExpired = ui.expiresAt ? ui.expiresAt < now : false;
       return { ...ui, storeItem: storeItem ? { ...storeItem, mediaUrl, thumbnailUrl } : null, isExpired };
     }));
@@ -492,7 +492,7 @@ export const getMyInventory = query({
         for (const asset of assetDefs) {
           if (!asset.url && !asset.storageId) continue;
           if (args.type && args.type !== asset.assetType) continue;
-          const mediaUrl = asset.url ?? (asset.storageId ? await ctx.storage.getUrl(asset.storageId) ?? undefined : undefined);
+          const mediaUrl = asset.url ?? (asset.storageId ? await undefined ?? undefined : undefined);
           if (!mediaUrl) continue;
           const markerKey = `aristo_${aristoLevel}_${asset.assetType}`;
           let isActiveItem = false;
@@ -534,7 +534,7 @@ export const getMyInventory = query({
       for (const frame of eligibleVipFrames) {
         const alreadyOwned = result.some((r) => r.storeItemId === frame._id);
         if (!alreadyOwned) {
-          const mediaUrl = frame.mediaUrl ?? await ctx.storage.getUrl(frame.mediaStorageId) ?? undefined;
+          const mediaUrl = frame.mediaUrl ?? await undefined ?? undefined;
           const isActiveFrame = profile.activeFrameId === frame._id;
           result.push({
             _id: `vip_frame_${frame._id}`,
@@ -561,7 +561,7 @@ export const getMyInventory = query({
       for (const frame of eligibleAdminFrames) {
         const alreadyOwned = result.some((r) => r.storeItemId === frame._id);
         if (!alreadyOwned) {
-          const mediaUrl = frame.mediaUrl ?? await ctx.storage.getUrl(frame.mediaStorageId) ?? undefined;
+          const mediaUrl = frame.mediaUrl ?? await undefined ?? undefined;
           const isActiveFrame = profile.activeFrameId === frame._id;
           result.push({
             _id: `admin_frame_${frame._id}`,
@@ -588,8 +588,8 @@ export const getMyInventory = query({
       );
       for (const entry of eligible) {
         if (result.some((r) => r.storeItemId === entry._id)) continue;
-        const mUrl = entry.mediaUrl ?? (entry.mediaStorageId ? await ctx.storage.getUrl(entry.mediaStorageId) ?? undefined : undefined);
-        const tUrl = entry.thumbnailUrl ?? (entry.thumbnailStorageId ? await ctx.storage.getUrl(entry.thumbnailStorageId) ?? undefined : undefined);
+        const mUrl = entry.mediaUrl ?? (entry.mediaStorageId ? await undefined ?? undefined : undefined);
+        const tUrl = entry.thumbnailUrl ?? (entry.thumbnailStorageId ? await undefined ?? undefined : undefined);
         result.push({
           _id: `vip_entry_${entry._id}`, _creationTime: entry._creationTime,
           userId, storeItemId: entry._id, type: "entry",
@@ -606,8 +606,8 @@ export const getMyInventory = query({
         .withIndex("by_type", (q) => q.eq("type", "frame")).collect();
       for (const f of aFrames.filter((f: any) => f.isAristocracyFrame && f.isActive && (f.aristocracyFrameMinLevel ?? 1) <= aristoLevel)) {
         if (result.some((r: any) => r.storeItemId === f._id)) continue;
-        const mUrl = f.mediaUrl ?? (f.mediaStorageId ? await ctx.storage.getUrl(f.mediaStorageId) ?? undefined : undefined);
-        const tUrl = f.thumbnailUrl ?? (f.thumbnailStorageId ? await ctx.storage.getUrl(f.thumbnailStorageId) ?? undefined : undefined);
+        const mUrl = f.mediaUrl ?? (f.mediaStorageId ? await undefined ?? undefined : undefined);
+        const tUrl = f.thumbnailUrl ?? (f.thumbnailStorageId ? await undefined ?? undefined : undefined);
         result.push({
           _id: `aristo_store_frame_${f._id}`, _creationTime: f._creationTime,
           userId, storeItemId: f._id, type: "frame",
@@ -624,8 +624,8 @@ export const getMyInventory = query({
         .withIndex("by_type", (q) => q.eq("type", "entry")).collect();
       for (const e of aEntries.filter((e: any) => e.isAristocracyEntry && e.isActive && (e.aristocracyEntryMinLevel ?? 1) <= aristoLevel)) {
         if (result.some((r: any) => r.storeItemId === e._id)) continue;
-        const mUrl = e.mediaUrl ?? (e.mediaStorageId ? await ctx.storage.getUrl(e.mediaStorageId) ?? undefined : undefined);
-        const tUrl = e.thumbnailUrl ?? (e.thumbnailStorageId ? await ctx.storage.getUrl(e.thumbnailStorageId) ?? undefined : undefined);
+        const mUrl = e.mediaUrl ?? (e.mediaStorageId ? await undefined ?? undefined : undefined);
+        const tUrl = e.thumbnailUrl ?? (e.thumbnailStorageId ? await undefined ?? undefined : undefined);
         result.push({
           _id: `aristo_store_entry_${e._id}`, _creationTime: e._creationTime,
           userId, storeItemId: e._id, type: "entry",
@@ -662,7 +662,7 @@ export const getUserActiveItems = query({
     for (const ui of activeItems) {
       const storeItem = await safeGetStoreItem(ui.storeItemId);
       if (!storeItem) continue;
-      const mediaUrl = storeItem.mediaUrl ?? await ctx.storage.getUrl(storeItem.mediaStorageId) ?? undefined;
+      const mediaUrl = storeItem.mediaUrl ?? await undefined ?? undefined;
       result[ui.type] = { ...storeItem, mediaUrl, frameScale: storeItem.frameScale ?? 1.3 };
     }
     const profile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", args.userId)).unique();
@@ -689,7 +689,7 @@ export const getUserActiveItems = query({
       } else {
         const storeItem = await safeGetStoreItem(profile.activeFrameId);
         if (storeItem) {
-          const mediaUrl = storeItem.mediaUrl ?? await ctx.storage.getUrl(storeItem.mediaStorageId) ?? undefined;
+          const mediaUrl = storeItem.mediaUrl ?? await undefined ?? undefined;
           result["frame"] = { ...storeItem, mediaUrl, frameScale: storeItem.frameScale ?? 1.3 };
         }
       }
@@ -718,7 +718,7 @@ export const getUserActiveItems = query({
         // دخولية أرستقراطية من المتجر
         const storeItem = await safeGetStoreItem(profile.activeEntryId);
         if (storeItem) {
-          const mediaUrl = storeItem.mediaUrl ?? await ctx.storage.getUrl(storeItem.mediaStorageId) ?? undefined;
+          const mediaUrl = storeItem.mediaUrl ?? await undefined ?? undefined;
           result["entry"] = { ...storeItem, mediaUrl };
         }
       }
@@ -755,7 +755,7 @@ export const generateUploadUrl = mutation({
     if (!userId) throw new Error("غير مصرح");
     const profile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", userId)).unique();
     if (!profile?.isSuperAdmin) throw new Error("هذه الميزة للمدير فقط");
-    return await ctx.storage.generateUploadUrl();
+    throw new Error('Convex Storage uploads are disabled; use an R2 URL instead.');
   },
 });
 
@@ -768,7 +768,7 @@ export const getUserStoreItems = query({
     const now = Date.now();
     return await Promise.all(items.map(async (ui) => {
       const storeItem = ui.storeItemId ? await ctx.db.get(ui.storeItemId) : null;
-      const mediaUrl = storeItem?.mediaUrl ?? (storeItem?.mediaStorageId ? await ctx.storage.getUrl(storeItem.mediaStorageId) ?? undefined : undefined);
+      const mediaUrl = storeItem?.mediaUrl ?? (storeItem?.mediaStorageId ? await undefined ?? undefined : undefined);
       const isExpired = ui.expiresAt ? ui.expiresAt < now : false;
       return { ...ui, storeItem: storeItem ? { ...storeItem, mediaUrl } : null, isExpired };
     }));
@@ -795,12 +795,12 @@ export const getActiveCpPartner = query({
     const storeItem = activeCp ? await ctx.db.get(activeCp.storeItemId) : null;
     let mediaUrl = storeItem?.mediaUrl;
     if (storeItem?.mediaStorageId) {
-      const freshMediaUrl = await ctx.storage.getUrl(storeItem.mediaStorageId);
+      const freshMediaUrl = await undefined;
       if (freshMediaUrl) mediaUrl = freshMediaUrl;
     }
     let partnerAvatarUrl = partnerProfile?.avatarUrl ?? null;
     if (partnerProfile?.avatarStorageId) {
-      const freshPartnerAvatarUrl = await ctx.storage.getUrl(partnerProfile.avatarStorageId);
+      const freshPartnerAvatarUrl = await undefined;
       if (freshPartnerAvatarUrl) partnerAvatarUrl = freshPartnerAvatarUrl;
     }
     return {

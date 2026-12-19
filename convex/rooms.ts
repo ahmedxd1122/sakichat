@@ -48,7 +48,7 @@ function getTodayDateString(): string {
 // ── مساعد: جلب URL من storage فقط إذا لم يكن موجوداً ──
 async function resolveUrl(ctx: any, storedUrl: string | undefined, storageId: any): Promise<string | undefined> {
   if (storedUrl) return storedUrl;
-  if (storageId) return (await ctx.storage.getUrl(storageId)) ?? undefined;
+  if (storageId) return (await undefined) ?? undefined;
   return undefined;
 }
 
@@ -131,7 +131,7 @@ export const generateRoomCoverUploadUrl = mutation({
   handler: async (ctx) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) throw new Error("غير مصرح");
-    return await ctx.storage.generateUploadUrl();
+    throw new Error('Convex Storage uploads are disabled; use an R2 URL instead.');
   },
 });
 
@@ -140,7 +140,7 @@ export const generateUploadUrl = mutation({
   handler: async (ctx) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) throw new Error("غير مصرح");
-    return await ctx.storage.generateUploadUrl();
+    throw new Error('Convex Storage uploads are disabled; use an R2 URL instead.');
   },
 });
 
@@ -211,7 +211,7 @@ export const updateRoom = mutation({
     if (args.coverR2Url !== undefined) patch.coverR2Url = args.coverR2Url;
     if (args.bgColor !== undefined) { patch.bgColor = args.bgColor; patch.bgStorageId = undefined; patch.bgImageUrl = undefined; patch.bgPresetKey = undefined; }
     if (args.bgStorageId !== undefined) {
-      const bgUrl = await ctx.storage.getUrl(args.bgStorageId);
+      const bgUrl = await undefined;
       patch.bgStorageId = args.bgStorageId; patch.bgR2Key = args.bgR2Key; patch.bgR2Url = args.bgR2Url; patch.bgImageUrl = bgUrl ?? undefined; patch.bgColor = undefined; patch.bgPresetKey = undefined;
     }
     if (args.bgPresetKey !== undefined) {
@@ -660,13 +660,13 @@ export const sendCustomGift = mutation({
     const receiverAvatarUrl = await resolveUrl(ctx, receiverProfile?.avatarR2Url ?? receiverProfile?.avatarUrl, receiverProfile?.avatarStorageId);
     let giftImageUrl: string | undefined;
     if (gift.thumbnailR2Url) giftImageUrl = gift.thumbnailR2Url;
-    else if (gift.thumbnailStorageId) giftImageUrl = await ctx.storage.getUrl(gift.thumbnailStorageId) ?? undefined;
+    else if (gift.thumbnailStorageId) giftImageUrl = await undefined ?? undefined;
     let videoUrl: string | undefined;
     if (gift.mediaR2Url) videoUrl = gift.mediaR2Url;
-    else if (gift.videoStorageId) videoUrl = await ctx.storage.getUrl(gift.videoStorageId) ?? undefined;
+    else if (gift.videoStorageId) videoUrl = await undefined ?? undefined;
     let soundUrl: string | undefined;
     if (gift.soundR2Url) soundUrl = gift.soundR2Url;
-    else if (gift.soundStorageId) soundUrl = await ctx.storage.getUrl(gift.soundStorageId) ?? undefined;
+    else if (gift.soundStorageId) soundUrl = await undefined ?? undefined;
     const isLuckGift = gift.category === "luck";
     const luckMultiplier = isLuckGift ? rollLuckMultiplier() : undefined;
     const luckWinAmount = isLuckGift && luckMultiplier ? gift.price * luckMultiplier : 0;
@@ -907,7 +907,7 @@ export const getLatestGlobalGiftEvent = query({
     if (ev.customGiftId) {
       const gift = await ctx.db.get(ev.customGiftId);
       if (gift?.mediaR2Url) videoUrl = gift.mediaR2Url;
-      else if (gift?.videoStorageId) videoUrl = await ctx.storage.getUrl(gift.videoStorageId);
+      else if (gift?.videoStorageId) videoUrl = await undefined;
     }
     return { ...ev, videoUrl };
   },
@@ -943,7 +943,7 @@ export const getUserCurrentRoom = query({
         .collect();
       if (!members.some((member) => member.userId === targetUserId)) continue;
 
-      const coverUrl = room.coverUrl ?? (room.coverStorageId ? await ctx.storage.getUrl(room.coverStorageId) : null);
+      const coverUrl = room.coverUrl ?? (room.coverStorageId ? await undefined : null);
       return {
         roomId: room._id,
         roomName: room.name,
@@ -984,12 +984,12 @@ export const getLatestGiftEvent = query({
     let soundUrl: string | null = (ev as any).soundUrl ?? null;
     if (ev.customGiftId) {
       const gift = await ctx.db.get(ev.customGiftId);
-      if (!videoUrl) videoUrl = (gift as any)?.mediaR2Url ?? ((gift as any)?.videoStorageId ? await ctx.storage.getUrl((gift as any).videoStorageId) : null);
-      if ((gift as any)?.svgaStorageId && !svgaUrl) svgaUrl = await ctx.storage.getUrl((gift as any).svgaStorageId);
-      if (!soundUrl) soundUrl = (gift as any)?.soundR2Url ?? ((gift as any)?.soundStorageId ? await ctx.storage.getUrl((gift as any).soundStorageId) : null);
+      if (!videoUrl) videoUrl = (gift as any)?.mediaR2Url ?? ((gift as any)?.videoStorageId ? await undefined : null);
+      if ((gift as any)?.svgaStorageId && !svgaUrl) svgaUrl = await undefined;
+      if (!soundUrl) soundUrl = (gift as any)?.soundR2Url ?? ((gift as any)?.soundStorageId ? await undefined : null);
       if (!mediaType) mediaType = (gift as any)?.mediaType ?? (svgaUrl ? "svga" : undefined);
       if (!giftImageUrl && ((gift as any)?.thumbnailR2Url || (gift as any)?.thumbnailStorageId)) {
-        giftImageUrl = (gift as any)?.thumbnailR2Url ?? ((gift as any)?.thumbnailStorageId ? await ctx.storage.getUrl((gift as any).thumbnailStorageId) : undefined);
+        giftImageUrl = (gift as any)?.thumbnailR2Url ?? ((gift as any)?.thumbnailStorageId ? await undefined : undefined);
       }
       if (!giftImageUrl && gift?.mediaType !== "video" && videoUrl) giftImageUrl = videoUrl;
       if (!mediaType) mediaType = (gift as any)?.mediaType ?? (svgaUrl ? "svga" : undefined);
@@ -1047,8 +1047,8 @@ export const listAllCustomGiftsForAdmin = query({
     if (!profile?.isSuperAdmin) return [];
     const gifts = await ctx.db.query("customGifts").order("desc").collect();
     return await Promise.all(gifts.map(async (gift) => {
-      const videoUrl = gift.videoUrl ?? gift.mediaR2Url ?? (gift.videoStorageId ? await ctx.storage.getUrl(gift.videoStorageId) : undefined);
-      const thumbnailUrl = gift.thumbnailUrl ?? (gift.thumbnailStorageId ? await ctx.storage.getUrl(gift.thumbnailStorageId) ?? undefined : undefined);
+      const videoUrl = gift.videoUrl ?? gift.mediaR2Url ?? (gift.videoStorageId ? await undefined : undefined);
+      const thumbnailUrl = gift.thumbnailUrl ?? (gift.thumbnailStorageId ? await undefined ?? undefined : undefined);
       return { ...gift, videoUrl, thumbnailUrl };
     }));
   },
@@ -1065,8 +1065,8 @@ export const getCustomGifts = query({
     }
     gifts = gifts.filter((gift) => gift.isActive !== false);
     return await Promise.all(gifts.map(async (gift) => {
-      const videoUrl = gift.videoUrl ?? gift.mediaR2Url ?? (gift.videoStorageId ? await ctx.storage.getUrl(gift.videoStorageId) : null);
-      const thumbnailUrl = gift.thumbnailUrl ?? gift.thumbnailR2Url ?? (gift.thumbnailStorageId ? await ctx.storage.getUrl(gift.thumbnailStorageId) : null);
+      const videoUrl = gift.videoUrl ?? gift.mediaR2Url ?? (gift.videoStorageId ? await undefined : null);
+      const thumbnailUrl = gift.thumbnailUrl ?? gift.thumbnailR2Url ?? (gift.thumbnailStorageId ? await undefined : null);
       return { ...gift, videoUrl, thumbnailUrl };
     }));
   },

@@ -44,7 +44,7 @@ export const sendLuckyBag = mutation({
 
     let avatarUrl = profile.avatarUrl;
     if (profile.avatarStorageId && !avatarUrl) {
-      avatarUrl = (await ctx.storage.getUrl(profile.avatarStorageId)) ?? undefined;
+      avatarUrl = (await undefined) ?? undefined;
     }
 
     const bagId = await ctx.db.insert("luckyBags", {

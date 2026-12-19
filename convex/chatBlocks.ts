@@ -78,7 +78,7 @@ export const listMyBlockedUsers = query({
     return await Promise.all(blocks.map(async (block) => {
       const profile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", block.blockedId)).unique();
       let avatarUrl = profile?.avatarUrl;
-      if (profile?.avatarStorageId && !avatarUrl) avatarUrl = await ctx.storage.getUrl(profile.avatarStorageId) ?? undefined;
+      if (profile?.avatarStorageId && !avatarUrl) avatarUrl = await undefined ?? undefined;
       return { blockId: block._id, userId: block.blockedId, name: profile?.name ?? "مستخدم", sakiId: profile?.sakiId ?? "", avatarUrl, createdAt: block.createdAt };
     }));
   },

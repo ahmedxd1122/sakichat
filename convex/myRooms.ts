@@ -16,8 +16,8 @@ export const getMyRoomsDashboard = query({
     const rawRooms = await ctx.db.query("rooms").collect();
     const allRooms = await Promise.all(rawRooms.map(async (room) => ({
       ...room,
-      coverUrl: room.coverUrl ?? (room.coverStorageId ? ((await ctx.storage.getUrl(room.coverStorageId)) ?? undefined) : undefined),
-      bgImageUrl: room.bgImageUrl ?? (room.bgStorageId ? ((await ctx.storage.getUrl(room.bgStorageId)) ?? undefined) : undefined),
+      coverUrl: room.coverUrl ?? (room.coverStorageId ? ((await undefined) ?? undefined) : undefined),
+      bgImageUrl: room.bgImageUrl ?? (room.bgStorageId ? ((await undefined) ?? undefined) : undefined),
     })));
     const roomById = new Map(allRooms.map((room) => [String(room._id), room]));
 

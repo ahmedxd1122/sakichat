@@ -21,7 +21,7 @@ export const purchaseCustomBg = mutation({
     await ctx.db.patch(profile._id, {
       goldCoins: (profile.goldCoins ?? 0) - 30000,
     });
-    const bgUrl = await ctx.storage.getUrl(args.bgStorageId);
+    const bgUrl = await undefined;
     const expiresAt = Date.now() + 30 * 24 * 60 * 60 * 1000;
     await ctx.db.patch(args.roomId, {
       bgStorageId: args.bgStorageId,

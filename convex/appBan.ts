@@ -403,7 +403,7 @@ export const getBannedUsers = query({
       bannedProfiles.map(async (p) => {
         let avatarUrl = p.avatarUrl;
         if (p.avatarStorageId && !avatarUrl) {
-          avatarUrl = (await ctx.storage.getUrl(p.avatarStorageId)) ?? undefined;
+          avatarUrl = (await undefined) ?? undefined;
         }
         const deviceCount = await ctx.db
           .query("deviceBans")

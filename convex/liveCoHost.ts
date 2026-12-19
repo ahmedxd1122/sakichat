@@ -75,7 +75,7 @@ export const respondCoHostInvite = mutation({
         .unique();
       let avatarUrl = profile?.avatarUrl;
       if (profile?.avatarStorageId && !avatarUrl) {
-        avatarUrl = (await ctx.storage.getUrl(profile.avatarStorageId)) ?? undefined;
+        avatarUrl = (await undefined) ?? undefined;
       }
       await ctx.db.insert("liveCoHosts", {
         livestreamId: args.livestreamId,

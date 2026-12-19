@@ -67,7 +67,7 @@ export const sendImageMessage = mutation({
     const member = await ctx.db.query("roomMembers").withIndex("by_room_and_user", (q) => q.eq("roomId", args.roomId).eq("userId", userId)).unique();
     if (member?.isChatMuted) throw new Error("أنت مكتوم في الدردشة");
     if (!args.imageStorageId && !args.imageR2Url) throw new Error("لم يتم رفع الصورة");
-    const imageUrl = args.imageR2Url ?? (args.imageStorageId ? await ctx.storage.getUrl(args.imageStorageId) : undefined);
+    const imageUrl = args.imageR2Url ?? (args.imageStorageId ? await undefined : undefined);
     await ctx.db.insert("messages", { roomId: args.roomId, senderId: userId, content: imageUrl ?? "", type: "image", imageStorageId: args.imageStorageId, imageR2Key: args.imageR2Key, imageR2Url: args.imageR2Url, createdAt: Date.now() });
   },
 });
@@ -90,11 +90,11 @@ export const getRoomMessages = query({
       const profileCandidates = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", msg.senderId)).order("desc").take(1);
       const profile = profileCandidates[0];
       let avatarUrl = profile?.avatarUrl;
-      if (profile?.avatarStorageId && !avatarUrl) avatarUrl = await ctx.storage.getUrl(profile.avatarStorageId) ?? undefined;
+      if (profile?.avatarStorageId && !avatarUrl) avatarUrl = await undefined ?? undefined;
       let imageUrl;
       if (msg.type === "image") {
         imageUrl = msg.imageR2Url;
-        if (!imageUrl && msg.imageStorageId) imageUrl = await ctx.storage.getUrl(msg.imageStorageId) ?? undefined;
+        if (!imageUrl && msg.imageStorageId) imageUrl = await undefined ?? undefined;
       }
       const now = Date.now();
       const aristLevel = profile?.aristocracyLevel ?? 0;
@@ -129,11 +129,11 @@ export const getDirectMessages = query({
     return await Promise.all(all.map(async (msg) => {
       let imageUrl, videoUrl, voiceUrl;
       if (msg.imageR2Url) imageUrl = msg.imageR2Url;
-      else if (msg.imageStorageId) imageUrl = await ctx.storage.getUrl(msg.imageStorageId) ?? undefined;
+      else if (msg.imageStorageId) imageUrl = await undefined ?? undefined;
       if (msg.videoR2Url) videoUrl = msg.videoR2Url;
-      else if (msg.videoStorageId) videoUrl = await ctx.storage.getUrl(msg.videoStorageId) ?? undefined;
+      else if (msg.videoStorageId) videoUrl = await undefined ?? undefined;
       if (msg.voiceR2Url) voiceUrl = msg.voiceR2Url;
-      else if (msg.voiceStorageId) voiceUrl = await ctx.storage.getUrl(msg.voiceStorageId) ?? undefined;
+      else if (msg.voiceStorageId) voiceUrl = await undefined ?? undefined;
       return { ...msg, imageUrl, videoUrl, voiceUrl };
     }));
   },
@@ -258,7 +258,7 @@ export const generateUploadUrl = mutation({
   handler: async (ctx) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) throw new Error("غير مصرح");
-    return await ctx.storage.generateUploadUrl();
+    throw new Error('Convex Storage uploads are disabled; use an R2 URL instead.');
   },
 });
 
@@ -290,7 +290,7 @@ export const getConversations = query({
     return await Promise.all(convs.map(async (c) => {
       const profile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", c.otherId)).unique();
       let avatarUrl = profile?.avatarUrl;
-      if (profile?.avatarStorageId && !avatarUrl) avatarUrl = await ctx.storage.getUrl(profile.avatarStorageId) ?? undefined;
+      if (profile?.avatarStorageId && !avatarUrl) avatarUrl = await undefined ?? undefined;
       const unreadCount = received.filter((m) => m.senderId === c.otherId && !m.isRead).length;
       return { ...c, otherProfile: profile ? { ...profile, avatarUrl } : null, unreadCount };
     }));

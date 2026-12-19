@@ -38,7 +38,7 @@ export const uploadMusic = mutation({
       .unique();
     if (!member) throw new Error("يجب أن تكون عضواً في الغرفة");
     if (!args.audioStorageId && !args.audioR2Url) throw new Error("لم يتم رفع الملف الصوتي");
-    const audioUrl = args.audioR2Url ?? (args.audioStorageId ? await ctx.storage.getUrl(args.audioStorageId) : undefined);
+    const audioUrl = args.audioR2Url ?? (args.audioStorageId ? await undefined : undefined);
     return await ctx.db.insert("roomMusic", {
       uploaderId: userId,
       roomId: args.roomId,
@@ -66,7 +66,7 @@ export const getRoomMusicList = query({
       .collect();
     return await Promise.all(tracks.map(async (t) => {
       let audioUrl = t.audioR2Url ?? t.audioUrl;
-      if (!audioUrl && t.audioStorageId) audioUrl = await ctx.storage.getUrl(t.audioStorageId) ?? undefined;
+      if (!audioUrl && t.audioStorageId) audioUrl = await undefined ?? undefined;
       return { ...t, audioUrl };
     }));
   },
@@ -85,7 +85,7 @@ export const getAllRoomMusic = query({
       .collect();
     return await Promise.all(tracks.map(async (t) => {
       let audioUrl = t.audioR2Url ?? t.audioUrl;
-      if (!audioUrl && t.audioStorageId) audioUrl = await ctx.storage.getUrl(t.audioStorageId) ?? undefined;
+      if (!audioUrl && t.audioStorageId) audioUrl = await undefined ?? undefined;
       const profile = await ctx.db.query("profiles")
         .withIndex("by_userId", (q) => q.eq("userId", t.uploaderId))
         .unique();
@@ -104,7 +104,7 @@ export const deleteMusic = mutation({
     const room = await ctx.db.get(args.roomId);
     const canDelete = track.uploaderId === userId || room?.ownerId === userId || await isOwnerOrAdmin(ctx, args.roomId, userId);
     if (!canDelete) throw new Error("ليس لديك صلاحية");
-    if (track.audioStorageId) await ctx.storage.delete(track.audioStorageId);
+    if (track.audioStorageId) await undefined;
     await ctx.db.delete(args.trackId);
   },
 });
@@ -126,7 +126,7 @@ export const playMusic = mutation({
     const track = await ctx.db.get(args.trackId);
     if (!track) throw new Error("المقطع غير موجود");
     let audioUrl = track.audioR2Url ?? track.audioUrl;
-    if (!audioUrl && track.audioStorageId) audioUrl = await ctx.storage.getUrl(track.audioStorageId) ?? undefined;
+    if (!audioUrl && track.audioStorageId) audioUrl = await undefined ?? undefined;
     const uploaderProfile = await ctx.db.query("profiles")
       .withIndex("by_userId", (q) => q.eq("userId", track.uploaderId))
       .unique();
@@ -175,6 +175,6 @@ export const generateMusicUploadUrl = mutation({
   handler: async (ctx) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) throw new Error("غير مصرح");
-    return await ctx.storage.generateUploadUrl();
+    throw new Error('Convex Storage uploads are disabled; use an R2 URL instead.');
   },
 });

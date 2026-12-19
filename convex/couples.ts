@@ -157,7 +157,7 @@ export const getMyCouple = query({
     const partnerProfile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", partnerId)).unique();
     let partnerAvatarUrl = partnerProfile?.avatarUrl;
     if (partnerProfile?.avatarStorageId && !partnerAvatarUrl) {
-      partnerAvatarUrl = await ctx.storage.getUrl(partnerProfile.avatarStorageId) ?? undefined;
+      partnerAvatarUrl = await undefined ?? undefined;
     }
 
     return {
@@ -186,7 +186,7 @@ export const getCoupleByUserId = query({
     const partnerProfile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", partnerId)).unique();
     let partnerAvatarUrl = partnerProfile?.avatarUrl;
     if (partnerProfile?.avatarStorageId && !partnerAvatarUrl) {
-      partnerAvatarUrl = await ctx.storage.getUrl(partnerProfile.avatarStorageId) ?? undefined;
+      partnerAvatarUrl = await undefined ?? undefined;
     }
 
     return {
@@ -211,7 +211,7 @@ export const getPendingCoupleRequests = query({
       const senderProfile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", r.user1Id)).unique();
       let avatarUrl = senderProfile?.avatarUrl;
       if (senderProfile?.avatarStorageId && !avatarUrl) {
-        avatarUrl = await ctx.storage.getUrl(senderProfile.avatarStorageId) ?? undefined;
+        avatarUrl = await undefined ?? undefined;
       }
       return { ...r, senderProfile: senderProfile ? { ...senderProfile, avatarUrl } : null };
     }));

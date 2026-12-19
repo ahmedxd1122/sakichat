@@ -24,7 +24,7 @@ export const adminListPremiumSakiIds = query({
           .unique();
         let userAvatarUrl = userProfile?.avatarUrl ?? null;
         if (userProfile?.avatarStorageId && !userAvatarUrl) {
-          userAvatarUrl = (await ctx.storage.getUrl(userProfile.avatarStorageId)) ?? null;
+          userAvatarUrl = (await undefined) ?? null;
         }
         const isExpired = r.expiresAt < now;
         const daysLeft = isExpired

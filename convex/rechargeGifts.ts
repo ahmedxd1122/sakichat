@@ -14,13 +14,13 @@ async function currentProfile(ctx: any) {
 
 async function resolveStoreItem(ctx: any, item: any) {
   if (!item) return null;
-  const mediaUrl = item.thumbnailUrl ?? item.imageUrl ?? item.mediaUrl ?? (item.thumbnailStorageId ? await ctx.storage.getUrl(item.thumbnailStorageId) : null) ?? (item.mediaStorageId ? await ctx.storage.getUrl(item.mediaStorageId) : null);
+  const mediaUrl = item.thumbnailUrl ?? item.imageUrl ?? item.mediaUrl ?? (item.thumbnailStorageId ? await undefined : null) ?? (item.mediaStorageId ? await undefined : null);
   return { _id: item._id, name: item.name, type: item.type, imageUrl: mediaUrl };
 }
 
 async function resolveGift(ctx: any, gift: any) {
   if (!gift) return null;
-  const imageUrl = gift.thumbnailUrl ?? gift.imageUrl ?? gift.videoUrl ?? (gift.thumbnailStorageId ? await ctx.storage.getUrl(gift.thumbnailStorageId) : null) ?? (gift.imageStorageId ? await ctx.storage.getUrl(gift.imageStorageId) : null);
+  const imageUrl = gift.thumbnailUrl ?? gift.imageUrl ?? gift.videoUrl ?? (gift.thumbnailStorageId ? await undefined : null) ?? (gift.imageStorageId ? await undefined : null);
   return { _id: gift._id, name: gift.name, imageUrl };
 }
 
@@ -29,7 +29,7 @@ export const getSettings = query({
   handler: async (ctx) => {
     const settings = await ctx.db.query("rechargeGiftSettings").order("desc").first();
     if (!settings) return null;
-    const bannerUrl = settings.bannerR2Url ?? settings.bannerUrl ?? (settings.bannerStorageId ? await ctx.storage.getUrl(settings.bannerStorageId) : null);
+    const bannerUrl = settings.bannerR2Url ?? settings.bannerUrl ?? (settings.bannerStorageId ? await undefined : null);
     return { ...settings, bannerUrl };
   },
 });
@@ -39,7 +39,7 @@ export const generateBannerUploadUrl = mutation({
   handler: async (ctx) => {
     const { profile } = await currentProfile(ctx);
     if (!profile.isSuperAdmin) throw new Error("هذه الميزة للسوبر أدمن فقط");
-    return await ctx.storage.generateUploadUrl();
+    throw new Error('Convex Storage uploads are disabled; use an R2 URL instead.');
   },
 });
 
@@ -48,7 +48,7 @@ export const saveBanner = mutation({
   handler: async (ctx, args) => {
     const { userId, profile } = await currentProfile(ctx);
     if (!profile.isSuperAdmin) throw new Error("هذه الميزة للسوبر أدمن فقط");
-    const bannerUrl = args.bannerR2Url ?? (args.storageId ? await ctx.storage.getUrl(args.storageId) : null);
+    const bannerUrl = args.bannerR2Url ?? (args.storageId ? await undefined : null);
     if (!bannerUrl) throw new Error("تعذر حفظ صورة البنر");
     const existing = await ctx.db.query("rechargeGiftSettings").order("desc").first();
     const patch = { bannerStorageId: args.storageId ?? existing?.bannerStorageId, bannerUrl, bannerR2Key: args.bannerR2Key ?? existing?.bannerR2Key, bannerR2Url: args.bannerR2Url ?? existing?.bannerR2Url, updatedBy: userId, updatedAt: Date.now() };
@@ -127,7 +127,7 @@ export const getUserRechargeTitle = query({
       const entry = pkg.entryItemId ? await ctx.db.get(pkg.entryItemId) : null;
       const gift = pkg.giftId ? await ctx.db.get(pkg.giftId) : null;
       const iconSource: any = frame ?? entry ?? gift;
-      const iconUrl = iconSource ? (iconSource.thumbnailUrl ?? iconSource.imageUrl ?? iconSource.mediaUrl ?? (iconSource.thumbnailStorageId ? await ctx.storage.getUrl(iconSource.thumbnailStorageId) : null) ?? (iconSource.imageStorageId ? await ctx.storage.getUrl(iconSource.imageStorageId) : null)) : null;
+      const iconUrl = iconSource ? (iconSource.thumbnailUrl ?? iconSource.imageUrl ?? iconSource.mediaUrl ?? (iconSource.thumbnailStorageId ? await undefined : null) ?? (iconSource.imageStorageId ? await undefined : null)) : null;
       return { title, iconUrl, packageName: pkg.name, claimedAt: claim.claimedAt };
     }
     return null;

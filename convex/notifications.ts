@@ -20,13 +20,13 @@ export const getMyNotifications = query({
         const p = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", n.actorUserId!)).unique();
         if (p) {
           let avatarUrl = p.avatarUrl;
-          if (p.avatarStorageId && !avatarUrl) avatarUrl = await ctx.storage.getUrl(p.avatarStorageId) ?? undefined;
+          if (p.avatarStorageId && !avatarUrl) avatarUrl = await undefined ?? undefined;
           actorProfile = { ...p, avatarUrl };
         }
       }
       let imageUrl = (n as any).imageUrl;
       if ((n as any).imageStorageId && !imageUrl) {
-        imageUrl = await ctx.storage.getUrl((n as any).imageStorageId) ?? undefined;
+        imageUrl = await undefined ?? undefined;
       }
       return { ...n, actorProfile, imageUrl };
     }));

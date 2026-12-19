@@ -18,7 +18,7 @@ export const getUserMomentsWithProfile = query({
       .unique();
     let avatarUrl = profile?.avatarR2Url ?? profile?.avatarUrl;
     if (!avatarUrl && profile?.avatarStorageId) {
-      const freshAvatarUrl = await ctx.storage.getUrl(profile.avatarStorageId);
+      const freshAvatarUrl = await undefined;
       if (freshAvatarUrl) avatarUrl = freshAvatarUrl;
     }
     const p = profile ? { ...profile, avatarUrl } : null;
@@ -26,13 +26,13 @@ export const getUserMomentsWithProfile = query({
       moments.map(async (moment) => {
         let imageUrl = moment.imageUrl;
         if (moment.imageStorageId) {
-          const freshImageUrl = await ctx.storage.getUrl(moment.imageStorageId);
+          const freshImageUrl = await undefined;
           if (freshImageUrl) imageUrl = freshImageUrl;
         }
         const storedImages = (moment as any).images ?? [];
         let images = await Promise.all(storedImages.map(async (img: any) => {
           if (img?.storageId) {
-            const freshUrl = await ctx.storage.getUrl(img.storageId);
+            const freshUrl = await undefined;
             if (freshUrl) return freshUrl;
           }
           return img?.url;
@@ -71,18 +71,18 @@ export const getFollowingMoments = query({
           .unique();
         let avatarUrl = profile?.avatarR2Url ?? profile?.avatarUrl;
         if (!avatarUrl && profile?.avatarStorageId) {
-          const freshAvatarUrl = await ctx.storage.getUrl(profile.avatarStorageId);
+          const freshAvatarUrl = await undefined;
           if (freshAvatarUrl) avatarUrl = freshAvatarUrl;
         }
         let imageUrl = moment.imageUrl;
         if (moment.imageStorageId) {
-          const freshImageUrl = await ctx.storage.getUrl(moment.imageStorageId);
+          const freshImageUrl = await undefined;
           if (freshImageUrl) imageUrl = freshImageUrl;
         }
         const storedImages = (moment as any).images ?? [];
         let images = await Promise.all(storedImages.map(async (img: any) => {
           if (img?.storageId) {
-            const freshUrl = await ctx.storage.getUrl(img.storageId);
+            const freshUrl = await undefined;
             if (freshUrl) return freshUrl;
           }
           return img?.url;

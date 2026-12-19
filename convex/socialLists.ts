@@ -22,7 +22,7 @@ export const getMyFollowers = query({
           .unique();
         let avatarUrl = profile?.avatarUrl;
         if (profile?.avatarStorageId && !avatarUrl)
-          avatarUrl = (await ctx.storage.getUrl(profile.avatarStorageId)) ?? undefined;
+          avatarUrl = (await undefined) ?? undefined;
         return {
           followId: f._id,
           userId: f.followerId,
@@ -53,7 +53,7 @@ export const getMyFollowing = query({
           .unique();
         let avatarUrl = profile?.avatarUrl;
         if (profile?.avatarStorageId && !avatarUrl)
-          avatarUrl = (await ctx.storage.getUrl(profile.avatarStorageId)) ?? undefined;
+          avatarUrl = (await undefined) ?? undefined;
         return {
           followId: f._id,
           userId: f.followingId,
@@ -78,7 +78,7 @@ export const recordProfileVisit = mutation({
       .unique();
     let avatarUrl = visitorProfile?.avatarUrl;
     if (visitorProfile?.avatarStorageId && !avatarUrl)
-      avatarUrl = (await ctx.storage.getUrl(visitorProfile.avatarStorageId)) ?? undefined;
+      avatarUrl = (await undefined) ?? undefined;
     const existing = await ctx.db
       .query("profileVisitors")
       .withIndex("by_owner_and_visitor", (q) =>

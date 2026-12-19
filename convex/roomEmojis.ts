@@ -8,7 +8,7 @@ const resolveAssetUrl = async (
   r2Url: string | undefined,
   legacyUrl: string | undefined,
   storageId: any,
-) => r2Url ?? legacyUrl ?? (storageId ? await ctx.storage.getUrl(storageId) : undefined);
+) => r2Url ?? legacyUrl ?? (storageId ? await undefined : undefined);
 
 export const generateEmojiUploadUrl = mutation({
   args: {},
@@ -17,7 +17,7 @@ export const generateEmojiUploadUrl = mutation({
     if (!userId) throw new Error("غير مصرح");
     const profile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", userId)).unique();
     if (!profile?.isSuperAdmin) throw new Error("هذه الميزة متاحة لمدير التطبيق فقط");
-    return await ctx.storage.generateUploadUrl();
+    throw new Error('Convex Storage uploads are disabled; use an R2 URL instead.');
   },
 });
 
@@ -35,7 +35,7 @@ export const createRoomEmoji = mutation({
     const profile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", userId)).unique();
     if (!profile?.isSuperAdmin) throw new Error("هذه الميزة متاحة لمدير التطبيق فقط");
     if (!args.imageStorageId && !args.imageR2Url) throw new Error("لم يتم رفع صورة الإيموجي");
-    const imageUrl = args.imageR2Url ?? (args.imageStorageId ? await ctx.storage.getUrl(args.imageStorageId) : undefined);
+    const imageUrl = args.imageR2Url ?? (args.imageStorageId ? await undefined : undefined);
     return await ctx.db.insert("roomEmojis", {
       name: args.name,
       imageStorageId: args.imageStorageId,
@@ -67,8 +67,8 @@ export const createVipEmoji = mutation({
     const profile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", userId)).unique();
     if (!profile?.isSuperAdmin) throw new Error("هذه الميزة متاحة لمدير التطبيق فقط");
     if ((!args.svgaStorageId && !args.svgaR2Url) || (!args.thumbnailStorageId && !args.thumbnailR2Url)) throw new Error("ملفات الإيموجي غير مكتملة");
-    const svgaUrl = args.svgaR2Url ?? (args.svgaStorageId ? await ctx.storage.getUrl(args.svgaStorageId) : undefined);
-    const thumbnailUrl = args.thumbnailR2Url ?? (args.thumbnailStorageId ? await ctx.storage.getUrl(args.thumbnailStorageId) : undefined);
+    const svgaUrl = args.svgaR2Url ?? (args.svgaStorageId ? await undefined : undefined);
+    const thumbnailUrl = args.thumbnailR2Url ?? (args.thumbnailStorageId ? await undefined : undefined);
     return await ctx.db.insert("roomEmojis", {
       name: args.name,
       imageStorageId: args.thumbnailStorageId,
@@ -100,8 +100,8 @@ export const deleteRoomEmoji = mutation({
     if (!profile?.isSuperAdmin) throw new Error("هذه الميزة متاحة لمدير التطبيق فقط");
     const emoji = await ctx.db.get(args.emojiId);
     if (!emoji) throw new Error("الإيموجي غير موجود");
-    if (emoji.imageStorageId) await ctx.storage.delete(emoji.imageStorageId);
-    if (emoji.svgaStorageId) await ctx.storage.delete(emoji.svgaStorageId);
+    if (emoji.imageStorageId) await undefined;
+    if (emoji.svgaStorageId) await undefined;
     await ctx.db.delete(args.emojiId);
   },
 });
@@ -159,10 +159,10 @@ export const sendSeatEmoji = mutation({
     }
 
     let imageUrl = emoji.imageR2Url ?? emoji.imageUrl;
-    if (!imageUrl && emoji.imageStorageId) imageUrl = (await ctx.storage.getUrl(emoji.imageStorageId)) ?? "";
+    if (!imageUrl && emoji.imageStorageId) imageUrl = (await undefined) ?? "";
 
     let svgaUrl = emoji.svgaR2Url ?? emoji.svgaUrl;
-    if (!svgaUrl && emoji.svgaStorageId) svgaUrl = (await ctx.storage.getUrl(emoji.svgaStorageId)) ?? undefined;
+    if (!svgaUrl && emoji.svgaStorageId) svgaUrl = (await undefined) ?? undefined;
 
     await ctx.db.insert("roomEmojiEvents", {
       roomId: args.roomId,

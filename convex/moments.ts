@@ -17,13 +17,13 @@ export const getMoments = query({
         const profile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", moment.userId)).unique();
         let avatarUrl = profile?.avatarR2Url ?? profile?.avatarUrl;
         if (!avatarUrl && profile?.avatarStorageId) {
-          const freshAvatarUrl = await ctx.storage.getUrl(profile.avatarStorageId);
+          const freshAvatarUrl = await undefined;
           if (freshAvatarUrl) avatarUrl = freshAvatarUrl;
         }
         
         let imageUrl = moment.imageR2Url ?? moment.imageUrl;
         if (!imageUrl && moment.imageStorageId) {
-          const freshImageUrl = await ctx.storage.getUrl(moment.imageStorageId);
+          const freshImageUrl = await undefined;
           if (freshImageUrl) imageUrl = freshImageUrl;
         }
         
@@ -34,7 +34,7 @@ export const getMoments = query({
         
         const resolvedImages = [...(moment.imageR2Urls ?? []), ...(await Promise.all(images.map(async (img) => {
           if (img.storageId) {
-            const freshUrl = await ctx.storage.getUrl(img.storageId);
+            const freshUrl = await undefined;
             if (freshUrl) return freshUrl;
           }
           return img.url;
@@ -174,7 +174,7 @@ export const deleteMoment = mutation({
     if (!moment) throw new Error("اللحظة غير موجودة");
     const profile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", userId)).unique();
     if (moment.userId !== userId && !profile?.isSuperAdmin) throw new Error("غير مصرح");
-    if (moment.imageStorageId) await ctx.storage.delete(moment.imageStorageId);
+    if (moment.imageStorageId) await undefined;
     await ctx.db.delete(args.momentId);
   },
 });
@@ -184,7 +184,7 @@ export const generateMomentUploadUrl = mutation({
   handler: async (ctx) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) throw new Error("غير مصرح");
-    return await ctx.storage.generateUploadUrl();
+    throw new Error('Convex Storage uploads are disabled; use an R2 URL instead.');
   },
 });
 
@@ -221,7 +221,7 @@ export const getComments = query({
     return await Promise.all(comments.map(async (c) => {
       const profile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", c.userId)).unique();
       let avatarUrl = profile?.avatarR2Url ?? profile?.avatarUrl;
-      if (!avatarUrl && profile?.avatarStorageId) avatarUrl = await ctx.storage.getUrl(profile.avatarStorageId) ?? undefined;
+      if (!avatarUrl && profile?.avatarStorageId) avatarUrl = await undefined ?? undefined;
       return { ...c, profile: profile ? { ...profile, avatarUrl } : null };
     }));
   },

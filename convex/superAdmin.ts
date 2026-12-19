@@ -34,7 +34,7 @@ export const generateSuperAdminUploadUrl = mutation({
     if (!userId) throw new Error("غير مصرح");
     const me = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", userId)).unique();
     if (!me?.isSuperAdmin) throw new Error("غير مصرح");
-    return await ctx.storage.generateUploadUrl();
+    throw new Error('Convex Storage uploads are disabled; use an R2 URL instead.');
   },
 });
 
@@ -54,8 +54,8 @@ export const updateSuperAdminAssets = mutation({
     const me = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", userId)).unique();
     if (!me?.isSuperAdmin) throw new Error("غير مصرح");
 
-    const badgeUrl = args.badgeR2Url ?? (args.badgeStorageId ? await ctx.storage.getUrl(args.badgeStorageId) : undefined);
-    const frameUrl = args.frameR2Url ?? (args.frameStorageId ? await ctx.storage.getUrl(args.frameStorageId) : undefined);
+    const badgeUrl = args.badgeR2Url ?? (args.badgeStorageId ? await undefined : undefined);
+    const frameUrl = args.frameR2Url ?? (args.frameStorageId ? await undefined : undefined);
 
     const existing = await ctx.db.query("superAdminAssets").order("desc").first().catch(() => null);
     if (existing) {
@@ -161,7 +161,7 @@ export const generateAdminTitleIconUploadUrl = mutation({
   args: {},
   handler: async (ctx) => {
     await requireRootSuperAdmin(ctx);
-    return await ctx.storage.generateUploadUrl();
+    throw new Error('Convex Storage uploads are disabled; use an R2 URL instead.');
   },
 });
 
@@ -182,7 +182,7 @@ export const updateAdminTitle = mutation({
     if (!t) throw new Error("المستخدم غير موجود");
 
     const iconUrl = args.adminTitleIconR2Url ?? (args.adminTitleIconStorageId
-      ? await ctx.storage.getUrl(args.adminTitleIconStorageId)
+      ? await undefined
       : undefined);
 
     await ctx.db.patch(t._id, {

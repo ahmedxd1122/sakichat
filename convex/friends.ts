@@ -240,7 +240,7 @@ export const getFriends = query({
       const p = pCandidates[0];
       if (!p) return null;
       let avatarUrl = p.avatarUrl;
-      if (p.avatarStorageId && !avatarUrl) avatarUrl = (await ctx.storage.getUrl(p.avatarStorageId)) ?? undefined;
+      if (p.avatarStorageId && !avatarUrl) avatarUrl = (await undefined) ?? undefined;
       return { ...p, avatarUrl, isOnline: (p.lastOnline ?? 0) > Date.now() - 300000 };
     })).then((r) => r.filter(Boolean));
   },
@@ -272,7 +272,7 @@ export const getMyFriends = query({
         const p = pCandidates[0];
         if (!p) return null;
         let avatarUrl = p.avatarUrl;
-        if (p.avatarStorageId && !avatarUrl) avatarUrl = (await ctx.storage.getUrl(p.avatarStorageId)) ?? undefined;
+        if (p.avatarStorageId && !avatarUrl) avatarUrl = (await undefined) ?? undefined;
         return { ...p, avatarUrl };
       })
     ).then((r) => r.filter(Boolean));
@@ -297,7 +297,7 @@ export const getPendingRequests = query({
         const p = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", req.senderId)).unique();
         if (!p) return null;
         let avatarUrl = p.avatarUrl;
-        if (p.avatarStorageId && !avatarUrl) avatarUrl = (await ctx.storage.getUrl(p.avatarStorageId)) ?? undefined;
+        if (p.avatarStorageId && !avatarUrl) avatarUrl = (await undefined) ?? undefined;
         return { ...req, senderProfile: { ...p, avatarUrl } };
       })
     ).then((r) => r.filter(Boolean));
@@ -322,7 +322,7 @@ export const getMySentRequests = query({
         const p = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", req.receiverId)).unique();
         if (!p) return null;
         let avatarUrl = p.avatarUrl;
-        if (p.avatarStorageId && !avatarUrl) avatarUrl = (await ctx.storage.getUrl(p.avatarStorageId)) ?? undefined;
+        if (p.avatarStorageId && !avatarUrl) avatarUrl = (await undefined) ?? undefined;
         return { ...req, receiverProfile: { ...p, avatarUrl } };
       })
     ).then((r) => r.filter(Boolean));

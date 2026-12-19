@@ -29,12 +29,12 @@ export const getMySeatSkins = query({
       const mUrl =
         s.mediaUrl ??
         (s.mediaStorageId
-          ? (await ctx.storage.getUrl(s.mediaStorageId)) ?? undefined
+          ? (await undefined) ?? undefined
           : undefined);
       const tUrl =
         s.thumbnailUrl ??
         (s.thumbnailStorageId
-          ? (await ctx.storage.getUrl(s.thumbnailStorageId)) ?? undefined
+          ? (await undefined) ?? undefined
           : undefined);
       result.push({
         ...ui,
@@ -60,12 +60,12 @@ export const getMySeatSkins = query({
         const mUrl =
           s.mediaUrl ??
           (s.mediaStorageId
-            ? (await ctx.storage.getUrl(s.mediaStorageId)) ?? undefined
+            ? (await undefined) ?? undefined
             : undefined);
         const tUrl =
           s.thumbnailUrl ??
           (s.thumbnailStorageId
-            ? (await ctx.storage.getUrl(s.thumbnailStorageId)) ?? undefined
+            ? (await undefined) ?? undefined
             : undefined);
         result.push({
           _id: `vip_seat_${s._id}`,
@@ -132,7 +132,7 @@ export const getActiveSeatSkin = query({
         const mediaUrl =
           item.mediaUrl ??
           (item.mediaStorageId
-            ? (await ctx.storage.getUrl(item.mediaStorageId)) ?? undefined
+            ? (await undefined) ?? undefined
             : undefined);
         return { ...item, mediaUrl };
       }

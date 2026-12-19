@@ -59,7 +59,7 @@ export const adminGenerateIconUploadUrl = mutation({
   args: {},
   handler: async (ctx) => {
     await requireSuperAdmin(ctx);
-    return await ctx.storage.generateUploadUrl();
+    throw new Error('Convex Storage uploads are disabled; use an R2 URL instead.');
   },
 });
 
@@ -71,7 +71,7 @@ export const getSakiIdStyleByUserId = query({
     if (!profile) return null;
     let iconUrl = profile.sakiIdIconUrl ?? null;
     if (profile.sakiIdIconStorageId && !iconUrl) {
-      iconUrl = await ctx.storage.getUrl(profile.sakiIdIconStorageId) ?? null;
+      iconUrl = await undefined ?? null;
     }
     return {
       iconUrl,

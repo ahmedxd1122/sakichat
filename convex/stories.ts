@@ -34,7 +34,7 @@ export const getActiveStories = query({
         .unique();
       let avatarUrl = profile?.avatarUrl;
       if (profile?.avatarStorageId && !avatarUrl) {
-        avatarUrl = (await ctx.storage.getUrl(profile.avatarStorageId)) ?? undefined;
+        avatarUrl = (await undefined) ?? undefined;
       }
 
       // Resolve media URLs
@@ -42,7 +42,7 @@ export const getActiveStories = query({
         stories.map(async (s) => {
           let mediaUrl = s.mediaR2Url ?? s.mediaUrl;
           if (s.mediaStorageId && !mediaUrl) {
-            mediaUrl = (await ctx.storage.getUrl(s.mediaStorageId)) ?? undefined;
+            mediaUrl = (await undefined) ?? undefined;
           }
           // Check if current user has viewed this story
           let isViewed = false;
@@ -107,7 +107,7 @@ export const getMyStories = query({
         .map(async (s) => {
           let mediaUrl = s.mediaR2Url ?? s.mediaUrl;
           if (s.mediaStorageId && !mediaUrl) {
-            mediaUrl = (await ctx.storage.getUrl(s.mediaStorageId)) ?? undefined;
+            mediaUrl = (await undefined) ?? undefined;
           }
           const viewsCount = await ctx.db
             .query("storyViews")
@@ -311,7 +311,7 @@ export const deleteStory = mutation({
     if (story.userId !== userId && !profile?.isSuperAdmin) {
       throw new Error("غير مصرح");
     }
-    if (story.mediaStorageId) await ctx.storage.delete(story.mediaStorageId);
+    if (story.mediaStorageId) await undefined;
     await ctx.db.delete(args.storyId);
   },
 });
@@ -322,7 +322,7 @@ export const generateStoryUploadUrl = mutation({
   handler: async (ctx) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) throw new Error("غير مصرح");
-    return await ctx.storage.generateUploadUrl();
+    throw new Error('Convex Storage uploads are disabled; use an R2 URL instead.');
   },
 });
 
@@ -347,7 +347,7 @@ export const getStoryViewers = query({
           .unique();
         let avatarUrl = profile?.avatarUrl;
         if (profile?.avatarStorageId && !avatarUrl) {
-          avatarUrl = (await ctx.storage.getUrl(profile.avatarStorageId)) ?? undefined;
+          avatarUrl = (await undefined) ?? undefined;
         }
         const liked = await ctx.db
           .query("storyLikes")

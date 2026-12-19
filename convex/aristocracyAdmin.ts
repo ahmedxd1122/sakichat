@@ -44,7 +44,7 @@ export const generateAristocracyUploadUrl = mutation({
       .withIndex("by_userId", (q) => q.eq("userId", userId))
       .first();
     if (!profile?.isSuperAdmin) throw new Error("يجب أن تكون مشرفًا");
-    return await ctx.storage.generateUploadUrl();
+    throw new Error('Convex Storage uploads are disabled; use an R2 URL instead.');
   },
 });
 
@@ -94,11 +94,11 @@ export const upsertAristocracyLevel = mutation({
     let entryEffectUrl = args.entryEffectR2Url ?? existing?.entryEffectR2Url ?? existing?.entryEffectUrl;
     let heartUrl = args.heartR2Url ?? existing?.heartR2Url ?? existing?.heartUrl;
 
-    if (!args.badgeR2Url && args.badgeStorageId) badgeUrl = (await ctx.storage.getUrl(args.badgeStorageId)) ?? undefined;
-    if (!args.frameR2Url && args.frameStorageId) frameUrl = (await ctx.storage.getUrl(args.frameStorageId)) ?? undefined;
-    if (!args.chatBubbleR2Url && args.chatBubbleStorageId) chatBubbleUrl = (await ctx.storage.getUrl(args.chatBubbleStorageId)) ?? undefined;
-    if (!args.entryEffectR2Url && args.entryEffectStorageId) entryEffectUrl = (await ctx.storage.getUrl(args.entryEffectStorageId)) ?? undefined;
-    if (!args.heartR2Url && args.heartStorageId) heartUrl = (await ctx.storage.getUrl(args.heartStorageId)) ?? undefined;
+    if (!args.badgeR2Url && args.badgeStorageId) badgeUrl = (await undefined) ?? undefined;
+    if (!args.frameR2Url && args.frameStorageId) frameUrl = (await undefined) ?? undefined;
+    if (!args.chatBubbleR2Url && args.chatBubbleStorageId) chatBubbleUrl = (await undefined) ?? undefined;
+    if (!args.entryEffectR2Url && args.entryEffectStorageId) entryEffectUrl = (await undefined) ?? undefined;
+    if (!args.heartR2Url && args.heartStorageId) heartUrl = (await undefined) ?? undefined;
 
     const data = {
       level: args.level,

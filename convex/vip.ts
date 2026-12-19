@@ -90,12 +90,12 @@ export const upsertVipLevel = mutation({
     let entryUrl = existing?.entryUrl;
     let entryThumbnailUrl = existing?.entryThumbnailUrl;
 
-    if (args.badgeStorageId) badgeUrl = (await ctx.storage.getUrl(args.badgeStorageId)) ?? undefined;
-    if (args.frameStorageId) frameUrl = (await ctx.storage.getUrl(args.frameStorageId)) ?? undefined;
-    if (args.chatBubbleStorageId) chatBubbleUrl = (await ctx.storage.getUrl(args.chatBubbleStorageId)) ?? undefined;
-    if (args.titleStorageId) titleUrl = (await ctx.storage.getUrl(args.titleStorageId)) ?? undefined;
-    if (args.entryStorageId) entryUrl = (await ctx.storage.getUrl(args.entryStorageId)) ?? undefined;
-    if (args.entryThumbnailStorageId) entryThumbnailUrl = (await ctx.storage.getUrl(args.entryThumbnailStorageId)) ?? undefined;
+    if (args.badgeStorageId) badgeUrl = (await undefined) ?? undefined;
+    if (args.frameStorageId) frameUrl = (await undefined) ?? undefined;
+    if (args.chatBubbleStorageId) chatBubbleUrl = (await undefined) ?? undefined;
+    if (args.titleStorageId) titleUrl = (await undefined) ?? undefined;
+    if (args.entryStorageId) entryUrl = (await undefined) ?? undefined;
+    if (args.entryThumbnailStorageId) entryThumbnailUrl = (await undefined) ?? undefined;
     badgeUrl = args.badgeR2Url ?? badgeUrl; frameUrl = args.frameR2Url ?? frameUrl;
     chatBubbleUrl = args.chatBubbleR2Url ?? chatBubbleUrl; titleUrl = args.titleR2Url ?? titleUrl;
     entryUrl = args.entryR2Url ?? entryUrl; entryThumbnailUrl = args.entryThumbnailR2Url ?? entryThumbnailUrl;
@@ -315,7 +315,7 @@ export const generateVipBadgeUploadUrl = mutation({
     if (!userId) throw new Error("غير مصرح");
     const profile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", userId)).first();
     if (!profile?.isSuperAdmin) throw new Error("يجب أن تكون مشرفًا");
-    return await ctx.storage.generateUploadUrl();
+    throw new Error('Convex Storage uploads are disabled; use an R2 URL instead.');
   },
 });
 

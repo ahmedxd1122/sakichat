@@ -28,7 +28,7 @@ export const getActiveEvent = query({
     const event: any = events.find((item: any) => item.weekStart === weekStart && (!item.weekEnd || item.weekEnd > now)) ?? null;
     if (!event) return null;
     let gift: any = event.giftId ? await ctx.db.get(event.giftId) : null;
-    const imageUrl = event.giftImageUrl ?? gift?.thumbnailUrl ?? gift?.imageUrl ?? (gift?.thumbnailStorageId ? await ctx.storage.getUrl(gift.thumbnailStorageId) : null);
+    const imageUrl = event.giftImageUrl ?? gift?.thumbnailUrl ?? gift?.imageUrl ?? (gift?.thumbnailStorageId ? await undefined : null);
     return { ...event, weekEnd: event.weekEnd ?? getWeekEndSunday(weekStart), giftName: event.giftName ?? gift?.name ?? null, giftImageUrl: imageUrl ?? null, giftPrice: event.giftPrice ?? gift?.price ?? gift?.coinPrice ?? 0 };
   },
 });
@@ -68,10 +68,10 @@ export const getEventGifts = query({
     return await Promise.all(
       gifts.map(async (g) => {
         let imageUrl = g.thumbnailStorageId
-          ? await ctx.storage.getUrl(g.thumbnailStorageId)
+          ? await undefined
           : null;
         if (!imageUrl && g.videoStorageId) {
-          imageUrl = await ctx.storage.getUrl(g.videoStorageId);
+          imageUrl = await undefined;
         }
         return { ...g, resolvedImageUrl: imageUrl };
       })
@@ -196,7 +196,7 @@ export const internalRecordEventGift = internalMutation({
       if (!settings?.currentGiftId || settings.currentGiftId !== args.giftId) return null;
       for (const old of activeEvents) await ctx.db.patch(old._id, { isActive: false });
       const gift: any = await ctx.db.get(args.giftId);
-      activeEvent = { _id: await ctx.db.insert("weeklyStarEvents", { weekStart, weekEnd: getWeekEndSunday(weekStart), endsAt: getWeekEndSunday(weekStart), giftId: args.giftId, giftName: gift?.name, giftImageUrl: gift?.thumbnailUrl ?? gift?.imageUrl ?? (gift?.thumbnailStorageId ? await ctx.storage.getUrl(gift.thumbnailStorageId) : undefined), giftPrice: gift?.price ?? gift?.coinPrice ?? 0, isActive: true, rewardCoins: settings.firstGold ?? 0, createdAt: now }), weekStart, weekEnd: getWeekEndSunday(weekStart), giftId: args.giftId };
+      activeEvent = { _id: await ctx.db.insert("weeklyStarEvents", { weekStart, weekEnd: getWeekEndSunday(weekStart), endsAt: getWeekEndSunday(weekStart), giftId: args.giftId, giftName: gift?.name, giftImageUrl: gift?.thumbnailUrl ?? gift?.imageUrl ?? (gift?.thumbnailStorageId ? await undefined : undefined), giftPrice: gift?.price ?? gift?.coinPrice ?? 0, isActive: true, rewardCoins: settings.firstGold ?? 0, createdAt: now }), weekStart, weekEnd: getWeekEndSunday(weekStart), giftId: args.giftId };
     }
     if (!activeEvent || !activeEvent.giftId || activeEvent.giftId !== args.giftId) return null;
     const existing = await ctx.db
@@ -312,15 +312,15 @@ export const getWeeklyStarSettings = query({
       if (!id) return null;
       const g: any = await ctx.db.get(id);
       if (!g) return null;
-      return { ...g, resolvedImageUrl: g.thumbnailUrl ?? g.imageUrl ?? (g.thumbnailStorageId ? await ctx.storage.getUrl(g.thumbnailStorageId) : null) };
+      return { ...g, resolvedImageUrl: g.thumbnailUrl ?? g.imageUrl ?? (g.thumbnailStorageId ? await undefined : null) };
     };
     const resolveStore = async (id: any) => {
       if (!id) return null;
       const item: any = await ctx.db.get(id);
       if (!item) return null;
-      return { ...item, resolvedImageUrl: item.thumbnailUrl ?? item.imageUrl ?? item.mediaUrl ?? (item.thumbnailStorageId ? await ctx.storage.getUrl(item.thumbnailStorageId) : null) };
+      return { ...item, resolvedImageUrl: item.thumbnailUrl ?? item.imageUrl ?? item.mediaUrl ?? (item.thumbnailStorageId ? await undefined : null) };
     };
-    const resolvedBannerUrl = current.bannerR2Url ?? current.bannerUrl ?? (current.bannerStorageId ? await ctx.storage.getUrl(current.bannerStorageId) : null);
+    const resolvedBannerUrl = current.bannerR2Url ?? current.bannerUrl ?? (current.bannerStorageId ? await undefined : null);
     return { ...current, bannerUrl: resolvedBannerUrl, currentGift: await resolveGift(current.currentGiftId), nextGift: await resolveGift(current.nextGiftId), frame: await resolveStore(current.frameItemId), entry: await resolveStore(current.entryItemId), checkedAt: now };
   },
 });
@@ -333,7 +333,7 @@ export const getWeeklyStarAdminCatalog = query({
     if (!p?.isSuperAdmin) return { allowed: false, gifts: [], frames: [], entries: [] };
     const gifts = await ctx.db.query("customGifts").collect();
     const stores = await ctx.db.query("storeItems").collect();
-    const resolve = async (item: any) => item ? { _id: item._id, name: item.name, resolvedImageUrl: item.thumbnailUrl ?? item.imageUrl ?? item.mediaUrl ?? item.videoUrl ?? (item.thumbnailStorageId ? await ctx.storage.getUrl(item.thumbnailStorageId) : null) } : null;
+    const resolve = async (item: any) => item ? { _id: item._id, name: item.name, resolvedImageUrl: item.thumbnailUrl ?? item.imageUrl ?? item.mediaUrl ?? item.videoUrl ?? (item.thumbnailStorageId ? await undefined : null) } : null;
     return { allowed: true, gifts: (await Promise.all(gifts.filter((x: any) => x.isActive !== false && x.category === "events").map(resolve))).filter(Boolean), frames: (await Promise.all(stores.filter((x: any) => x.type === "frame" && x.isActive !== false).map(resolve))).filter(Boolean), entries: (await Promise.all(stores.filter((x: any) => x.type === "entry" && x.isActive !== false).map(resolve))).filter(Boolean) };
   },
 });
@@ -345,7 +345,7 @@ export const generateWeeklyStarUploadUrl = mutation({
     if (!userId) throw new Error("غير مصرح");
     const p: any = await ctx.db.query("profiles").withIndex("by_userId", (q: any) => q.eq("userId", userId)).unique();
     if (!p?.isSuperAdmin) throw new Error("هذه الإدارة للسوبر أدمن فقط");
-    return await ctx.storage.generateUploadUrl();
+    throw new Error('Convex Storage uploads are disabled; use an R2 URL instead.');
   },
 });
 
@@ -367,7 +367,7 @@ export const saveWeeklyStarSettings = mutation({
       const activeEvents = await ctx.db.query("weeklyStarEvents").withIndex("by_active", (q: any) => q.eq("isActive", true)).collect();
       let event: any = activeEvents.find((item: any) => item.weekStart === weekStart);
       for (const item of activeEvents) if (!event || item._id !== event._id) await ctx.db.patch(item._id, { isActive: false });
-      const giftImageUrl = gift?.thumbnailUrl ?? gift?.imageUrl ?? (gift?.thumbnailStorageId ? await ctx.storage.getUrl(gift.thumbnailStorageId) : undefined);
+      const giftImageUrl = gift?.thumbnailUrl ?? gift?.imageUrl ?? (gift?.thumbnailStorageId ? await undefined : undefined);
       if (event) await ctx.db.patch(event._id, { isActive: true, weekEnd, endsAt: weekEnd, giftId: args.currentGiftId, giftName: gift?.name, giftImageUrl, giftPrice: gift?.price ?? gift?.coinPrice ?? 0 });
       else await ctx.db.insert("weeklyStarEvents", { weekStart, weekEnd, endsAt: weekEnd, giftId: args.currentGiftId, giftName: gift?.name, giftImageUrl, giftPrice: gift?.price ?? gift?.coinPrice ?? 0, isActive: true, rewardCoins: args.firstGold, createdAt: now });
     }

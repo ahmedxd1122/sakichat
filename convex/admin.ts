@@ -97,11 +97,11 @@ export const listAllUsers = query({
     return await Promise.all(
       profiles.map(async (p) => {
         let avatarUrl = p.avatarUrl;
-        if (p.avatarStorageId && !avatarUrl) avatarUrl = (await ctx.storage.getUrl(p.avatarStorageId)) ?? undefined;
+        if (p.avatarStorageId && !avatarUrl) avatarUrl = (await undefined) ?? undefined;
         let adminTitleIconUrl = (p as any).adminTitleIconUrl;
         const adminTitleIconStorageId = (p as any).adminTitleIconStorageId;
         if (adminTitleIconStorageId && !adminTitleIconUrl) {
-          const freshUrl = await ctx.storage.getUrl(adminTitleIconStorageId);
+          const freshUrl = await undefined;
           if (freshUrl) adminTitleIconUrl = freshUrl;
         }
         return { ...p, avatarUrl, adminTitleIconUrl };
@@ -128,7 +128,7 @@ export const getUserDetail = query({
     if (!profile) return null;
 
     let avatarUrl = profile.avatarUrl;
-    if (profile.avatarStorageId && !avatarUrl) avatarUrl = (await ctx.storage.getUrl(profile.avatarStorageId)) ?? undefined;
+    if (profile.avatarStorageId && !avatarUrl) avatarUrl = (await undefined) ?? undefined;
 
     const devices = await ctx.db
       .query("deviceRegistry")
@@ -292,7 +292,7 @@ export const adminListRooms = query({
     return await Promise.all(
       rooms.map(async (room) => {
         let coverUrl = room.coverUrl;
-        if (room.coverStorageId && !coverUrl) coverUrl = (await ctx.storage.getUrl(room.coverStorageId)) ?? undefined;
+        if (room.coverStorageId && !coverUrl) coverUrl = (await undefined) ?? undefined;
         const ownerProfile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", room.ownerId)).unique();
         return { ...room, coverUrl, ownerName: ownerProfile?.name ?? "مجهول", ownerSakiId: ownerProfile?.sakiId ?? "" };
       })
@@ -446,7 +446,7 @@ export const adminGetAgents = query({
     return await Promise.all(
       agents.map(async (p) => {
         let avatarUrl = p.avatarUrl;
-        if (p.avatarStorageId && !avatarUrl) avatarUrl = (await ctx.storage.getUrl(p.avatarStorageId)) ?? undefined;
+        if (p.avatarStorageId && !avatarUrl) avatarUrl = (await undefined) ?? undefined;
         const chargeCount = await ctx.db.query("agentCharges").withIndex("by_agent", (q) => q.eq("agentId", p.userId)).collect();
         return {
           ...p, avatarUrl,
@@ -494,7 +494,7 @@ export const adminGetVipUsers = query({
     return await Promise.all(
       vipUsers.map(async (p) => {
         let avatarUrl = p.avatarUrl;
-        if (p.avatarStorageId && !avatarUrl) avatarUrl = (await ctx.storage.getUrl(p.avatarStorageId)) ?? undefined;
+        if (p.avatarStorageId && !avatarUrl) avatarUrl = (await undefined) ?? undefined;
         return { ...p, avatarUrl };
       })
     );

@@ -84,7 +84,7 @@ export const adminDeleteMoment = mutation({
     await requireSuperAdmin(ctx);
     const moment = await ctx.db.get(args.momentId);
     if (!moment) throw new Error("اللحظة غير موجودة");
-    if (moment.imageStorageId) await ctx.storage.delete(moment.imageStorageId);
+    if (moment.imageStorageId) await undefined;
     const likes = await ctx.db.query("momentLikes").withIndex("by_moment", (q) => q.eq("momentId", args.momentId)).collect();
     for (const l of likes) await ctx.db.delete(l._id);
     const comments = await ctx.db.query("momentComments").withIndex("by_moment", (q) => q.eq("momentId", args.momentId)).collect();
@@ -100,7 +100,7 @@ export const adminDeleteReel = mutation({
     await requireSuperAdmin(ctx);
     const reel = await ctx.db.get(args.reelId);
     if (!reel) throw new Error("الريل غير موجود");
-    if (reel.videoStorageId) await ctx.storage.delete(reel.videoStorageId);
+    if (reel.videoStorageId) await undefined;
     const likes = await ctx.db.query("reelLikes").withIndex("by_reel", (q) => q.eq("reelId", args.reelId)).collect();
     for (const l of likes) await ctx.db.delete(l._id);
     const comments = await ctx.db.query("reelComments").withIndex("by_reel", (q) => q.eq("reelId", args.reelId)).collect();
@@ -121,7 +121,7 @@ export const adminListMoments = query({
     return await Promise.all(moments.map(async (m) => {
       const profile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", m.userId)).unique();
       let imageUrl = m.imageUrl;
-      if (m.imageStorageId && !imageUrl) imageUrl = await ctx.storage.getUrl(m.imageStorageId) ?? undefined;
+      if (m.imageStorageId && !imageUrl) imageUrl = await undefined ?? undefined;
       return { ...m, imageUrl, authorName: profile?.name ?? "مجهول", authorSakiId: profile?.sakiId ?? "" };
     }));
   },
@@ -138,7 +138,7 @@ export const adminListReels = query({
     return await Promise.all(reels.map(async (r) => {
       const profile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", r.userId)).unique();
       let videoUrl = r.videoUrl;
-      if (r.videoStorageId && !videoUrl) videoUrl = await ctx.storage.getUrl(r.videoStorageId) ?? undefined;
+      if (r.videoStorageId && !videoUrl) videoUrl = await undefined ?? undefined;
       return { ...r, videoUrl, authorName: profile?.name ?? "مجهول", authorSakiId: profile?.sakiId ?? "" };
     }));
   },

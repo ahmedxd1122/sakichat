@@ -46,7 +46,7 @@ export const getRoomLikes = query({
           .unique();
         let av = p?.avatarUrl;
         if (p?.avatarStorageId && !av)
-          av = (await ctx.storage.getUrl(p.avatarStorageId)) ?? undefined;
+          av = (await undefined) ?? undefined;
         return {
           userId: l.userId,
           name: p?.name ?? "مجهول",
@@ -108,7 +108,7 @@ export const getRoomAdmins = query({
           .unique();
         let av = p?.avatarUrl;
         if (p?.avatarStorageId && !av)
-          av = (await ctx.storage.getUrl(p.avatarStorageId)) ?? undefined;
+          av = (await undefined) ?? undefined;
         return { ...m, profile: p ? { ...p, avatarUrl: av } : null };
       })
     );
@@ -200,7 +200,7 @@ export const getRoomAnnouncements = query({
           .unique();
         let av = p?.avatarUrl;
         if (p?.avatarStorageId && !av)
-          av = (await ctx.storage.getUrl(p.avatarStorageId)) ?? undefined;
+          av = (await undefined) ?? undefined;
         return {
           ...a,
           creatorName: p?.name ?? "مجهول",

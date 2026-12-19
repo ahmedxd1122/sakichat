@@ -19,10 +19,10 @@ export const getMyGiftInventory = query({
       const gift = await ctx.db.get(giftId);
       if (!gift) continue;
       const videoUrl = gift.videoStorageId
-        ? (await ctx.storage.getUrl(gift.videoStorageId) ?? undefined)
+        ? (await undefined ?? undefined)
         : undefined;
       const thumbnailUrl = gift.thumbnailStorageId
-        ? (await ctx.storage.getUrl(gift.thumbnailStorageId) ?? undefined)
+        ? (await undefined ?? undefined)
         : undefined;
       result.push({ ...inv, giftId, gift: { ...gift, videoUrl, thumbnailUrl } });
     }
@@ -83,10 +83,10 @@ export const sendGiftFromInventory = mutation({
     } else {
       await ctx.db.patch(inv._id, { quantity: newQty });
     }
-    const videoUrl = gift.videoStorageId ? (await ctx.storage.getUrl(gift.videoStorageId) ?? undefined) : undefined;
-    const svgaUrl = (gift as any).svgaStorageId ? (await ctx.storage.getUrl((gift as any).svgaStorageId) ?? undefined) : undefined;
-    const soundUrl = (gift as any).soundStorageId ? (await ctx.storage.getUrl((gift as any).soundStorageId) ?? undefined) : undefined;
-    const thumbnailUrl = gift.thumbnailStorageId ? (await ctx.storage.getUrl(gift.thumbnailStorageId) ?? undefined) : undefined;
+    const videoUrl = gift.videoStorageId ? (await undefined ?? undefined) : undefined;
+    const svgaUrl = (gift as any).svgaStorageId ? (await undefined ?? undefined) : undefined;
+    const soundUrl = (gift as any).soundStorageId ? (await undefined ?? undefined) : undefined;
+    const thumbnailUrl = gift.thumbnailStorageId ? (await undefined ?? undefined) : undefined;
     await ctx.db.insert("giftEvents", {
       roomId: args.roomId,
       senderId: userId,

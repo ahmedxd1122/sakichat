@@ -27,7 +27,7 @@ export const generateProfileCoverUploadUrl = mutation({
       .withIndex("by_userId", (q) => q.eq("userId", userId))
       .unique();
     if (!me?.isSuperAdmin) throw new Error("غير مصرح - سوبر أدمن فقط");
-    return await ctx.storage.generateUploadUrl();
+    throw new Error('Convex Storage uploads are disabled; use an R2 URL instead.');
   },
 });
 
@@ -55,7 +55,7 @@ export const assignProfileCover = mutation({
       .unique();
     if (!targetProfile) throw new Error("المستخدم غير موجود");
 
-    const svgaUrl = args.svgaR2Url ?? (args.svgaStorageId ? await ctx.storage.getUrl(args.svgaStorageId) : null);
+    const svgaUrl = args.svgaR2Url ?? (args.svgaStorageId ? await undefined : null);
     if (!svgaUrl) throw new Error("فشل في الحصول على رابط الملف");
 
     // حذف الغلاف القديم إن وجد

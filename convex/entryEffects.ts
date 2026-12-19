@@ -46,9 +46,9 @@ export const fireEntryEvent = internalMutation({
           ?? entryItem.videoUrl
           ?? entryItem.svgaUrl
           ?? entryItem.imageUrl
-          ?? (entryItem.mediaStorageId ? await ctx.storage.getUrl(entryItem.mediaStorageId) : null)
-          ?? (entryItem.videoStorageId ? await ctx.storage.getUrl(entryItem.videoStorageId) : null)
-          ?? (entryItem.svgaStorageId ? await ctx.storage.getUrl(entryItem.svgaStorageId) : null);
+          ?? (entryItem.mediaStorageId ? await undefined : null)
+          ?? (entryItem.videoStorageId ? await undefined : null)
+          ?? (entryItem.svgaStorageId ? await undefined : null);
         if (rawUrl) {
           mediaUrl = rawUrl;
           const lowerUrl = rawUrl.toLowerCase();
@@ -66,7 +66,7 @@ export const fireEntryEvent = internalMutation({
       ? "/assets/privacy/private-person-icon.svg"
       : profile.avatarUrl;
     if (!isPrivateProfile && profile.avatarStorageId && !avatarUrl) {
-      avatarUrl = await ctx.storage.getUrl(profile.avatarStorageId) ?? undefined;
+      avatarUrl = await undefined ?? undefined;
     }
 
     // بيانات العرض الخاصة بالشريط: مستوى PRO والإطار النشط، دون استخدام SVGA.
@@ -81,8 +81,8 @@ export const fireEntryEvent = internalMutation({
         if (frameItem) {
           frameUrl = frameItem.frameUrl ?? frameItem.imageUrl ?? frameItem.mediaUrl ?? frameItem.thumbnailUrl;
           frameMediaType = frameItem.mediaType ?? "image";
-          if (!frameUrl && frameItem.imageStorageId) frameUrl = await ctx.storage.getUrl(frameItem.imageStorageId) ?? undefined;
-          if (!frameUrl && frameItem.mediaStorageId) frameUrl = await ctx.storage.getUrl(frameItem.mediaStorageId) ?? undefined;
+          if (!frameUrl && frameItem.imageStorageId) frameUrl = await undefined ?? undefined;
+          if (!frameUrl && frameItem.mediaStorageId) frameUrl = await undefined ?? undefined;
         }
       } catch (_) {
         // بعض الإطارات القديمة تحفظ مفتاحًا نصيًا وليس معرّف Convex؛ نتجاهلها بأمان.
