@@ -74,6 +74,31 @@ const GoogleOAuth = Google({
 
 export const { auth, signIn, signOut, store, isAuthenticated } = convexAuth({
   providers: [Password, Anonymous, GoogleOAuth, GoogleNative],
+  callbacks: {
+    redirect: async ({ redirectTo }) => {
+      const siteUrl = (process.env.SITE_URL ?? "").replace(/\/$/, "");
+      const nativeRedirect = "saki.chat.co://callback";
+
+      // Allow the Capacitor deep link used after the Google callback.
+      if (redirectTo === nativeRedirect) {
+        return redirectTo;
+      }
+
+      // Preserve Convex Auth's safe same-site redirect behavior for web.
+      if (redirectTo.startsWith("?") || redirectTo.startsWith("/")) {
+        return `${siteUrl}${redirectTo}`;
+      }
+      if (
+        siteUrl &&
+        redirectTo.startsWith(siteUrl) &&
+        [undefined, "?", "/"].includes(redirectTo[siteUrl.length])
+      ) {
+        return redirectTo;
+      }
+
+      throw new Error(`Invalid redirectTo for configured SITE_URL: ${siteUrl}`);
+    },
+  },
 });
 
 export const loggedInUser = query({
