@@ -1,4 +1,4 @@
-package saki.chat.co;
+package co.sakilive2;
 
 import android.Manifest;
 import android.content.pm.PackageManager;

@@ -26,7 +26,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="saki.chat.co" android:host="callback" />
+                <data android:scheme="co.sakilive2" android:host="callback" />
             </intent-filter>
 
         </activity>

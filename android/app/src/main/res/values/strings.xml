@@ -2,6 +2,6 @@
 <resources>
     <string name="app_name">ملتقانا</string>
     <string name="title_activity_main">ملتقانا</string>
-    <string name="package_name">saki.chat.co</string>
-    <string name="custom_url_scheme">saki.chat.co</string>
+    <string name="package_name">co.sakilive2</string>
+    <string name="custom_url_scheme">co.sakilive2</string>
 </resources>
