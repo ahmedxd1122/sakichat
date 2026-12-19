@@ -77,7 +77,7 @@ export const { auth, signIn, signOut, store, isAuthenticated } = convexAuth({
   callbacks: {
     redirect: async ({ redirectTo }) => {
       const siteUrl = (process.env.SITE_URL ?? "").replace(/\/$/, "");
-      const nativeRedirect = "saki.chat.co://callback";
+      const nativeRedirect = "co.sakilive2://callback";
 
       // Allow the Capacitor deep link used after the Google callback.
       if (redirectTo === nativeRedirect) {

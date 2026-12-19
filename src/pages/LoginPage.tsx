@@ -393,8 +393,8 @@ export default function LoginPage() {
     setSubmitting(true);
     try {
       // Use Convex Auth's supported OAuth client flow. On Android the
-      // callback opens the app through saki.chat.co://callback.
-      const redirectTo = "saki.chat.co://callback";
+      // callback opens the app through the co.sakilive2 deep link.
+      const redirectTo = "co.sakilive2://callback";
       await signIn("google", { redirectTo });
     } catch (err: any) {
       const message = String(err?.message ?? "");

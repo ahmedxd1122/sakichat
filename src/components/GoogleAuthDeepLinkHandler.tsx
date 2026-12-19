@@ -7,7 +7,7 @@ import { toast } from "../lib/toast";
 
 /**
  * Completes the Convex Auth OAuth flow when Android reopens the Capacitor app
- * using the saki.chat.co://callback deep link.
+ * using the co.sakilive2://callback deep link.
  */
 export default function GoogleAuthDeepLinkHandler() {
   const { signIn } = useAuthActions();
