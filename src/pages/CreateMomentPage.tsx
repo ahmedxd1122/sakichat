@@ -17,7 +17,6 @@ function extractHashtags(text: string): string[] {
 
 export default function CreateMomentPage({ onBack, onSuccess }: CreateMomentPageProps) {
   const createMoment = useMutation(api.moments.createMoment);
-  const generateUploadUrl = useMutation(api.moments.generateMomentUploadUrl);
   const generateCaption = useAction(api.ai.generateMomentCaption);
   const myFriends = useQuery(api.friends.getMyFriends);
   const profile = useQuery(api.profiles.getMyProfile);

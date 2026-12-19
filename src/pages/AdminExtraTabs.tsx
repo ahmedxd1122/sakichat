@@ -292,7 +292,6 @@ function BanTab() {
 function BannersTab() {
   const banners = useQuery(api.banners.getAllBannersAdmin);
   const deleteBanner = useMutation(api.banners.deleteBanner);
-  const generateUrl = useMutation(api.banners.generateUploadUrl);
   const addBanner = useMutation(api.banners.addBanner);
   const { uploadFile } = useR2Upload();
   const [title, setTitle] = useState("");

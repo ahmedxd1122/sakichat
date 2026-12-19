@@ -620,7 +620,6 @@ export default function VipPage({ onBack }: VipPageProps) {
 // ── Admin Panel ──
 function VipAdminPanel({ onBack }: { onBack: () => void }) {
   const vipLevels = useQuery(api.vip.getVipLevels) ?? [];
-  const generateUploadUrl = useMutation(api.vip.generateVipBadgeUploadUrl);
   const { uploadFile } = useR2Upload();
   const upsertVipLevel = useMutation(api.vip.upsertVipLevel);
   const deleteVipLevel = useMutation(api.vip.deleteVipLevel);

@@ -106,6 +106,8 @@ const profileTables = {
     totalMomentsLikesReceived: v.optional(v.number()),
     sakiIdIconStorageId: v.optional(v.id("_storage")),
     sakiIdIconUrl: v.optional(v.string()),
+    sakiIdIconR2Key: v.optional(v.string()),
+    sakiIdIconR2Url: v.optional(v.string()),
     sakiIdGradient: v.optional(v.string()),
     sakiIdCustomColor1: v.optional(v.string()),
     sakiIdCustomColor2: v.optional(v.string()),

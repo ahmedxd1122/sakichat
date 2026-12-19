@@ -67,7 +67,6 @@ export default function ChatPage({ otherUserId, onBack, onViewProfile, onStartVi
   const sendVoice = useMutation(api.messages.sendDirectVoice);
   const submitReport = useMutation(api.userReports.reportBySakiId);
   const markAsRead = useMutation(api.messages.markAsRead);
-  const generateUploadUrl = useMutation(api.messages.generateUploadUrl);
   const { uploadFile } = useR2Upload();
   const setTyping = useMutation(api.typing.setTyping);
 
@@ -201,7 +200,7 @@ export default function ChatPage({ otherUserId, onBack, onViewProfile, onStartVi
     mediaRecorderRef.current.stream.getTracks().forEach((t) => t.stop());
     setIsRecording(false);
     if (recordingTimerRef.current) clearInterval(recordingTimerRef.current);
-  }, [isRecording, recordingDuration, otherUserId, sendVoice, generateUploadUrl, uploadFile, lang]);
+  }, [isRecording, recordingDuration, otherUserId, sendVoice, uploadFile, lang]);
 
   useEffect(() => () => {
     if (recordingTimerRef.current) clearInterval(recordingTimerRef.current);

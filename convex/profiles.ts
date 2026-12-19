@@ -192,9 +192,7 @@ export const getMyProfile = query({
     }
     const bgId = (profile as any).profileBgStorageId;
     const profileBgUrl = (profile as any).profileBgR2Url ?? (bgId ? (await undefined ?? undefined) : (profile as any).profileBgUrl);
-    let sakiIdIconUrl = (profile as any).sakiIdIconUrl;
-    const iconStorageId = (profile as any).sakiIdIconStorageId;
-    if (iconStorageId && !sakiIdIconUrl) sakiIdIconUrl = await undefined ?? undefined;
+    const sakiIdIconUrl = (profile as any).sakiIdIconR2Url ?? (profile as any).sakiIdIconUrl;
     // إعادة حساب adminTitleIconUrl من storage
     let adminTitleIconUrl = (profile as any).adminTitleIconUrl;
     const adminTitleIconStorageId = (profile as any).adminTitleIconStorageId;
@@ -252,9 +250,7 @@ export const getProfileByUserId = query({
       const freshCoverUrl = await undefined;
       if (freshCoverUrl) coverUrl = freshCoverUrl;
     }
-    let sakiIdIconUrl = (profile as any).sakiIdIconUrl;
-    const iconStorageId = (profile as any).sakiIdIconStorageId;
-    if (iconStorageId && !sakiIdIconUrl) sakiIdIconUrl = await undefined ?? undefined;
+    const sakiIdIconUrl = (profile as any).sakiIdIconR2Url ?? (profile as any).sakiIdIconUrl;
     // إعادة حساب adminTitleIconUrl من storage إذا كان موجوداً
     let adminTitleIconUrl = (profile as any).adminTitleIconUrl;
     const adminTitleIconStorageId = (profile as any).adminTitleIconStorageId;
@@ -305,9 +301,7 @@ export const getProfileBySakiId = query({
     }
     let avatarUrl = (profile as any).avatarR2Url ?? profile.avatarUrl;
     if (profile.avatarStorageId && !avatarUrl) avatarUrl = await undefined ?? undefined;
-    let sakiIdIconUrl = (profile as any).sakiIdIconUrl;
-    const iconStorageId = (profile as any).sakiIdIconStorageId;
-    if (iconStorageId && !sakiIdIconUrl) sakiIdIconUrl = await undefined ?? undefined;
+    const sakiIdIconUrl = (profile as any).sakiIdIconR2Url ?? (profile as any).sakiIdIconUrl;
     return { ...profile, avatarUrl, sakiIdIconUrl };
   },
 });

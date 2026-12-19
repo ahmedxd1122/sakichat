@@ -4,6 +4,7 @@ import { api } from "../../convex/_generated/api";
 import { useState, useRef } from "react";
 import { toast } from "../lib/toast";
 import { SAKI_GRADIENTS } from "../components/SakiIdDisplay";
+import { useR2Upload } from "../lib/r2Upload";
 
 export default function AdminSakiIdStyleTab() {
   const [search, setSearch] = useState("");
@@ -22,23 +23,17 @@ export default function AdminSakiIdStyleTab() {
 
   const setStyle = useMutation(api.sakiIdStyle.adminSetSakiIdStyle);
   const resetStyle = useMutation(api.sakiIdStyle.adminResetSakiIdStyle);
-  const genUploadUrl = useMutation(api.sakiIdStyle.adminGenerateIconUploadUrl);
+  const { uploadFile } = useR2Upload();
 
   const handleUploadIcon = async (file: File) => {
     setUploading(true);
     try {
-      const uploadUrl = await genUploadUrl();
-      const res = await fetch(uploadUrl, {
-        method: "POST",
-        headers: { "Content-Type": file.type },
-        body: file,
-      });
-      const { storageId } = await res.json();
-      // get url from storage
+      const uploaded = await uploadFile(file, "saki-id-icons");
       if (selectedUser) {
         await setStyle({
           targetUserId: selectedUser.userId,
-          sakiIdIconStorageId: storageId,
+          sakiIdIconR2Key: uploaded.key,
+          sakiIdIconR2Url: uploaded.url,
           sakiIdGradient: gradient === "none" ? undefined : gradient,
           sakiIdCustomColor1: gradient === "custom" ? customColor1 : undefined,
           sakiIdCustomColor2: gradient === "custom" ? customColor2 : undefined,

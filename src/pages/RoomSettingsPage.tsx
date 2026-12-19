@@ -57,7 +57,6 @@ export default function RoomSettingsPage({ roomId, onBack }: RoomSettingsPagePro
   const setRoomLock = useMutation(api.rooms.setRoomLock);
   const unbanMember = useMutation(api.rooms.unbanMember);
   const setAdminRole = useMutation(api.rooms.setAdminRole);
-  const generateUploadUrl = useMutation(api.rooms.generateUploadUrl);
   const { uploadFile: uploadR2File } = useR2Upload();
 
   const [subPage, setSubPage] = useState<SubPage>(null);

@@ -15,7 +15,6 @@ export default function AdminProfileCoversTab() {
   const fileRef = useRef<HTMLInputElement>(null);
 
   const covers = useQuery(api.profileCovers.listAllProfileCovers);
-  const generateUploadUrl = useMutation(api.profileCovers.generateProfileCoverUploadUrl);
   const assignCover = useMutation(api.profileCovers.assignProfileCover);
   const removeCover = useMutation(api.profileCovers.removeProfileCover);
   const { uploadFile } = useR2Upload();
