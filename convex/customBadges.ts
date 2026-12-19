@@ -23,11 +23,11 @@ export const adminListBadges = query({
     if (!profile?.isSuperAdmin) return [];
     const badges = await ctx.db.query("customBadges").order("desc").collect();
     return await Promise.all(badges.map(async (b) => {
-      let imageUrl = b.imageUrl ?? null;
+      let imageUrl = b.imageR2Url ?? b.imageUrl ?? null;
       if (b.imageStorageId && !imageUrl) {
         imageUrl = await ctx.storage.getUrl(b.imageStorageId) ?? null;
       }
-      let svgaUrl = b.svgaUrl ?? null;
+      let svgaUrl = b.svgaR2Url ?? b.svgaUrl ?? null;
       if (b.svgaStorageId && !svgaUrl) {
         svgaUrl = await ctx.storage.getUrl(b.svgaStorageId) ?? null;
       }
@@ -42,8 +42,12 @@ export const adminCreateBadge = mutation({
     name: v.string(),
     description: v.optional(v.string()),
     imageUrl: v.optional(v.string()),
+    imageR2Key: v.optional(v.string()),
+    imageR2Url: v.optional(v.string()),
     imageStorageId: v.optional(v.id("_storage")),
     svgaStorageId: v.optional(v.id("_storage")),
+    svgaR2Key: v.optional(v.string()),
+    svgaR2Url: v.optional(v.string()),
     svgaUrl: v.optional(v.string()),
     mediaType: v.optional(v.string()),
     glowColor: v.optional(v.string()),
@@ -56,8 +60,12 @@ export const adminCreateBadge = mutation({
       name: args.name,
       description: args.description,
       imageUrl: args.imageUrl,
+      imageR2Key: args.imageR2Key,
+      imageR2Url: args.imageR2Url,
       imageStorageId: args.imageStorageId,
       svgaStorageId: args.svgaStorageId,
+      svgaR2Key: args.svgaR2Key,
+      svgaR2Url: args.svgaR2Url,
       svgaUrl: args.svgaUrl,
       mediaType: args.mediaType,
       glowColor: args.glowColor ?? "#a855f7",
@@ -76,8 +84,12 @@ export const adminUpdateBadge = mutation({
     name: v.optional(v.string()),
     description: v.optional(v.string()),
     imageUrl: v.optional(v.string()),
+    imageR2Key: v.optional(v.string()),
+    imageR2Url: v.optional(v.string()),
     imageStorageId: v.optional(v.id("_storage")),
     svgaStorageId: v.optional(v.id("_storage")),
+    svgaR2Key: v.optional(v.string()),
+    svgaR2Url: v.optional(v.string()),
     svgaUrl: v.optional(v.string()),
     mediaType: v.optional(v.string()),
     glowColor: v.optional(v.string()),
@@ -91,8 +103,12 @@ export const adminUpdateBadge = mutation({
     if (rest.name !== undefined) patch.name = rest.name;
     if (rest.description !== undefined) patch.description = rest.description;
     if (rest.imageUrl !== undefined) patch.imageUrl = rest.imageUrl;
+    if (rest.imageR2Key !== undefined) patch.imageR2Key = rest.imageR2Key;
+    if (rest.imageR2Url !== undefined) patch.imageR2Url = rest.imageR2Url;
     if (rest.imageStorageId !== undefined) patch.imageStorageId = rest.imageStorageId;
     if (rest.svgaStorageId !== undefined) patch.svgaStorageId = rest.svgaStorageId;
+    if (rest.svgaR2Key !== undefined) patch.svgaR2Key = rest.svgaR2Key;
+    if (rest.svgaR2Url !== undefined) patch.svgaR2Url = rest.svgaR2Url;
     if (rest.svgaUrl !== undefined) patch.svgaUrl = rest.svgaUrl;
     if (rest.mediaType !== undefined) patch.mediaType = rest.mediaType;
     if (rest.glowColor !== undefined) patch.glowColor = rest.glowColor;
@@ -175,11 +191,11 @@ export const getUserCustomBadges = query({
     for (const a of assignments) {
       const badge = await ctx.db.get(a.badgeId);
       if (!badge) continue;
-      let imageUrl = badge.imageUrl ?? null;
+      let imageUrl = badge.imageR2Url ?? badge.imageUrl ?? null;
       if (badge.imageStorageId && !imageUrl) {
         imageUrl = await ctx.storage.getUrl(badge.imageStorageId) ?? null;
       }
-      let svgaUrl = badge.svgaUrl ?? null;
+      let svgaUrl = badge.svgaR2Url ?? badge.svgaUrl ?? null;
       if (badge.svgaStorageId && !svgaUrl) {
         svgaUrl = await ctx.storage.getUrl(badge.svgaStorageId) ?? null;
       }

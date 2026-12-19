@@ -29,7 +29,7 @@ export const getSettings = query({
   handler: async (ctx) => {
     const settings = await ctx.db.query("rechargeGiftSettings").order("desc").first();
     if (!settings) return null;
-    const bannerUrl = settings.bannerUrl ?? (settings.bannerStorageId ? await ctx.storage.getUrl(settings.bannerStorageId) : null);
+    const bannerUrl = settings.bannerR2Url ?? settings.bannerUrl ?? (settings.bannerStorageId ? await ctx.storage.getUrl(settings.bannerStorageId) : null);
     return { ...settings, bannerUrl };
   },
 });
@@ -44,14 +44,14 @@ export const generateBannerUploadUrl = mutation({
 });
 
 export const saveBanner = mutation({
-  args: { storageId: v.id("_storage") },
+  args: { storageId: v.optional(v.id("_storage")), bannerR2Key: v.optional(v.string()), bannerR2Url: v.optional(v.string()) },
   handler: async (ctx, args) => {
     const { userId, profile } = await currentProfile(ctx);
     if (!profile.isSuperAdmin) throw new Error("هذه الميزة للسوبر أدمن فقط");
-    const bannerUrl = await ctx.storage.getUrl(args.storageId);
+    const bannerUrl = args.bannerR2Url ?? (args.storageId ? await ctx.storage.getUrl(args.storageId) : null);
     if (!bannerUrl) throw new Error("تعذر حفظ صورة البنر");
     const existing = await ctx.db.query("rechargeGiftSettings").order("desc").first();
-    const patch = { bannerStorageId: args.storageId, bannerUrl, updatedBy: userId, updatedAt: Date.now() };
+    const patch = { bannerStorageId: args.storageId ?? existing?.bannerStorageId, bannerUrl, bannerR2Key: args.bannerR2Key ?? existing?.bannerR2Key, bannerR2Url: args.bannerR2Url ?? existing?.bannerR2Url, updatedBy: userId, updatedAt: Date.now() };
     if (existing) { await ctx.db.patch(existing._id, patch); return existing._id; }
     return await ctx.db.insert("rechargeGiftSettings", patch);
   },

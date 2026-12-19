@@ -20,8 +20,8 @@ export const getSuperAdminAssets = query({
   handler: async (ctx) => {
     const settings = await ctx.db.query("superAdminAssets").order("desc").first().catch(() => null);
     return {
-      frameUrl: settings?.frameUrl ?? SUPER_ADMIN_FRAME_URL,
-      badgeUrl: settings?.badgeUrl ?? SUPER_ADMIN_BADGE_URL,
+      frameUrl: settings?.frameR2Url ?? settings?.frameUrl ?? SUPER_ADMIN_FRAME_URL,
+      badgeUrl: settings?.badgeR2Url ?? settings?.badgeUrl ?? SUPER_ADMIN_BADGE_URL,
       title: settings?.title ?? "سوبر أدمن",
     };
   },
@@ -41,7 +41,11 @@ export const generateSuperAdminUploadUrl = mutation({
 export const updateSuperAdminAssets = mutation({
   args: {
     badgeStorageId: v.optional(v.id("_storage")),
+    badgeR2Key: v.optional(v.string()),
+    badgeR2Url: v.optional(v.string()),
     frameStorageId: v.optional(v.id("_storage")),
+    frameR2Key: v.optional(v.string()),
+    frameR2Url: v.optional(v.string()),
     title: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
@@ -50,21 +54,23 @@ export const updateSuperAdminAssets = mutation({
     const me = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", userId)).unique();
     if (!me?.isSuperAdmin) throw new Error("غير مصرح");
 
-    const badgeUrl = args.badgeStorageId ? await ctx.storage.getUrl(args.badgeStorageId) : undefined;
-    const frameUrl = args.frameStorageId ? await ctx.storage.getUrl(args.frameStorageId) : undefined;
+    const badgeUrl = args.badgeR2Url ?? (args.badgeStorageId ? await ctx.storage.getUrl(args.badgeStorageId) : undefined);
+    const frameUrl = args.frameR2Url ?? (args.frameStorageId ? await ctx.storage.getUrl(args.frameStorageId) : undefined);
 
     const existing = await ctx.db.query("superAdminAssets").order("desc").first().catch(() => null);
     if (existing) {
       await ctx.db.patch(existing._id, {
-        ...(badgeUrl ? { badgeUrl, badgeStorageId: args.badgeStorageId } : {}),
-        ...(frameUrl ? { frameUrl, frameStorageId: args.frameStorageId } : {}),
+        ...(badgeUrl ? { badgeUrl, ...(args.badgeStorageId ? { badgeStorageId: args.badgeStorageId } : {}), ...(args.badgeR2Url ? { badgeR2Key: args.badgeR2Key, badgeR2Url: args.badgeR2Url } : {}) } : {}),
+        ...(frameUrl ? { frameUrl, ...(args.frameStorageId ? { frameStorageId: args.frameStorageId } : {}), ...(args.frameR2Url ? { frameR2Key: args.frameR2Key, frameR2Url: args.frameR2Url } : {}) } : {}),
         ...(args.title !== undefined ? { title: args.title } : {}),
         updatedAt: Date.now(),
       });
     } else {
       await ctx.db.insert("superAdminAssets", {
         badgeUrl: badgeUrl ?? SUPER_ADMIN_BADGE_URL,
+        ...(args.badgeR2Url ? { badgeR2Key: args.badgeR2Key, badgeR2Url: args.badgeR2Url } : {}),
         frameUrl: frameUrl ?? SUPER_ADMIN_FRAME_URL,
+        ...(args.frameR2Url ? { frameR2Key: args.frameR2Key, frameR2Url: args.frameR2Url } : {}),
         title: args.title ?? "سوبر أدمن",
         updatedAt: Date.now(),
       });
@@ -166,6 +172,8 @@ export const updateAdminTitle = mutation({
     adminTitleColor1: v.optional(v.string()),
     adminTitleColor2: v.optional(v.string()),
     adminTitleIconStorageId: v.optional(v.id("_storage")),
+    adminTitleIconR2Key: v.optional(v.string()),
+    adminTitleIconR2Url: v.optional(v.string()),
     adminTitleBg: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
@@ -173,16 +181,16 @@ export const updateAdminTitle = mutation({
     const t = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", args.targetUserId)).unique();
     if (!t) throw new Error("المستخدم غير موجود");
 
-    const iconUrl = args.adminTitleIconStorageId
+    const iconUrl = args.adminTitleIconR2Url ?? (args.adminTitleIconStorageId
       ? await ctx.storage.getUrl(args.adminTitleIconStorageId)
-      : undefined;
+      : undefined);
 
     await ctx.db.patch(t._id, {
       ...(args.adminTitle !== undefined ? { adminTitle: args.adminTitle } : {}),
       ...(args.adminTitleColor1 !== undefined ? { adminTitleColor1: args.adminTitleColor1 } : {}),
       ...(args.adminTitleColor2 !== undefined ? { adminTitleColor2: args.adminTitleColor2 } : {}),
       ...(args.adminTitleBg !== undefined ? { adminTitleBg: args.adminTitleBg } : {}),
-      ...(iconUrl ? { adminTitleIconUrl: iconUrl, adminTitleIconStorageId: args.adminTitleIconStorageId } : {}),
+      ...(iconUrl ? { adminTitleIconUrl: iconUrl, ...(args.adminTitleIconStorageId ? { adminTitleIconStorageId: args.adminTitleIconStorageId } : {}), ...(args.adminTitleIconR2Url ? { adminTitleIconR2Key: args.adminTitleIconR2Key, adminTitleIconR2Url: args.adminTitleIconR2Url } : {}) } : {}),
     });
     return null;
   },

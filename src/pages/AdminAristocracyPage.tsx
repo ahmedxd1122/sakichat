@@ -4,6 +4,7 @@ import { api } from "../../convex/_generated/api";
 import { useState, useRef, useEffect } from "react";
 import { toast } from "../lib/toast";
 import { ARISTOCRACY_RANKS } from "../../convex/aristocracy";
+import { useR2Upload } from "../lib/r2Upload";
 
 interface AdminAristocracyPageProps {
   onBack: () => void;
@@ -81,7 +82,7 @@ export default function AdminAristocracyPage({ onBack }: AdminAristocracyPagePro
   const myProfile = useQuery(api.profiles.getMyProfile);
   const allLevels = useQuery(api.aristocracyAdmin.getAllAristocracyLevels) ?? [];
   const upsert = useMutation(api.aristocracyAdmin.upsertAristocracyLevel);
-  const generateUploadUrl = useMutation(api.aristocracyAdmin.generateAristocracyUploadUrl);
+  const { uploadFile: uploadR2File } = useR2Upload();
 
   // Block non-super-admins
   if (myProfile !== undefined && !myProfile?.isSuperAdmin) {
@@ -170,17 +171,6 @@ export default function AdminAristocracyPage({ onBack }: AdminAristocracyPagePro
     e.target.value = "";
   };
 
-  const uploadFile = async (file: File): Promise<string> => {
-    const uploadUrl = await generateUploadUrl();
-    const res = await fetch(uploadUrl, {
-      method: "POST",
-      headers: { "Content-Type": file.type },
-      body: file,
-    });
-    const { storageId } = await res.json();
-    return storageId;
-  };
-
   const handleSave = async () => {
     if (saving) return;
     setSaving(true);
@@ -195,11 +185,11 @@ export default function AdminAristocracyPage({ onBack }: AdminAristocracyPagePro
         features,
         entryEffectType,
       };
-      if (badgeFile) args.badgeStorageId = await uploadFile(badgeFile);
-      if (frameFile) args.frameStorageId = await uploadFile(frameFile);
-      if (bubbleFile) args.chatBubbleStorageId = await uploadFile(bubbleFile);
-      if (entryFile) args.entryEffectStorageId = await uploadFile(entryFile);
-      if (heartFile) args.heartStorageId = await uploadFile(heartFile);
+      if (badgeFile) { const r2 = await uploadR2File(badgeFile, "aristocracy-badge"); args.badgeR2Key = r2.key; args.badgeR2Url = r2.url; }
+      if (frameFile) { const r2 = await uploadR2File(frameFile, "aristocracy-frame"); args.frameR2Key = r2.key; args.frameR2Url = r2.url; }
+      if (bubbleFile) { const r2 = await uploadR2File(bubbleFile, "aristocracy-chat-bubble"); args.chatBubbleR2Key = r2.key; args.chatBubbleR2Url = r2.url; }
+      if (entryFile) { const r2 = await uploadR2File(entryFile, "aristocracy-entry-effect"); args.entryEffectR2Key = r2.key; args.entryEffectR2Url = r2.url; }
+      if (heartFile) { const r2 = await uploadR2File(heartFile, "aristocracy-heart"); args.heartR2Key = r2.key; args.heartR2Url = r2.url; }
       await upsert(args);
       toast.success("✅ تم حفظ إعدادات الرتبة بنجاح");
       setBadgeFile(null);
@@ -438,7 +428,7 @@ export default function AdminAristocracyPage({ onBack }: AdminAristocracyPagePro
             label="الوسام (Badge)"
             hint="صورة PNG/GIF تظهر بجانب الاسم"
             preview={badgePreview}
-            currentUrl={currentDbLevel?.badgeUrl}
+            currentUrl={currentDbLevel?.badgeR2Url ?? currentDbLevel?.badgeUrl}
             inputRef={badgeRef}
             accept="image/*"
             onChange={(e) => handleFileChange(e, setBadgeFile, setBadgePreview)}
@@ -448,7 +438,7 @@ export default function AdminAristocracyPage({ onBack }: AdminAristocracyPagePro
             label="الإطار (Frame)"
             hint="صورة PNG/GIF تحيط بالصورة الشخصية"
             preview={framePreview}
-            currentUrl={currentDbLevel?.frameUrl}
+            currentUrl={currentDbLevel?.frameR2Url ?? currentDbLevel?.frameUrl}
             inputRef={frameRef}
             accept="image/*"
             onChange={(e) => handleFileChange(e, setFrameFile, setFramePreview)}
@@ -458,7 +448,7 @@ export default function AdminAristocracyPage({ onBack }: AdminAristocracyPagePro
             label="فقاعة الدردشة (Bubble)"
             hint="صورة PNG تظهر خلف رسائل الدردشة"
             preview={bubblePreview}
-            currentUrl={currentDbLevel?.chatBubbleUrl}
+            currentUrl={currentDbLevel?.chatBubbleR2Url ?? currentDbLevel?.chatBubbleUrl}
             inputRef={bubbleRef}
             accept="image/*"
             onChange={(e) => handleFileChange(e, setBubbleFile, setBubblePreview)}
@@ -468,7 +458,7 @@ export default function AdminAristocracyPage({ onBack }: AdminAristocracyPagePro
             label="تأثير الدخول (Entry Effect)"
             hint="فيديو MP4/SVGA يظهر عند دخول الغرفة"
             preview={entryPreview}
-            currentUrl={currentDbLevel?.entryEffectUrl}
+            currentUrl={currentDbLevel?.entryEffectR2Url ?? currentDbLevel?.entryEffectUrl}
             inputRef={entryRef}
             accept="video/*,image/*"
             onChange={(e) => handleFileChange(e, setEntryFile, setEntryPreview)}
@@ -478,7 +468,7 @@ export default function AdminAristocracyPage({ onBack }: AdminAristocracyPagePro
             label="القلب (Heart)"
             hint="صورة PNG/GIF للقلب المخصص"
             preview={heartPreview}
-            currentUrl={currentDbLevel?.heartUrl}
+            currentUrl={currentDbLevel?.heartR2Url ?? currentDbLevel?.heartUrl}
             inputRef={heartRef}
             accept="image/*"
             onChange={(e) => handleFileChange(e, setHeartFile, setHeartPreview)}

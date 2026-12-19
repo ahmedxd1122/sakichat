@@ -4,6 +4,7 @@ import { api } from "../../convex/_generated/api";
 import { useState, useRef, useEffect } from "react";
 import { toast } from "../lib/toast";
 import SVGADisplay from "../components/SVGADisplay";
+import { useR2Upload } from "../lib/r2Upload";
 
 // ── مكوّن معاينة SVGA حقيقي ──────────────────────────────────────────────
 function SVGAPreviewBadge({ svgaUrl, glowColor, bgColor, size = 44 }: {
@@ -36,7 +37,7 @@ export default function AdminCustomBadgesTab() {
   const deleteBadge = useMutation(api.customBadges.adminDeleteBadge);
   const assignBadge = useMutation(api.customBadges.adminAssignBadge);
   const revokeBadge = useMutation(api.customBadges.adminRevokeBadge);
-  const genUploadUrl = useMutation(api.customBadges.adminGenerateBadgeUploadUrl);
+  const { uploadFile: uploadR2File } = useR2Upload();
 
   const users = useQuery(api.admin.listAllUsers, { limit: 50 });
 
@@ -55,7 +56,11 @@ export default function AdminCustomBadgesTab() {
     name: "", description: "", imageUrl: "",
     glowColor: "#a855f7", bgColor: "rgba(168,85,247,0.2)", textColor: "#e9d5ff",
     imageStorageId: "" as any,
+    imageR2Key: "",
+    imageR2Url: "",
     svgaStorageId: "" as any,
+    svgaR2Key: "",
+    svgaR2Url: "",
     svgaPreviewUrl: "", // blob URL للمعاينة المحلية
     mediaType: "image" as "image" | "svga",
   });
@@ -64,7 +69,11 @@ export default function AdminCustomBadgesTab() {
     name: "", description: "", imageUrl: "",
     glowColor: "#a855f7", bgColor: "rgba(168,85,247,0.2)", textColor: "#e9d5ff",
     imageStorageId: "",
+    imageR2Key: "",
+    imageR2Url: "",
     svgaStorageId: "",
+    svgaR2Key: "",
+    svgaR2Url: "",
     svgaPreviewUrl: "",
     mediaType: "image",
   });
@@ -73,10 +82,8 @@ export default function AdminCustomBadgesTab() {
   const handleUploadImage = async (file: File) => {
     setUploading(true);
     try {
-      const url = await genUploadUrl();
-      const res = await fetch(url, { method: "POST", headers: { "Content-Type": file.type }, body: file });
-      const { storageId } = await res.json();
-      setForm(f => ({ ...f, imageStorageId: storageId, imageUrl: "", mediaType: "image" }));
+      const uploaded = await uploadR2File(file, "custom-badges");
+      setForm(f => ({ ...f, imageR2Key: uploaded.key, imageR2Url: uploaded.url, imageUrl: "", mediaType: "image" }));
       toast.success("✅ تم رفع الصورة");
     } catch (e: any) { toast.error(e.message); }
     finally { setUploading(false); }
@@ -89,14 +96,8 @@ export default function AdminCustomBadgesTab() {
     const blobUrl = URL.createObjectURL(file);
     setForm(f => ({ ...f, svgaPreviewUrl: blobUrl, mediaType: "svga" }));
     try {
-      const url = await genUploadUrl();
-      const res = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/octet-stream" },
-        body: file,
-      });
-      const { storageId } = await res.json();
-      setForm(f => ({ ...f, svgaStorageId: storageId, mediaType: "svga" }));
+      const uploaded = await uploadR2File(file, "custom-badges-svga");
+      setForm(f => ({ ...f, svgaR2Key: uploaded.key, svgaR2Url: uploaded.url, mediaType: "svga" }));
       toast.success("✅ تم رفع ملف SVGA");
     } catch (e: any) { toast.error(e.message); }
     finally { setUploadingSvga(false); }
@@ -115,9 +116,13 @@ export default function AdminCustomBadgesTab() {
       };
       if (form.mediaType === "svga") {
         if (form.svgaStorageId) payload.svgaStorageId = form.svgaStorageId;
+        if (form.svgaR2Key) payload.svgaR2Key = form.svgaR2Key;
+        if (form.svgaR2Url) payload.svgaR2Url = form.svgaR2Url;
       } else {
         if (form.imageUrl) payload.imageUrl = form.imageUrl;
         if (form.imageStorageId) payload.imageStorageId = form.imageStorageId;
+        if (form.imageR2Key) payload.imageR2Key = form.imageR2Key;
+        if (form.imageR2Url) payload.imageR2Url = form.imageR2Url;
       }
 
       if (editingBadge) {
@@ -144,8 +149,8 @@ export default function AdminCustomBadgesTab() {
 
   // دالة مساعدة لعرض الوسام (صورة أو SVGA)
   const renderBadgeMedia = (b: any, size = 40) => {
-    const isSvga = b.mediaType === "svga" || b.svgaUrl || b.svgaStorageId;
-    const svgaUrl = b.svgaUrl;
+    const isSvga = b.mediaType === "svga" || b.svgaR2Url || b.svgaUrl || b.svgaStorageId;
+    const svgaUrl = b.svgaR2Url || b.svgaUrl;
     if (isSvga && svgaUrl) {
       return (
         <SVGADisplay
@@ -158,9 +163,9 @@ export default function AdminCustomBadgesTab() {
         />
       );
     }
-    if (b.imageUrl) {
+    if (b.imageR2Url || b.imageUrl) {
       return (
-        <img src={b.imageUrl} alt={b.name}
+        <img src={b.imageR2Url || b.imageUrl} alt={b.name}
           style={{ width: size, height: size, objectFit: "contain", filter: `drop-shadow(0 0 6px ${b.glowColor || "#a855f7"})` }} />
       );
     }
@@ -214,7 +219,7 @@ export default function AdminCustomBadgesTab() {
                     <div className="flex-1 min-w-0">
                       <p className="font-black text-sm truncate" style={{ color: b.textColor || "#e9d5ff" }}>{b.name}</p>
                       {b.description && <p className="text-gray-500 text-[10px] truncate">{b.description}</p>}
-                      {(b.mediaType === "svga" || b.svgaUrl) && (
+                      {(b.mediaType === "svga" || b.svgaR2Url || b.svgaUrl) && (
                         <span className="text-[9px] px-1.5 py-0.5 rounded-full font-bold"
                           style={{ background: "rgba(139,92,246,0.3)", color: "#c084fc" }}>✨ SVGA</span>
                       )}
@@ -231,7 +236,11 @@ export default function AdminCustomBadgesTab() {
                         bgColor: b.bgColor || "rgba(168,85,247,0.2)",
                         textColor: b.textColor || "#e9d5ff",
                         imageStorageId: b.imageStorageId || "",
+                        imageR2Key: b.imageR2Key || "",
+                        imageR2Url: b.imageR2Url || "",
                         svgaStorageId: b.svgaStorageId || "",
+                        svgaR2Key: b.svgaR2Key || "",
+                        svgaR2Url: b.svgaR2Url || "",
                         svgaPreviewUrl: b.svgaUrl || "",
                         mediaType: (b.mediaType === "svga" || b.svgaUrl) ? "svga" : "image",
                       });
@@ -275,10 +284,10 @@ export default function AdminCustomBadgesTab() {
                     color: selectedBadge?._id === b._id ? (b.textColor || "#e9d5ff") : "#9ca3af",
                     boxShadow: selectedBadge?._id === b._id ? `0 0 10px ${b.glowColor || "#a855f7"}40` : "none",
                   }}>
-                  {(b.mediaType === "svga" || b.svgaUrl) && b.svgaUrl ? (
-                    <SVGADisplay src={b.svgaUrl} width={16} height={16} loop={true} forceSvga={true} />
-                  ) : b.imageUrl ? (
-                    <img src={b.imageUrl} style={{ width: 16, height: 16, objectFit: "contain" }} />
+                  {(b.mediaType === "svga" || b.svgaR2Url || b.svgaUrl) && (b.svgaR2Url || b.svgaUrl) ? (
+                    <SVGADisplay src={b.svgaR2Url || b.svgaUrl} width={16} height={16} loop={true} forceSvga={true} />
+                  ) : (b.imageR2Url || b.imageUrl) ? (
+                    <img src={b.imageR2Url || b.imageUrl} style={{ width: 16, height: 16, objectFit: "contain" }} />
                   ) : null}
                   {b.name}
                 </button>

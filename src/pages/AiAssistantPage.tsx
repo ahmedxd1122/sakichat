@@ -3,6 +3,7 @@ import { useState, useRef, useEffect } from "react";
 import { useAction, useMutation, useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import { toast } from "../lib/toast";
+import { useR2Upload } from "../lib/r2Upload";
 
 interface AiAssistantPageProps {
   onBack: () => void;
@@ -357,7 +358,7 @@ function ReportTab() {
   const fileRef = useRef<HTMLInputElement>(null);
   const analyzeImage = useAction(api.ai.analyzeImageAndReport);
   const submitReport = useMutation(api.userReports.submitReport);
-  const generateUploadUrl = useMutation(api.userReports.generateEvidenceUploadUrl);
+  const { uploadFile: uploadEvidenceToR2 } = useR2Upload();
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -392,13 +393,13 @@ function ReportTab() {
     setSubmitting(true);
     try {
       let evidenceStorageId: any = undefined;
+      let evidenceR2Key: string | undefined;
+      let evidenceR2Url: string | undefined;
       let evidenceType: string | undefined;
       if (evidenceFile) {
-        const uploadUrl = await generateUploadUrl();
-        const result = await fetch(uploadUrl, { method: "POST", headers: { "Content-Type": evidenceFile.type }, body: evidenceFile });
-        if (!result.ok) throw new Error("فشل رفع الملف");
-        const { storageId } = await result.json();
-        evidenceStorageId = storageId;
+        const uploaded = await uploadEvidenceToR2(evidenceFile, "report-evidence");
+        evidenceR2Key = uploaded.key;
+        evidenceR2Url = uploaded.url;
         evidenceType = evidenceFile.type.startsWith("video/") ? "video" : "image";
       }
       await submitReport({
@@ -407,6 +408,8 @@ function ReportTab() {
         reason,
         details: details.trim() || undefined,
         evidenceStorageId,
+        evidenceR2Key,
+        evidenceR2Url,
         evidenceType,
         aiAnalysis: aiAnalysis || undefined,
       });
@@ -565,7 +568,7 @@ function SupportTab({ myProfile }: { myProfile: any }) {
   );
   const createTicket = useMutation(api.support.createTicket);
   const sendMessage = useMutation(api.support.sendSupportMessage);
-  const generateUploadUrl = useMutation(api.support.generateUploadUrl);
+  const { uploadFile: uploadSupportMediaToR2 } = useR2Upload();
   const markRead = useMutation(api.support.markMessagesRead);
 
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages]);
@@ -598,19 +601,21 @@ function SupportTab({ myProfile }: { myProfile: any }) {
         ticketId = await createTicket({ subject });
       }
       let mediaStorageId: any = undefined;
+      let mediaR2Key: string | undefined;
+      let mediaR2Url: string | undefined;
       let mediaType: string | undefined;
       if (mediaFile) {
-        const uploadUrl = await generateUploadUrl();
-        const result = await fetch(uploadUrl, { method: "POST", headers: { "Content-Type": mediaFile.type }, body: mediaFile });
-        if (!result.ok) throw new Error("فشل رفع الملف");
-        const { storageId } = await result.json();
-        mediaStorageId = storageId;
+        const uploaded = await uploadSupportMediaToR2(mediaFile, "support-media");
+        mediaR2Key = uploaded.key;
+        mediaR2Url = uploaded.url;
         mediaType = mediaFile.type.startsWith("video/") ? "video" : "image";
       }
       await sendMessage({
         ticketId,
         content: input.trim() || (mediaType === "video" ? "🎥 فيديو" : "📷 صورة"),
         mediaStorageId,
+        mediaR2Key,
+        mediaR2Url,
         mediaType,
       });
       setInput("");

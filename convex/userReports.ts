@@ -31,6 +31,8 @@ export const submitReport = mutation({
     reason: v.string(),
     details: v.optional(v.string()),
     evidenceStorageId: v.optional(v.id("_storage")),
+    evidenceR2Key: v.optional(v.string()),
+    evidenceR2Url: v.optional(v.string()),
     evidenceType: v.optional(v.string()),
     aiAnalysis: v.optional(v.string()),
   },
@@ -41,7 +43,9 @@ export const submitReport = mutation({
     if (!profile) throw new Error("الملف الشخصي غير موجود");
 
     let evidenceUrl: string | undefined;
-    if (args.evidenceStorageId) {
+    if (args.evidenceR2Url) {
+      evidenceUrl = args.evidenceR2Url;
+    } else if (args.evidenceStorageId) {
       evidenceUrl = (await ctx.storage.getUrl(args.evidenceStorageId)) ?? undefined;
     }
 
@@ -64,6 +68,10 @@ export const submitReport = mutation({
       reporterId: userId,
       reportedUserId,
       reportedId: reportedUserId,
+      evidenceStorageId: args.evidenceStorageId,
+      evidenceR2Key: args.evidenceR2Key,
+      evidenceR2Url: args.evidenceR2Url,
+      evidenceType: args.evidenceType,
       reason: `[${args.reportType === "user" ? "مستخدم" : args.reportType === "room" ? "غرفة" : "مشكلة"}] ${args.reason}`,
       details: detailsText || undefined,
       status: "pending",

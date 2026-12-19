@@ -54,7 +54,6 @@ export default function ProfilePage({ setCurrentPage, onVipOpen, initialSubPage,
   const myRoom = useQuery(api.rooms.getMyRoom);
   const familyInfo = useQuery(api.families.getFamilyByUserId, profile ? { userId: profile.userId } : "skip");
   const activateAccount = useMutation(api.profiles.activateAccount);
-  const generateCoverUploadUrl = useMutation(api.profiles.generateCoverUploadUrl);
   const updateCover = useMutation(api.profiles.updateCover);
   const { uploadFile: uploadR2File } = useR2Upload();
 
@@ -91,21 +90,12 @@ export default function ProfilePage({ setCurrentPage, onVipOpen, initialSubPage,
   const handleCoverUpload = async (file: File) => {
     setUploadingCover(true);
     try {
-      let coverStorageId: any = undefined;
       let coverR2Key: string | undefined;
       let coverR2Url: string | undefined;
-      try {
-        const uploaded = await uploadR2File(file, "profile-covers");
-        coverR2Key = uploaded.key;
-        coverR2Url = uploaded.url;
-      } catch {
-        const uploadUrl = await generateCoverUploadUrl();
-        const res = await fetch(uploadUrl, { method: "POST", headers: { "Content-Type": file.type }, body: file });
-        if (!res.ok) throw new Error("فشل رفع الغلاف");
-        const payload = await res.json();
-        coverStorageId = payload?.storageId;
-      }
-      await updateCover({ coverStorageId, coverR2Key, coverR2Url });
+      const uploaded = await uploadR2File(file, "profile-covers");
+      coverR2Key = uploaded.key;
+      coverR2Url = uploaded.url;
+      await updateCover({ coverR2Key, coverR2Url });
       toast.success("تم تحديث الغلاف ✅");
     } catch (e: any) {
       toast.error(e.message ?? "فشل رفع الغلاف");

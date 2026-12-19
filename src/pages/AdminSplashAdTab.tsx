@@ -4,11 +4,12 @@ import { useState, useRef } from "react";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import { toast } from "../lib/toast";
+import { useR2Upload } from "../lib/r2Upload";
 
 export default function AdminSplashAdTab() {
   const ads = useQuery(api.splashAds.getAllSplashAds) ?? [];
-  const generateUploadUrl = useMutation(api.splashAds.generateSplashAdUploadUrl);
   const createAd = useMutation(api.splashAds.createSplashAd);
+  const { uploadFile } = useR2Upload();
   const toggleAd = useMutation(api.splashAds.toggleSplashAd);
   const deleteAd = useMutation(api.splashAds.deleteSplashAd);
 
@@ -35,15 +36,10 @@ export default function AdminSplashAdTab() {
     if (!selectedFile) { toast.error("اختر صورة أو GIF أولاً"); return; }
     setUploading(true);
     try {
-      const uploadUrl = await generateUploadUrl();
-      const result = await fetch(uploadUrl, {
-        method: "POST",
-        headers: { "Content-Type": selectedFile.type },
-        body: selectedFile,
-      });
-      const { storageId } = await result.json();
+      const uploaded = await uploadFile(selectedFile, "splash-ads");
       await createAd({
-        imageStorageId: storageId,
+        imageR2Key: uploaded.key,
+        imageR2Url: uploaded.url,
         mediaType,
         title: title.trim() || undefined,
         durationSeconds: duration,

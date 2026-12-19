@@ -4,6 +4,7 @@ import { useQuery, useMutation } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import { Id } from "../../../convex/_generated/dataModel";
 import { toast } from "../../lib/toast";
+import { useR2Upload } from "../../lib/r2Upload";
 
 interface RoomMusicPlayerProps {
   roomId: Id<"rooms">;
@@ -92,7 +93,7 @@ export default function RoomMusicPlayer({
   const stopMusic = useMutation(api.roomMusic.stopMusic);
   const setVolumeMutation = useMutation(api.roomMusic.setMusicVolume);
   const deleteMusic = useMutation(api.roomMusic.deleteMusic);
-  const generateUrl = useMutation(api.roomMusic.generateMusicUploadUrl);
+  const { uploadFile: uploadMusicToR2 } = useR2Upload();
 
   // Local audio for preview (personal player)
   const localAudioRef = useRef<HTMLAudioElement | null>(null);
@@ -251,17 +252,11 @@ export default function RoomMusicPlayer({
     setUploading(true);
     setUploadProgress(10);
     try {
-      const uploadUrl = await generateUrl();
+      const uploaded = await uploadMusicToR2(file, "room-music");
       setUploadProgress(40);
-      const res = await fetch(uploadUrl, {
-        method: "POST",
-        headers: { "Content-Type": file.type },
-        body: file,
-      });
       setUploadProgress(80);
-      const { storageId } = await res.json();
       const name = file.name.replace(/\.[^/.]+$/, "");
-      await uploadMusic({ roomId, name, audioStorageId: storageId });
+      await uploadMusic({ roomId, name, audioR2Key: uploaded.key, audioR2Url: uploaded.url });
       setUploadProgress(100);
       toast.success(`تم رفع "${name}" ✅`);
     } catch (e: any) { toast.error(e.message); }

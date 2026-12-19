@@ -15,7 +15,6 @@ const SEAT_OPTIONS = [5, 10, 15, 20];
 
 export default function CreateRoomPage({ onBack, onSuccess }: CreateRoomPageProps) {
   const createRoom = useMutation(api.rooms.createRoom);
-  const generateUploadUrl = useMutation(api.rooms.generateRoomCoverUploadUrl);
   const profile = useQuery(api.profiles.getMyProfile);
   const { uploadFile: uploadR2File } = useR2Upload();
 
@@ -58,7 +57,6 @@ export default function CreateRoomPage({ onBack, onSuccess }: CreateRoomPageProp
       const roomId = await createRoom({
         name: name.trim(),
         country: autoCountry || "SA",
-        coverStorageId,
         coverR2Key,
         coverR2Url,
       });

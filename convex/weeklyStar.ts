@@ -320,7 +320,7 @@ export const getWeeklyStarSettings = query({
       if (!item) return null;
       return { ...item, resolvedImageUrl: item.thumbnailUrl ?? item.imageUrl ?? item.mediaUrl ?? (item.thumbnailStorageId ? await ctx.storage.getUrl(item.thumbnailStorageId) : null) };
     };
-    const resolvedBannerUrl = current.bannerUrl ?? (current.bannerStorageId ? await ctx.storage.getUrl(current.bannerStorageId) : null);
+    const resolvedBannerUrl = current.bannerR2Url ?? current.bannerUrl ?? (current.bannerStorageId ? await ctx.storage.getUrl(current.bannerStorageId) : null);
     return { ...current, bannerUrl: resolvedBannerUrl, currentGift: await resolveGift(current.currentGiftId), nextGift: await resolveGift(current.nextGiftId), frame: await resolveStore(current.frameItemId), entry: await resolveStore(current.entryItemId), checkedAt: now };
   },
 });
@@ -351,7 +351,7 @@ export const generateWeeklyStarUploadUrl = mutation({
 
 export const saveWeeklyStarSettings = mutation({
   args: {
-    currentGiftId: v.optional(v.id("customGifts")), nextGiftId: v.optional(v.id("customGifts")), title: v.string(), titleIconUrl: v.optional(v.string()), frameItemId: v.optional(v.id("storeItems")), entryItemId: v.optional(v.id("storeItems")), aristocracyLevel: v.optional(v.number()), aristocracyDays: v.optional(v.number()), firstGold: v.number(), secondGold: v.number(), thirdGold: v.number(), titleDays: v.number(), bannerStorageId: v.optional(v.id("_storage")), bannerUrl: v.optional(v.string()),
+    currentGiftId: v.optional(v.id("customGifts")), nextGiftId: v.optional(v.id("customGifts")), title: v.string(), titleIconUrl: v.optional(v.string()), frameItemId: v.optional(v.id("storeItems")), entryItemId: v.optional(v.id("storeItems")), aristocracyLevel: v.optional(v.number()), aristocracyDays: v.optional(v.number()), firstGold: v.number(), secondGold: v.number(), thirdGold: v.number(), titleDays: v.number(), bannerStorageId: v.optional(v.id("_storage")), bannerUrl: v.optional(v.string()), bannerR2Key: v.optional(v.string()), bannerR2Url: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx); if (!userId) throw new Error("غير مصرح");
@@ -359,7 +359,7 @@ export const saveWeeklyStarSettings = mutation({
     const now = Date.now();
     const weekKey = new Date(getWeekStartSunday(now)).toISOString().slice(0, 10);
     const old = await ctx.db.query("weeklyStarSettings").withIndex("by_week", (q: any) => q.eq("weekKey", weekKey)).unique();
-    const data = { ...args, weekKey, updatedBy: userId, updatedAt: now };
+    const data = { ...args, weekKey, bannerStorageId: args.bannerStorageId ?? old?.bannerStorageId, bannerUrl: args.bannerR2Url ?? args.bannerUrl ?? old?.bannerUrl, bannerR2Key: args.bannerR2Key ?? old?.bannerR2Key, bannerR2Url: args.bannerR2Url ?? old?.bannerR2Url, updatedBy: userId, updatedAt: now };
     const settingsId = old ? (await ctx.db.patch(old._id, data), old._id) : await ctx.db.insert("weeklyStarSettings", data);
     if (args.currentGiftId) {
       const gift: any = await ctx.db.get(args.currentGiftId);

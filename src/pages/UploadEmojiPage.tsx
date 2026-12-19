@@ -13,7 +13,6 @@ interface UploadEmojiPageProps {
 type EmojiTab = "normal" | "vip";
 
 export default function UploadEmojiPage({ onBack }: UploadEmojiPageProps) {
-  const generateUploadUrl = useMutation(api.roomEmojis.generateEmojiUploadUrl);
   const createRoomEmoji = useMutation(api.roomEmojis.createRoomEmoji);
   const createVipEmoji = useMutation(api.roomEmojis.createVipEmoji);
   const deleteRoomEmoji = useMutation(api.roomEmojis.deleteRoomEmoji);

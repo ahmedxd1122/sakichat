@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import { toast } from "../lib/toast";
+import { useR2Upload } from "../lib/r2Upload";
 
 function Preview({ item, label }: { item: any; label: string }) {
   return (
@@ -22,7 +23,7 @@ export default function WeeklyStarAdminPanel({ onClose }: { onClose: () => void 
   const settings = useQuery(api.weeklyStar.getWeeklyStarSettings);
   const catalog = useQuery(api.weeklyStar.getWeeklyStarAdminCatalog);
   const save = useMutation(api.weeklyStar.saveWeeklyStarSettings);
-  const uploadUrl = useMutation(api.weeklyStar.generateWeeklyStarUploadUrl);
+  const { uploadFile } = useR2Upload();
 
   const [currentGiftId, setCurrentGiftId] = useState<any>(undefined);
   const [nextGiftId, setNextGiftId] = useState<any>(undefined);
@@ -38,6 +39,8 @@ export default function WeeklyStarAdminPanel({ onClose }: { onClose: () => void 
   const [thirdGold, setThirdGold] = useState(25000);
   const [bannerUrl, setBannerUrl] = useState("");
   const [bannerStorageId, setBannerStorageId] = useState<any>(undefined);
+  const [bannerR2Key, setBannerR2Key] = useState<string | undefined>(undefined);
+  const [bannerR2Url, setBannerR2Url] = useState<string | undefined>(undefined);
   const [saving, setSaving] = useState(false);
   const [initialized, setInitialized] = useState(false);
 
@@ -57,6 +60,8 @@ export default function WeeklyStarAdminPanel({ onClose }: { onClose: () => void 
     setThirdGold(settings.thirdGold ?? 25000);
     setBannerUrl(settings.bannerUrl ?? "");
     setBannerStorageId(settings.bannerStorageId);
+    setBannerR2Key(settings.bannerR2Key);
+    setBannerR2Url(settings.bannerR2Url);
   }
 
   const gifts = catalog?.gifts ?? [];
@@ -69,12 +74,10 @@ export default function WeeklyStarAdminPanel({ onClose }: { onClose: () => void 
 
   const uploadBanner = async (file: File) => {
     try {
-      const url = await uploadUrl({});
-      const response = await fetch(url, { method: "POST", headers: { "Content-Type": file.type }, body: file });
-      if (!response.ok) throw new Error("تعذر رفع البنر");
-      const body = await response.json();
-      setBannerStorageId(body.storageId);
-      setBannerUrl("");
+      const uploaded = await uploadFile(file, "weekly-star-banners");
+      setBannerR2Key(uploaded.key);
+      setBannerR2Url(uploaded.url);
+      setBannerUrl(uploaded.url);
       toast.success("تم رفع البنر، اضغط حفظ لتثبيته");
     } catch (error: any) {
       toast.error(error?.message ?? "تعذر رفع البنر");
@@ -88,7 +91,7 @@ export default function WeeklyStarAdminPanel({ onClose }: { onClose: () => void 
     }
     setSaving(true);
     try {
-      await save({ currentGiftId, nextGiftId, title, titleIconUrl: titleIconUrl || undefined, frameItemId, entryItemId, aristocracyLevel: aristocracyLevel || undefined, aristocracyDays, firstGold, secondGold, thirdGold, titleDays, bannerStorageId, bannerUrl: bannerUrl || undefined });
+      await save({ currentGiftId, nextGiftId, title, titleIconUrl: titleIconUrl || undefined, frameItemId, entryItemId, aristocracyLevel: aristocracyLevel || undefined, aristocracyDays, firstGold, secondGold, thirdGold, titleDays, bannerStorageId, bannerUrl: bannerUrl || undefined, bannerR2Key, bannerR2Url });
       toast.success("تم حفظ إعدادات النجم الأسبوعي");
     } catch (error: any) {
       toast.error(error?.message ?? "تعذر حفظ الإعدادات");

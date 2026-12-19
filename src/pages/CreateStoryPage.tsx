@@ -28,7 +28,6 @@ type StoryType = "image" | "video" | "text";
 
 export default function CreateStoryPage({ onBack, onSuccess }: CreateStoryPageProps) {
   const createStory = useMutation(api.stories.createStory);
-  const generateUploadUrl = useMutation(api.stories.generateStoryUploadUrl);
   const { uploadFile } = useR2Upload();
 
   const [storyType, setStoryType] = useState<StoryType>("image");
@@ -63,9 +62,8 @@ export default function CreateStoryPage({ onBack, onSuccess }: CreateStoryPagePr
     }
     setLoading(true);
     try {
-      let mediaStorageId: any = undefined;
-      let mediaR2Key = undefined;
-      let mediaR2Url = undefined;
+      let mediaR2Key: string | undefined;
+      let mediaR2Url: string | undefined;
       if (selectedFile) {
         const uploaded = await uploadFile(selectedFile, "stories");
         mediaR2Key = uploaded.key;
@@ -73,7 +71,6 @@ export default function CreateStoryPage({ onBack, onSuccess }: CreateStoryPagePr
       }
       await createStory({
         type: storyType,
-        mediaStorageId,
         mediaR2Key,
         mediaR2Url,
         text: storyType === "text" ? text.trim() : undefined,

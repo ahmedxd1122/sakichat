@@ -2,6 +2,7 @@ import { useState, useRef } from "react";
 import { useMutation } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import { toast } from "../lib/toast";
+import { useR2Upload } from "../lib/r2Upload";
 
 interface Props {
   onClose: () => void;
@@ -14,8 +15,8 @@ export default function BannerUploadSheet({ onClose }: Props) {
   const [uploading, setUploading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const generateUploadUrl = useMutation(api.banners.generateUploadUrl);
   const addBanner = useMutation(api.banners.addBanner);
+  const { uploadFile } = useR2Upload();
 
   const handleFile = (f: File) => {
     setFile(f);
@@ -27,14 +28,8 @@ export default function BannerUploadSheet({ onClose }: Props) {
     if (!file) return;
     setUploading(true);
     try {
-      const uploadUrl = await generateUploadUrl();
-      const res = await fetch(uploadUrl, {
-        method: "POST",
-        headers: { "Content-Type": file.type },
-        body: file,
-      });
-      const { storageId } = await res.json();
-      await addBanner({ storageId, title: title || undefined });
+      const uploaded = await uploadFile(file, "banners");
+      await addBanner({ imageR2Key: uploaded.key, imageR2Url: uploaded.url, title: title || undefined });
       toast.success("تم رفع البنر بنجاح ✅");
       onClose();
     } catch (e: any) {

@@ -1,6 +1,7 @@
 import React, { useRef, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
+import { useR2Upload } from "../lib/r2Upload";
 
 interface RechargeGiftPageProps { onBack: () => void; }
 
@@ -35,9 +36,9 @@ export default function RechargeGiftPage({ onBack }: RechargeGiftPageProps) {
   const eligibility = useQuery(api.rechargeGifts.getMyEligibility);
   const rechargeGiftSettings = useQuery(api.rechargeGifts.getSettings);
   const adminPackages = useQuery(api.rechargeGifts.listAdminPackages);
+  const { uploadFile } = useR2Upload();
   const savePackage = useMutation(api.rechargeGifts.savePackage);
   const claimPackage = useMutation(api.rechargeGifts.claimPackage);
-  const generateBannerUploadUrl = useMutation(api.rechargeGifts.generateBannerUploadUrl);
   const saveBanner = useMutation(api.rechargeGifts.saveBanner);
   const bannerUrl = bannerPreview ?? rechargeGiftSettings?.bannerUrl ?? DEFAULT_BANNER;
   const rechargeAmount = (eligibility?.googlePlayDollars ?? 0) + (eligibility?.agentDollars ?? 0);
@@ -58,11 +59,8 @@ export default function RechargeGiftPage({ onBack }: RechargeGiftPageProps) {
     setBannerPreview(URL.createObjectURL(file));
     setBannerUploading(true);
     try {
-      const uploadUrl = await generateBannerUploadUrl({});
-      const response = await fetch(uploadUrl, { method: "POST", headers: { "Content-Type": file.type }, body: file });
-      if (!response.ok) throw new Error("فشل رفع الصورة");
-      const { storageId } = await response.json();
-      await saveBanner({ storageId });
+      const uploaded = await uploadFile(file, "recharge-banners");
+      await saveBanner({ bannerR2Key: uploaded.key, bannerR2Url: uploaded.url });
       setBannerPreview(null);
     } finally { setBannerUploading(false); }
   };

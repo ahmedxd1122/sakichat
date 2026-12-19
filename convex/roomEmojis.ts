@@ -3,6 +3,13 @@ import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
 import { getAuthUserId } from "@convex-dev/auth/server";
 
+const resolveAssetUrl = async (
+  ctx: any,
+  r2Url: string | undefined,
+  legacyUrl: string | undefined,
+  storageId: any,
+) => r2Url ?? legacyUrl ?? (storageId ? await ctx.storage.getUrl(storageId) : undefined);
+
 export const generateEmojiUploadUrl = mutation({
   args: {},
   handler: async (ctx) => {
@@ -108,12 +115,9 @@ export const getRoomEmojis = query({
       .collect();
     return await Promise.all(
       emojis.map(async (e) => {
-        let imageUrl = e.imageR2Url ?? e.imageUrl;
-        if (!imageUrl && e.imageStorageId) imageUrl = (await ctx.storage.getUrl(e.imageStorageId)) ?? undefined;
-        let svgaUrl = e.svgaR2Url ?? e.svgaUrl;
-        if (!svgaUrl && e.svgaStorageId) svgaUrl = (await ctx.storage.getUrl(e.svgaStorageId)) ?? undefined;
-        let thumbnailUrl = e.thumbnailR2Url ?? e.thumbnailUrl;
-        if (!thumbnailUrl && e.thumbnailStorageId) thumbnailUrl = (await ctx.storage.getUrl(e.thumbnailStorageId)) ?? undefined;
+        const imageUrl = await resolveAssetUrl(ctx, e.imageR2Url, e.imageUrl, e.imageStorageId);
+        const svgaUrl = await resolveAssetUrl(ctx, e.svgaR2Url, e.svgaUrl, e.svgaStorageId);
+        const thumbnailUrl = await resolveAssetUrl(ctx, e.thumbnailR2Url, e.thumbnailUrl, e.thumbnailStorageId);
         return { ...e, imageUrl, svgaUrl, thumbnailUrl };
       })
     );

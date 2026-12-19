@@ -13,8 +13,8 @@ export const getActiveSplashAd = query({
       .order("desc")
       .first();
     if (!ad) return null;
-    let imageUrl = ad.imageUrl;
-    if (ad.imageStorageId && !imageUrl) {
+    let imageUrl = ad.imageR2Url ?? ad.imageUrl;
+    if (!imageUrl && ad.imageStorageId) {
       imageUrl = await ctx.storage.getUrl(ad.imageStorageId) ?? undefined;
     }
     return { ...ad, imageUrl };
@@ -35,7 +35,9 @@ export const generateSplashAdUploadUrl = mutation({
 
 export const createSplashAd = mutation({
   args: {
-    imageStorageId: v.id("_storage"),
+    imageStorageId: v.optional(v.id("_storage")),
+    imageR2Key: v.optional(v.string()),
+    imageR2Url: v.optional(v.string()),
     mediaType: v.union(v.literal("image"), v.literal("gif")),
     title: v.optional(v.string()),
     durationSeconds: v.optional(v.number()),
@@ -52,10 +54,13 @@ export const createSplashAd = mutation({
       await ctx.db.patch(ad._id, { isActive: false });
     }
 
-    const imageUrl = await ctx.storage.getUrl(args.imageStorageId);
+    const imageUrl = args.imageR2Url ?? (args.imageStorageId ? await ctx.storage.getUrl(args.imageStorageId) : null);
+    if (!imageUrl) throw new Error("فشل رفع صورة الإعلان");
     await ctx.db.insert("splashAds", {
       uploaderId: userId,
       imageStorageId: args.imageStorageId,
+      imageR2Key: args.imageR2Key,
+      imageR2Url: args.imageR2Url,
       imageUrl: imageUrl ?? undefined,
       mediaType: args.mediaType,
       isActive: true,
@@ -114,8 +119,8 @@ export const getAllSplashAds = query({
     if (!me?.isSuperAdmin) return [];
     const ads = await ctx.db.query("splashAds").order("desc").take(20);
     return await Promise.all(ads.map(async (ad) => {
-      let imageUrl = ad.imageUrl;
-      if (ad.imageStorageId && !imageUrl) {
+      let imageUrl = ad.imageR2Url ?? ad.imageUrl;
+      if (!imageUrl && ad.imageStorageId) {
         imageUrl = await ctx.storage.getUrl(ad.imageStorageId) ?? undefined;
       }
       return { ...ad, imageUrl };

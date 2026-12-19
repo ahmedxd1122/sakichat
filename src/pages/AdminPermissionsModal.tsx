@@ -5,6 +5,7 @@ import { api } from "../../convex/_generated/api";
 import { Id } from "../../convex/_generated/dataModel";
 import { toast } from "../lib/toast";
 import AdminTitleBadge, { ADMIN_TITLE_BG_PRESETS } from "../components/AdminTitleBadge";
+import { useR2Upload } from "../lib/r2Upload";
 
 export const ALL_PERMISSIONS = [
   { id: "users", label: "إدارة المستخدمين", icon: "👥", color: "#3b82f6" },
@@ -77,7 +78,7 @@ export default function AdminPermissionsModal({
   const [clearingTitle, setClearingTitle] = useState(false);
   const iconInputRef = useRef<HTMLInputElement>(null);
 
-  const generateUploadUrl = useMutation(api.superAdmin.generateAdminTitleIconUploadUrl);
+  const { uploadFile: uploadR2File } = useR2Upload();
   const updateAdminTitle = useMutation(api.superAdmin.updateAdminTitle);
   const clearAdminTitle = useMutation(api.superAdmin.clearAdminTitle);
 
@@ -110,14 +111,12 @@ export default function AdminPermissionsModal({
   const handleIconUpload = async (file: File) => {
     setUploadingIcon(true);
     try {
-      const uploadUrl = await generateUploadUrl();
-      const res = await fetch(uploadUrl, { method: "POST", headers: { "Content-Type": file.type }, body: file });
-      const { storageId } = await res.json();
+      const uploaded = await uploadR2File(file, "admin-title-icon");
       // get url preview locally
       const localUrl = URL.createObjectURL(file);
       setIconUrl(localUrl);
       // save storageId for submission
-      (iconInputRef as any)._storageId = storageId;
+      (iconInputRef as any)._r2 = uploaded;
       toast.success("✅ تم رفع الأيقونة");
     } catch (e: any) {
       toast.error(e.message);
@@ -133,14 +132,14 @@ export default function AdminPermissionsModal({
     }
     setSavingTitle(true);
     try {
-      const storageId = (iconInputRef as any)._storageId;
+      const r2 = (iconInputRef as any)._r2;
       await updateAdminTitle({
         targetUserId: user.userId as Id<"users">,
         adminTitle: titleText.trim(),
         adminTitleColor1: color1,
         adminTitleColor2: color2,
         adminTitleBg: bgPreset,
-        ...(storageId ? { adminTitleIconStorageId: storageId } : {}),
+        ...(r2 ? { adminTitleIconR2Key: r2.key, adminTitleIconR2Url: r2.url } : {}),
       });
       toast.success("✅ تم حفظ اللقب");
       onSaved?.();
@@ -158,7 +157,7 @@ export default function AdminPermissionsModal({
       await clearAdminTitle({ targetUserId: user.userId as Id<"users"> });
       setTitleText("");
       setIconUrl("");
-      (iconInputRef as any)._storageId = undefined;
+      (iconInputRef as any)._r2 = undefined;
       toast.success("✅ تم إزالة اللقب");
       onSaved?.();
     } catch (e: any) {
@@ -419,7 +418,7 @@ export default function AdminPermissionsModal({
                       <img src={iconUrl} alt="" className="w-12 h-12 rounded-xl object-contain"
                         style={{ border: "1px solid rgba(255,215,0,0.4)", background: "rgba(255,215,0,0.05)" }} />
                       <button
-                        onClick={() => { setIconUrl(""); (iconInputRef as any)._storageId = undefined; }}
+                        onClick={() => { setIconUrl(""); (iconInputRef as any)._r2 = undefined; }}
                         className="absolute -top-1 -right-1 w-5 h-5 rounded-full flex items-center justify-center text-[10px]"
                         style={{ background: "#ef4444" }}
                       >✕</button>

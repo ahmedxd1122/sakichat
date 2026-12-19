@@ -21,7 +21,6 @@ export default function RoomMusicSheet({ roomId, isOwner, activeMusicUrl, active
   const stopMusic = useMutation(api.roomMusic.stopMusic);
   const setVolume = useMutation(api.roomMusic.setMusicVolume);
   const deleteMusic = useMutation(api.roomMusic.deleteMusic);
-  const generateUrl = useMutation(api.roomMusic.generateMusicUploadUrl);
   const { uploadFile } = useR2Upload();
 
   const [uploading, setUploading] = useState(false);
@@ -60,14 +59,13 @@ export default function RoomMusicSheet({ roomId, isOwner, activeMusicUrl, active
     if (file.size > 20 * 1024 * 1024) { toast.error("حجم الملف يجب أن يكون أقل من 20 ميجابايت"); return; }
     setUploading(true);
     try {
-      let storageId: any = undefined;
       let audioR2Key: string | undefined;
       let audioR2Url: string | undefined;
       const uploaded = await uploadFile(file, "room-music");
       audioR2Key = uploaded.key;
       audioR2Url = uploaded.url;
       const name = file.name.replace(/\.[^/.]+$/, "");
-      await uploadMusic({ roomId, name, audioStorageId: storageId, audioR2Key, audioR2Url });
+      await uploadMusic({ roomId, name, audioR2Key, audioR2Url });
       toast.success("تم رفع الموسيقى ✅");
     } catch (e: any) { toast.error(e.message); }
     finally { setUploading(false); if (fileRef.current) fileRef.current.value = ""; }

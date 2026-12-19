@@ -11,7 +11,6 @@ interface CreateReelPageProps {
 
 export default function CreateReelPage({ onBack, onSuccess }: CreateReelPageProps) {
   const createReel = useMutation(api.reels.createReel);
-  const generateUploadUrl = useMutation(api.reels.generateReelUploadUrl);
   const { uploadFile } = useR2Upload();
 
   const [caption, setCaption] = useState("");
@@ -33,15 +32,14 @@ export default function CreateReelPage({ onBack, onSuccess }: CreateReelPageProp
     if (!caption.trim() && !selectedVideo) { toast.error("أضف نصاً أو فيديو"); return; }
     setLoading(true);
     try {
-      let videoStorageId = undefined;
-      let videoR2Key = undefined;
-      let videoR2Url = undefined;
+      let videoR2Key: string | undefined;
+      let videoR2Url: string | undefined;
       if (selectedVideo) {
         const uploaded = await uploadFile(selectedVideo, "reels");
         videoR2Key = uploaded.key;
         videoR2Url = uploaded.url;
       }
-      await createReel({ caption: caption.trim(), videoStorageId, videoR2Key, videoR2Url });
+      await createReel({ caption: caption.trim(), videoR2Key, videoR2Url });
       toast.success("تم نشر الريل! 🎬");
       onSuccess();
     } catch (e: any) {

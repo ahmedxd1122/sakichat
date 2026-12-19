@@ -32,6 +32,8 @@ export const sendSupportMessage = mutation({
     ticketId: v.id("supportTickets"),
     content: v.string(),
     mediaStorageId: v.optional(v.id("_storage")),
+    mediaR2Key: v.optional(v.string()),
+    mediaR2Url: v.optional(v.string()),
     mediaType: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
@@ -44,7 +46,9 @@ export const sendSupportMessage = mutation({
     const isAdmin = profile.isSuperAdmin ?? false;
     if (!isAdmin && ticket.userId !== userId) throw new Error("غير مصرح");
     let mediaUrl: string | undefined;
-    if (args.mediaStorageId) {
+    if (args.mediaR2Url) {
+      mediaUrl = args.mediaR2Url;
+    } else if (args.mediaStorageId) {
       mediaUrl = (await ctx.storage.getUrl(args.mediaStorageId)) ?? undefined;
     }
     await ctx.db.insert("supportMessages", {
@@ -55,6 +59,8 @@ export const sendSupportMessage = mutation({
       isAdmin,
       content: args.content,
       mediaStorageId: args.mediaStorageId,
+      mediaR2Key: args.mediaR2Key,
+      mediaR2Url: args.mediaR2Url,
       mediaUrl,
       mediaType: args.mediaType,
       isRead: false,
@@ -89,7 +95,12 @@ export const getTicketMessages = query({
     const profile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", userId)).unique();
     const isAdmin = profile?.isSuperAdmin ?? false;
     if (!isAdmin && ticket.userId !== userId) return [];
-    return await ctx.db.query("supportMessages").withIndex("by_ticket", (q) => q.eq("ticketId", args.ticketId)).order("asc").collect();
+    const messages = await ctx.db.query("supportMessages").withIndex("by_ticket", (q) => q.eq("ticketId", args.ticketId)).order("asc").collect();
+    return await Promise.all(messages.map(async (message) => {
+      let mediaUrl = message.mediaR2Url ?? message.mediaUrl;
+      if (!mediaUrl && message.mediaStorageId) mediaUrl = await ctx.storage.getUrl(message.mediaStorageId) ?? undefined;
+      return { ...message, mediaUrl };
+    }));
   },
 });
 

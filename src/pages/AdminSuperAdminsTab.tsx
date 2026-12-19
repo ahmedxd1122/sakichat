@@ -12,6 +12,7 @@ import CCSection from "./CCSection";
 import AdminProfileCoversTab from "./AdminProfileCoversTab";
 import AdminPermissionsModal from "./AdminPermissionsModal";
 import AdminTitleBadge from "../components/AdminTitleBadge";
+import { useR2Upload } from "../lib/r2Upload";
 
 const DEFAULT_BADGE_URL = "https://c.top4top.io/p_375029up61.jpg";
 const DEFAULT_FRAME_URL = "https://h.top4top.io/p_3750wsw2o1.jpg";
@@ -36,7 +37,7 @@ export default function AdminSuperAdminsTab() {
   const setSuperAdmin = useMutation(api.superAdmin.setSuperAdminRole);
   const setCustomerService = useMutation(api.superAdminCS.setCustomerServiceRole);
   const setContentCreator = useMutation(api.contentCreator.setContentCreator);
-  const generateUploadUrl = useMutation(api.superAdmin.generateSuperAdminUploadUrl);
+  const { uploadFile: uploadR2File } = useR2Upload();
   const updateAssets = useMutation(api.superAdmin.updateSuperAdminAssets);
 
   const superAdmins = (users ?? []).filter((u: any) => u.isSuperAdmin);
@@ -90,10 +91,10 @@ export default function AdminSuperAdminsTab() {
     if (type === "badge") setUploadingBadge(true);
     else setUploadingFrame(true);
     try {
-      const uploadUrl = await generateUploadUrl();
-      const res = await fetch(uploadUrl, { method: "POST", headers: { "Content-Type": file.type }, body: file });
-      const { storageId } = await res.json();
-      await updateAssets(type === "badge" ? { badgeStorageId: storageId } : { frameStorageId: storageId });
+      const uploaded = await uploadR2File(file, type === "badge" ? "super-admin-badge" : "super-admin-frame");
+      await updateAssets(type === "badge"
+        ? { badgeR2Key: uploaded.key, badgeR2Url: uploaded.url }
+        : { frameR2Key: uploaded.key, frameR2Url: uploaded.url });
       toast.success(type === "badge" ? "✅ تم تحديث الوسام" : "✅ تم تحديث الإطار");
     } catch (e: any) { toast.error(e.message); }
     finally {
