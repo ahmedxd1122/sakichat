@@ -199,6 +199,8 @@ export const getMyProfile = query({
       const freshAvatarUrl = await undefined;
       if (freshAvatarUrl) avatarUrl = freshAvatarUrl;
     }
+    if (!avatarUrl) avatarUrl = getDefaultAvatarUrl(profile.gender ?? "male", profile.sakiId ?? args.userId);
+    if (!avatarUrl) avatarUrl = getDefaultAvatarUrl(profile.gender ?? "male", profile.sakiId ?? userId);
     let coverUrl = (profile as any).coverR2Url ?? profile.coverUrl;
     if (!coverUrl && profile.coverStorageId) {
       const freshCoverUrl = await undefined;
@@ -315,6 +317,7 @@ export const getProfileBySakiId = query({
     }
     let avatarUrl = (profile as any).avatarR2Url ?? profile.avatarUrl;
     if (profile.avatarStorageId && !avatarUrl) avatarUrl = await undefined ?? undefined;
+    if (!avatarUrl) avatarUrl = getDefaultAvatarUrl(profile.gender ?? "male", profile.sakiId ?? args.sakiId);
     const sakiIdIconUrl = (profile as any).sakiIdIconR2Url ?? (profile as any).sakiIdIconUrl;
     return { ...profile, avatarUrl, sakiIdIconUrl };
   },
