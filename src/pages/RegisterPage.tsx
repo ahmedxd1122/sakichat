@@ -1,11 +1,10 @@
-import { useState, useRef } from "react";
+import { useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import { toast } from "../lib/toast";
 import { ARAB_COUNTRIES } from "../data/countries";
 import { useDeviceFingerprint } from "../hooks/useDeviceFingerprint";
 import BannedScreen from "../components/BannedScreen";
-import { useR2Upload } from "../lib/r2Upload";
 
 interface RegisterPageProps {
   onBack: () => void;
@@ -13,7 +12,10 @@ interface RegisterPageProps {
 }
 
 const DEFAULT_AVATAR_BASE = "/assets/default-avatars";
-const DEFAULT_AVATAR_FILES = { male: "1031.webp", female: "1001.webp" } as const;
+const DEFAULT_AVATAR_FILES = {
+  male: ["1031", "1032", "1033", "1034", "1035", "1036", "1037", "1038", "1039", "1040"],
+  female: ["1001", "1002", "1003", "1004", "1005", "1006", "1007", "1008", "1009", "1010"],
+} as const;
 
 // مكوّن التحقق من كود الدعوة
 function ReferralCodeChecker({ code }: { code: string }) {
@@ -36,7 +38,6 @@ function ReferralCodeChecker({ code }: { code: string }) {
 
 export default function RegisterPage({ onBack, isProfileSetup }: RegisterPageProps) {
   const createProfile = useMutation(api.profiles.createProfile);
-  const { uploadFile } = useR2Upload();
   const fingerprint = useDeviceFingerprint();
   const registrationCheck = useQuery(
     api.appBan.checkRegistrationAllowed,
@@ -47,11 +48,13 @@ export default function RegisterPage({ onBack, isProfileSetup }: RegisterPagePro
   const [country, setCountry] = useState("");
   const [gender, setGender] = useState<"male" | "female" | "">("");
   const [referralCode, setReferralCode] = useState("");
-  const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [avatarPreview, setAvatarPreview] = useState<string>("");
+  const [showAvatarSheet, setShowAvatarSheet] = useState(false);
   const [loading, setLoading] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const displayedAvatarPreview = avatarPreview || (gender ? `${DEFAULT_AVATAR_BASE}/${gender}/${DEFAULT_AVATAR_FILES[gender]}` : "");
+  const defaultAvatarUrls = gender
+    ? DEFAULT_AVATAR_FILES[gender].map(file => `${DEFAULT_AVATAR_BASE}/${gender}/${file}.webp`)
+    : [];
+  const displayedAvatarPreview = avatarPreview || defaultAvatarUrls[0] || "";
 
   // Block registration if device is banned
   if (fingerprint && registrationCheck && !registrationCheck.allowed) {
@@ -63,15 +66,6 @@ export default function RegisterPage({ onBack, isProfileSetup }: RegisterPagePro
     );
   }
 
-  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setAvatarFile(file);
-    const reader = new FileReader();
-    reader.onload = (ev) => setAvatarPreview(ev.target?.result as string);
-    reader.readAsDataURL(file);
-  };
-
   const handleSubmit = async () => {
     if (!name.trim()) { toast.error("أدخل اسمك"); return; }
     if (!country) { toast.error("اختر دولتك"); return; }
@@ -79,19 +73,11 @@ export default function RegisterPage({ onBack, isProfileSetup }: RegisterPagePro
 
     setLoading(true);
     try {
-      let avatarR2Key: string | undefined;
-      let avatarR2Url: string | undefined;
-      if (avatarFile) {
-        const uploaded = await uploadFile(avatarFile, "avatars");
-        avatarR2Key = uploaded.key;
-        avatarR2Url = uploaded.url;
-      }
       await createProfile({
         name: name.trim(),
         country,
         gender: gender as "male" | "female",
-        avatarR2Key,
-        avatarR2Url,
+        avatarUrl: avatarPreview || undefined,
         referralCode: referralCode.trim() || undefined,
       });
       toast.success("تم إنشاء الحساب بنجاح! 🎉");
@@ -121,7 +107,13 @@ export default function RegisterPage({ onBack, isProfileSetup }: RegisterPagePro
         {/* ── Avatar Picker ── */}
         <div
           className="mb-2 relative cursor-pointer"
-          onClick={() => fileInputRef.current?.click()}
+          onClick={() => {
+            if (!gender) {
+              toast.error("اختر الجنس أولاً");
+              return;
+            }
+            setShowAvatarSheet(true);
+          }}
           style={{ width: 100, height: 100 }}
         >
           <div style={{
@@ -152,10 +144,9 @@ export default function RegisterPage({ onBack, isProfileSetup }: RegisterPagePro
               </>
             )}
           </div>
-          <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarChange} />
         </div>
         <p className="text-xs mb-5" style={{ color: "rgba(255,255,255,0.5)" }}>
-          اضغط على الدائرة لاختيار صورة من جهازك
+          اختر الجنس ثم اضغط على الصورة لاختيار صورة افتراضية
         </p>
 
         <div className="w-full space-y-3">
@@ -184,7 +175,12 @@ export default function RegisterPage({ onBack, isProfileSetup }: RegisterPagePro
           {/* Gender */}
           <select
             value={gender}
-            onChange={e => setGender(e.target.value as "male" | "female" | "")}
+            onChange={e => {
+              const nextGender = e.target.value as "male" | "female" | "";
+              setGender(nextGender);
+              setAvatarPreview("");
+              if (nextGender) setShowAvatarSheet(true);
+            }}
             className="w-full px-5 py-4 text-sm focus:outline-none appearance-none"
             style={{ borderRadius: 30, background: "rgba(255,255,255,0.92)", border: "none", color: gender ? "#1a1a1a" : "#9ca3af" }}
           >
@@ -236,6 +232,45 @@ export default function RegisterPage({ onBack, isProfileSetup }: RegisterPagePro
           )}
         </div>
       </div>
+
+      {showAvatarSheet && gender && (
+        <div
+          className="fixed inset-0 z-50 flex flex-col justify-end"
+          onClick={() => setShowAvatarSheet(false)}
+        >
+          <div className="absolute inset-0" style={{ background: "rgba(0,0,0,0.5)" }} />
+          <div
+            className="relative rounded-t-3xl overflow-hidden"
+            style={{ background: "#fff" }}
+            onClick={e => e.stopPropagation()}
+          >
+            <div className="flex justify-center pt-3 pb-1">
+              <div className="w-10 h-1 rounded-full" style={{ background: "#e5e7eb" }} />
+            </div>
+            <p className="text-center font-black text-gray-700 py-3 text-base border-b border-gray-100">
+              اختر صورة {gender === "female" ? "الأنثى" : "الذكر"}
+            </p>
+            <div className="grid grid-cols-5 gap-2 p-4">
+              {defaultAvatarUrls.map(url => (
+                <button
+                  key={url}
+                  type="button"
+                  aria-label="اختيار الصورة الافتراضية"
+                  onClick={() => {
+                    setAvatarPreview(url);
+                    setShowAvatarSheet(false);
+                  }}
+                  className="aspect-square overflow-hidden rounded-2xl active:scale-95 transition-transform"
+                  style={{ border: avatarPreview === url ? "3px solid #0b2a5b" : "2px solid #e5e7eb" }}
+                >
+                  <img src={url} alt="" className="w-full h-full object-cover" />
+                </button>
+              ))}
+            </div>
+            <div style={{ height: "env(safe-area-inset-bottom, 16px)" }} />
+          </div>
+        </div>
+      )}
 
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
