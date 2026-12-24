@@ -42,7 +42,11 @@ export default function UserAvatar({
   );
   const isPrivateProfile = Boolean((publicProfile as any)?.isPrivateProfile);
   const PRIVATE_AVATAR_URL = "/assets/privacy/private-person-icon.svg";
-  const resolvedAvatarUrl = isPrivateProfile ? PRIVATE_AVATAR_URL : avatarUrl;
+  const gender = (publicProfile as any)?.gender as "male" | "female" | undefined;
+  const defaultAvatarUrl = gender
+    ? `https://ahmedxd1122.github.io/sakichat/assets/default-avatars/${gender}/${gender === "female" ? "1001" : "1031"}.webp`
+    : undefined;
+  const resolvedAvatarUrl = isPrivateProfile ? PRIVATE_AVATAR_URL : (avatarUrl || (publicProfile as any)?.avatarUrl || defaultAvatarUrl);
   const resolvedName = isPrivateProfile ? "شخصي" : name;
   const resolvedShowFrame = showFrame && !isPrivateProfile;
 

@@ -85,8 +85,8 @@ export default function EditProfilePage({ onBack }: EditProfilePageProps) {
   const currentAvatar = avatarPreview || profile?.avatarUrl;
   const gender = profile?.gender;
   const defaultAvatar = gender === "female"
-    ? "https://api.dicebear.com/7.x/avataaars/svg?seed=female&backgroundColor=b6e3f4"
-    : "https://api.dicebear.com/7.x/avataaars/svg?seed=male&backgroundColor=c0aede";
+    ? "/assets/default-avatars/female/1001.webp"
+    : "/assets/default-avatars/male/1031.webp";
 
   const countryInfo = ARAB_COUNTRIES.find(c => c.code === profile?.country);
 

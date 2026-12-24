@@ -9,6 +9,19 @@ function generateSakiId(base: number): string {
 
 const VIP_COST = 2000000;
 
+const DEFAULT_AVATAR_BASE = "https://ahmedxd1122.github.io/sakichat/assets/default-avatars";
+const DEFAULT_AVATAR_FILES = {
+  male: ["1031", "1032", "1033", "1034", "1035", "1036", "1037", "1038", "1039", "1040"],
+  female: ["1001", "1002", "1003", "1004", "1005", "1006", "1007", "1008", "1009", "1010"],
+};
+
+function getDefaultAvatarUrl(gender: "male" | "female", seed = "0") {
+  const files = DEFAULT_AVATAR_FILES[gender];
+  const numericSeed = [...String(seed)].reduce((sum, char) => sum + char.charCodeAt(0), 0);
+  const file = files[numericSeed % files.length];
+  return `${DEFAULT_AVATAR_BASE}/${gender}/${file}.webp`;
+}
+
 export const createProfile = mutation({
   args: {
     name: v.string(),
@@ -32,6 +45,7 @@ export const createProfile = mutation({
     const allProfiles = await ctx.db.query("profiles").collect();
     const baseId = 965478132 + allProfiles.length;
     const sakiId = generateSakiId(baseId);
+    const defaultAvatarUrl = getDefaultAvatarUrl(args.gender, sakiId);
 
     // توليد كود دعوة فريد
     const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -41,7 +55,7 @@ export const createProfile = mutation({
 
     const profileId = await ctx.db.insert("profiles", {
       userId, name: args.name, sakiId, country: args.country, gender: args.gender,
-      avatarUrl: args.avatarUrl,
+      avatarUrl: args.avatarUrl ?? args.avatarR2Url ?? defaultAvatarUrl,
       avatarStorageId: args.avatarStorageId,
       avatarR2Key: args.avatarR2Key,
       avatarR2Url: args.avatarR2Url,

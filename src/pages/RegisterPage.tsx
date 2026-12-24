@@ -12,6 +12,9 @@ interface RegisterPageProps {
   isProfileSetup?: boolean;
 }
 
+const DEFAULT_AVATAR_BASE = "/assets/default-avatars";
+const DEFAULT_AVATAR_FILES = { male: "1031.webp", female: "1001.webp" } as const;
+
 // مكوّن التحقق من كود الدعوة
 function ReferralCodeChecker({ code }: { code: string }) {
   const result = useQuery(
@@ -48,6 +51,7 @@ export default function RegisterPage({ onBack, isProfileSetup }: RegisterPagePro
   const [avatarPreview, setAvatarPreview] = useState<string>("");
   const [loading, setLoading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const displayedAvatarPreview = avatarPreview || (gender ? `${DEFAULT_AVATAR_BASE}/${gender}/${DEFAULT_AVATAR_FILES[gender]}` : "");
 
   // Block registration if device is banned
   if (fingerprint && registrationCheck && !registrationCheck.allowed) {
@@ -128,8 +132,8 @@ export default function RegisterPage({ onBack, isProfileSetup }: RegisterPagePro
             background: "rgba(255,255,255,0.15)",
             position: "relative",
           }}>
-            {avatarPreview ? (
-              <img src={avatarPreview} alt="avatar" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+            {displayedAvatarPreview ? (
+              <img src={displayedAvatarPreview} alt="avatar" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
             ) : (
               <>
                 <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center" }}>
