@@ -186,18 +186,18 @@ const VoiceRings = memo(({ color, isMe, al, size }: { color: string; isMe: boole
 });
 
 const GlassBubble = memo(function GlassBubble({
-  size, glowColor, borderColor, bgGradient, isSpeaking, isMe, seatSkinUrl, isEmpty, children,
+  size, glowColor, borderColor, bgGradient, isSpeaking, isMe, seatSkinUrl, isEmpty, hasMember, children,
 }: {
   size: number; glowColor: string; borderColor: string; bgGradient: string;
-  isSpeaking?: boolean; isMe?: boolean; seatSkinUrl?: string; isEmpty?: boolean; children: React.ReactNode;
+  isSpeaking?: boolean; isMe?: boolean; seatSkinUrl?: string; isEmpty?: boolean; hasMember?: boolean; children: React.ReactNode;
 }) {
   return (
     <div className="relative flex items-center justify-center rounded-full"
       style={{
         width: size, height: size,
-        background: seatSkinUrl ? "transparent" : bgGradient,
-        border: `${isSpeaking && isMe ? 2.5 : 2}px solid ${borderColor}`,
-        boxShadow: isSpeaking
+        background: seatSkinUrl || hasMember ? "transparent" : bgGradient,
+        border: hasMember ? "none" : `${isSpeaking && isMe ? 2.5 : 2}px solid ${borderColor}`,
+        boxShadow: hasMember && !seatSkinUrl ? "none" : isSpeaking
           ? isMe
             ? `0 0 0 3px ${glowColor}60, 0 0 20px ${glowColor}90, 0 6px 18px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.5)`
             : `0 0 0 2px ${glowColor}40, 0 0 14px ${glowColor}70, 0 6px 18px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.4)`
@@ -290,7 +290,7 @@ const RegularSeat = memo(function RegularSeat({
         )}
 
         <GlassBubble size={BUBBLE} glowColor={glow} borderColor={border} bgGradient={bg}
-          isSpeaking={isActuallySpeaking} isMe={isMe} seatSkinUrl={member ? seatSkinUrl : undefined} isEmpty={isEmpty}>
+          isSpeaking={isActuallySpeaking} isMe={isMe} seatSkinUrl={member ? seatSkinUrl : undefined} isEmpty={isEmpty} hasMember={!!member}>
           {member ? (
             <div className="absolute inset-0 flex items-center justify-center z-10" style={{ overflow: "visible", pointerEvents: "none" }}>
               <UserAvatar 

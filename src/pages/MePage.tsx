@@ -315,7 +315,7 @@ export default function MePage({
         .item-press:active { transform: scale(.98); transition: transform .1s ease; }
         .profile-hero { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 14px; padding: 18px 12px 0; }
         .avatar-button { border: 0; background: transparent; padding: 0; margin-bottom: 12px; }
-        .avatar-ring { width: 104px; height: 104px; padding: 4px; border: 4px solid #fff; border-radius: 999px; background: linear-gradient(135deg,#f2c14e,#fff1b8,#d69b24); box-shadow: 0 5px 18px rgba(180,120,20,.25); overflow: hidden; }
+        .avatar-ring { width: 104px; height: 104px; display: flex; align-items: center; justify-content: center; overflow: visible; }
         .profile-name { margin: 0 0 4px; color: #4a3520; font-size: 21px; line-height: 1.4; font-weight: 700; letter-spacing: .02em; }
         .id-pill { display: flex; align-items: center; gap: 6px; padding: 3px 12px; border: 1px solid rgba(201,157,64,.35); border-radius: 999px; background: rgba(255,255,255,.75); color: #8b6b39; font-size: 12px; font-weight: 500; letter-spacing: .05em; }
         .id-flag { font-size: 13px; }

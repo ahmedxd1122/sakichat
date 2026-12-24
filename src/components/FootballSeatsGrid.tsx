@@ -76,9 +76,9 @@ const FootballSeat = memo(function FootballSeat({
             width: 44,
             height: 44,
             background: member
-              ? "linear-gradient(145deg,#0d2010,#051a0a)"
+              ? "transparent"
               : "linear-gradient(145deg,rgba(8,22,8,0.92),rgba(4,12,4,0.96))",
-            border: `2px solid ${
+            border: member ? "none" : `2px solid ${
               speaking
                 ? "rgba(34,197,94,0.9)"
                 : isMe
@@ -87,7 +87,7 @@ const FootballSeat = memo(function FootballSeat({
                 ? "rgba(34,197,94,0.4)"
                 : "rgba(34,197,94,0.2)"
             }`,
-            boxShadow: speaking
+            boxShadow: member ? "none" : speaking
               ? "0 0 16px rgba(34,197,94,0.6), 0 0 30px rgba(34,197,94,0.2)"
               : isMe
               ? "0 0 10px rgba(251,191,36,0.3)"
