@@ -75,7 +75,6 @@ export default function BottomNav({ currentPage, setCurrentPage }: {
 
   const tabs = [
     { id: "home" as Page, label: tr("nav_home"), Icon: IconHome },
-    { id: "moments" as Page, label: tr("nav_moments"), Icon: IconStar },
     { id: "messages" as Page, label: tr("nav_messages"), Icon: IconComment },
     { id: "me" as Page, label: tr("nav_me"), Icon: IconUser },
   ];

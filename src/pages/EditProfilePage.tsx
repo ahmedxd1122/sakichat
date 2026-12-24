@@ -1,9 +1,8 @@
-import { useState, useRef } from "react";
+import { useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import { toast } from "../lib/toast";
 import { ARAB_COUNTRIES } from "../data/countries";
-import { useR2Upload } from "../lib/r2Upload";
 
 interface EditProfilePageProps {
   onBack: () => void;
@@ -12,19 +11,14 @@ interface EditProfilePageProps {
 export default function EditProfilePage({ onBack }: EditProfilePageProps) {
   const profile = useQuery(api.profiles.getMyProfile);
   const updateProfile = useMutation(api.profiles.updateProfile);
-  const generateAvatarUploadUrl = useMutation(api.profiles.generateAvatarUploadUrl);
-  const { uploadFile: uploadR2File } = useR2Upload();
 
   const [name, setName] = useState("");
   const [bio, setBio] = useState("");
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [selectedDefaultAvatar, setSelectedDefaultAvatar] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [initialized, setInitialized] = useState(false);
   const [showSheet, setShowSheet] = useState(false);
-
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const gifInputRef = useRef<HTMLInputElement>(null);
 
   if (profile && !initialized) {
     setName(profile.name);
@@ -32,46 +26,14 @@ export default function EditProfilePage({ onBack }: EditProfilePageProps) {
     setInitialized(true);
   }
 
-  const isVip = profile?.isVip ?? false;
-  const vipLevel = profile?.vipLevel ?? 0;
-  const canUploadGif = isVip && vipLevel >= 8;
-
-  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const isGif = file.type === "image/gif";
-    if (isGif && !canUploadGif) {
-      toast.error("رفع صور GIF متاح لـ VIP8 وأعلى فقط 👑");
-      return;
-    }
-    if (file.size > 10 * 1024 * 1024) {
-      toast.error("حجم الصورة يجب أن يكون أقل من 10 ميجابايت");
-      return;
-    }
-    setSelectedFile(file);
-    const reader = new FileReader();
-    reader.onload = (ev) => setAvatarPreview(ev.target?.result as string);
-    reader.readAsDataURL(file);
-  };
-
   const handleSave = async () => {
     if (!name.trim()) return toast.error("أدخل اسمك");
     setLoading(true);
     try {
-      let avatarStorageId = undefined;
-      let avatarR2Key = undefined;
-      let avatarR2Url = undefined;
-      if (selectedFile) {
-        const uploaded = await uploadR2File(selectedFile, "avatars");
-        avatarR2Key = uploaded.key;
-        avatarR2Url = uploaded.url;
-      }
       await updateProfile({
         name: name.trim(),
         bio: bio.trim(),
-        avatarStorageId,
-        avatarR2Key,
-        avatarR2Url,
+        ...(selectedDefaultAvatar ? { avatarUrl: selectedDefaultAvatar, avatarR2Key: undefined, avatarR2Url: undefined } : {}),
       });
       toast.success("تم تحديث الملف الشخصي ✅");
       onBack();
@@ -82,8 +44,12 @@ export default function EditProfilePage({ onBack }: EditProfilePageProps) {
     }
   };
 
-  const currentAvatar = avatarPreview || profile?.avatarUrl;
   const gender = profile?.gender;
+  const defaultAvatarFiles = gender === "female"
+    ? ["1001", "1002", "1003", "1004", "1005", "1006", "1007", "1008", "1009", "1010"]
+    : ["1031", "1032", "1033", "1034", "1035", "1036", "1037", "1038", "1039", "1040"];
+  const defaultAvatarUrls = defaultAvatarFiles.map(file => `/assets/default-avatars/${gender === "female" ? "female" : "male"}/${file}.webp`);
+  const currentAvatar = selectedDefaultAvatar || avatarPreview || profile?.avatarUrl;
   const defaultAvatar = gender === "female"
     ? "/assets/default-avatars/female/1001.webp"
     : "/assets/default-avatars/male/1031.webp";
@@ -175,12 +141,6 @@ export default function EditProfilePage({ onBack }: EditProfilePageProps) {
           <p className="text-xs" style={{ color: "rgba(255,255,255,0.55)" }}>
             اضغط على الصورة لتغييرها
           </p>
-          {canUploadGif && (
-            <span className="text-xs px-3 py-1 rounded-full font-bold"
-              style={{ background: "rgba(255,212,0,0.2)", border: "1px solid rgba(255,212,0,0.4)", color: "#FFD400" }}>
-              ✅ GIF متاح لك (VIP8+)
-            </span>
-          )}
         </div>
 
         {/* ── Name ── */}
@@ -298,22 +258,6 @@ export default function EditProfilePage({ onBack }: EditProfilePageProps) {
         </button>
       </div>
 
-      {/* ── Hidden file inputs ── */}
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        onChange={handleFileSelect}
-        className="hidden"
-      />
-      <input
-        ref={gifInputRef}
-        type="file"
-        accept="image/gif"
-        onChange={handleFileSelect}
-        className="hidden"
-      />
-
       {/* ── Bottom Sheet ── */}
       {showSheet && (
         <div
@@ -333,28 +277,33 @@ export default function EditProfilePage({ onBack }: EditProfilePageProps) {
               تغيير الصورة
             </p>
 
-            <button
-              className="w-full py-4 text-center font-bold text-gray-800 text-sm border-b border-gray-100 active:bg-gray-50"
-              onClick={() => { fileInputRef.current?.click(); setShowSheet(false); }}
-            >
-              📷 اختيار صورة عادية
-            </button>
-
-            <button
-              className="w-full py-4 text-center font-bold text-sm border-b border-gray-100 active:bg-gray-50"
-              style={{ color: canUploadGif ? "#f59e0b" : "#9ca3af" }}
-              onClick={() => {
-                if (!canUploadGif) {
-                  toast.error("رفع GIF متاح لـ VIP8 وأعلى فقط 👑");
-                  setShowSheet(false);
-                  return;
-                }
-                gifInputRef.current?.click();
-                setShowSheet(false);
-              }}
-            >
-              🎞️ اختيار GIF {!canUploadGif && "(VIP8+ فقط)"}
-            </button>
+            <p className="text-center text-xs text-gray-500 px-4 pt-3">
+              اختر صورة مناسبة لجنسك
+            </p>
+            <div className="grid grid-cols-5 gap-2 p-4">
+              {defaultAvatarUrls.map(url => (
+                <button
+                  key={url}
+                  type="button"
+                  aria-label="اختيار الصورة الافتراضية"
+                  onClick={() => {
+                    setSelectedDefaultAvatar(url);
+                    setAvatarPreview(url);
+                    setShowSheet(false);
+                  }}
+                  className="relative aspect-square overflow-hidden rounded-2xl active:scale-95 transition-transform"
+                  style={{
+                    border: selectedDefaultAvatar === url ? "3px solid #0b2a5b" : "2px solid #e5e7eb",
+                    background: "#f3f4f6",
+                  }}
+                >
+                  <img src={url} alt="" className="w-full h-full object-cover" />
+                  {selectedDefaultAvatar === url && (
+                    <span className="absolute inset-0 flex items-center justify-center bg-black/25 text-white text-xl">✓</span>
+                  )}
+                </button>
+              ))}
+            </div>
 
             <button
               className="w-full py-4 text-center font-bold text-red-400 text-sm active:bg-gray-50"
