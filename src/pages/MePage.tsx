@@ -2,7 +2,7 @@
 import { useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import { AristocracyName } from "../components/AristocracyBadge";
-import { ProTitle } from "../components/VipBadge";
+import { VipName, VipTitle, ProTitle } from "../components/VipBadge";
 import UserAvatar from "../components/UserAvatar";
 import { Page } from "../App";
 import { useState } from "react";
@@ -63,26 +63,18 @@ function LineIcon({ name, className = "w-5 h-5" }: { name: IconName | "copy" | "
   return <svg {...common}>{icons[name]}</svg>;
 }
 
-function ProName({ name, level = 0, className = "" }: { name?: string; level?: number; className?: string }) {
-  const palette: Record<number, [string, string]> = {
-    1: ["#ef4444", "#f97316"], 2: ["#f59e0b", "#facc15"], 3: ["#10b981", "#22d3ee"],
-    4: ["#3b82f6", "#a855f7"], 5: ["#8b5cf6", "#ec4899"],
-  };
-  const [from, to] = palette[Math.min(5, Math.max(1, level))] ?? ["#475569", "#0f172a"];
-  if (!level) return <span className={className}>{name || "مستخدم"}</span>;
-  return <span className={`font-black ${className}`} style={{ background: `linear-gradient(90deg,${from},${to},${from})`, backgroundSize: "200% auto", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", animation: "pro-name-flow 2.4s linear infinite", filter: `drop-shadow(0 0 5px ${from}70)` }}>{name || "مستخدم"}</span>;
-}
-
-function ProfileName({ profile, proLevel, isPro, aristocracyActive, aristocracyLevel, aristocracyDbName }: any) {
+function ProfileName({ profile, proLevel, isPro, vipLevel, isVip, myVipInfo, aristocracyActive, aristocracyLevel, aristocracyDbName }: any) {
   if (aristocracyActive) return <AristocracyName level={aristocracyLevel} className="text-xl" dbName={aristocracyDbName}>{profile.name}</AristocracyName>;
-  return <ProName name={profile.name} level={isPro ? proLevel : 0} />;
+  if (isPro) return <VipName name={profile.name} level={proLevel} membership="pro" />;
+  if (isVip) return <VipName name={profile.name} level={vipLevel} vipConfig={myVipInfo?.config} />;
+  return <span style={{ color: "#1a1a2e" }}>{profile.name || "مستخدم"}</span>;
 }
 
-function StatsRow({ followingCount, followersCount, onFollowing, onFollowers, onVisitors, lang }: any) {
-  const visitorsCount = useQuery(api.socialLists.getMyVisitorsCount) ?? 0;
-  const canSeeVisitors = true;
+function StatsRow({ followingCount, followersCount, isVip, vipLevel, isSuperAdmin, onFollowing, onFollowers, onVisitors, lang }: any) {
+  const canSeeVisitors = isSuperAdmin || (isVip && vipLevel >= 4);
+  const visitorsCount = useQuery(api.socialLists.getMyVisitorsCount, canSeeVisitors ? {} : "skip") ?? 0;
   const items = [
-    { label: lang === "en" ? "Visitors" : "زائر", value: formatNumber(visitorsCount), onClick: onVisitors, locked: false },
+    { label: lang === "en" ? "Visitors" : "من زارني", value: canSeeVisitors ? formatNumber(visitorsCount) : "VIP4", onClick: onVisitors, locked: !canSeeVisitors },
     { label: lang === "en" ? "Following" : "متابعة", value: formatNumber(followingCount), onClick: onFollowing },
     { label: lang === "en" ? "Fans" : "متابعين", value: formatNumber(followersCount), onClick: onFollowers },
   ];
@@ -133,13 +125,14 @@ function MenuItem({ icon, label, action, iconClass, value, badge, isNew }: { ico
 export default function MePage({
   setCurrentPage, onOpenProfile, onOpenWallet, onOpenStore, onOpenPro, onOpenVip,
   onOpenFamily, onOpenAgent, onOpenSettings, onOpenEdit, onOpenLevel,
-  onOpenVipFeatures, onOpenBan, onOpenAdminDashboard, onOpenAristocracy, onOpenCpHome,
+  onOpenVipFeatures, onOpenProSettings, onOpenBan, onOpenAdminDashboard, onOpenAristocracy, onOpenCpHome,
 }: MePageProps) {
   const profile = useQuery(api.profiles.getMyProfile);
   const myRoom = useQuery(api.rooms.getMyRoom);
   const familyInfo = useQuery(api.families.getFamilyByUserId, profile ? { userId: profile.userId } : "skip");
   const cpHome = useQuery(api.cpHome.getCpHome, profile ? { userId: profile.userId } : "skip");
   const superAdminAssets = useQuery(api.superAdmin.getSuperAdminAssets);
+  const myVipInfo = useQuery(api.vip.getMyVipInfo);
   const { lang, isRtl, changeLang } = useLang();
   const [showBadges, setShowBadges] = useState(false);
   const [showInvite, setShowInvite] = useState(false);
@@ -147,21 +140,23 @@ export default function MePage({
   const [showLanguageModal, setShowLanguageModal] = useState(false);
   const [toastText, setToastText] = useState<string | null>(null);
 
+  const isPro = Boolean(profile?.isPro && (profile.proExpiresAt ?? 0) > Date.now());
+  const proLevel = profile?.proLevel ?? (isPro ? 1 : 0);
+  const isVip = Boolean(profile?.isVip && (!profile.vipExpiresAt || profile.vipExpiresAt > Date.now()));
+  const vipLevel = profile?.vipLevel ?? (isVip ? 1 : 0);
+  const isSuperAdmin = Boolean(profile?.isSuperAdmin);
+  const isAgent = Boolean(profile?.isAgent);
+  const wealthLevel = profile?.wealthLevel ?? 0;
+  const charismaLevel = profile?.charismaLevel ?? 0;
+  const aristocracyLevel = profile?.aristocracyLevel ?? 0;
+  const aristocracyActive = aristocracyLevel > 0 && (profile?.aristocracyExpiresAt ?? 0) > Date.now();
+  const aristocracyDbLevel = useQuery(api.aristocracyAdmin.getAristocracyConfigForUser, profile && aristocracyActive ? { level: aristocracyLevel } : "skip");
+  const displayLevel = Math.max(wealthLevel, charismaLevel, 1);
+
   if (!profile) {
     return <div className="me-loading"><div className="loading-ring" /></div>;
   }
 
-  const isPro = Boolean(profile.isPro && (profile.proExpiresAt ?? 0) > Date.now());
-  const proLevel = profile.proLevel ?? (isPro ? 1 : 0);
-  const isVip = Boolean(profile.isVip && (!profile.vipExpiresAt || profile.vipExpiresAt > Date.now()));
-  const isSuperAdmin = Boolean(profile.isSuperAdmin);
-  const isAgent = Boolean(profile.isAgent);
-  const wealthLevel = profile.wealthLevel ?? 0;
-  const charismaLevel = profile.charismaLevel ?? 0;
-  const aristocracyLevel = profile.aristocracyLevel ?? 0;
-  const aristocracyActive = aristocracyLevel > 0 && (profile.aristocracyExpiresAt ?? 0) > Date.now();
-  const aristocracyDbLevel = useQuery(api.aristocracyAdmin.getAristocracyConfigForUser, aristocracyActive ? { level: aristocracyLevel } : "skip");
-  const displayLevel = Math.max(wealthLevel, charismaLevel, 1);
   const isCustomerService = Boolean(profile.isCustomerService);
   // بيت الحب مدخل عام في صفحة «أنا»؛ تُعرض بيانات CP عند توفرها وتبقى البطاقة قابلة للفتح للجميع.
   const hasActiveCp = true;
@@ -175,7 +170,7 @@ export default function MePage({
   const cpRemaining = cpNextThreshold == null ? 0 : Math.max(0, cpNextThreshold - cpTotalGifts);
 
   const badges = buildBadges({
-    isPro, proLevel, isSuperAdmin, isAgent, isActive: profile.isActive,
+    isVip, vipLevel, vipConfig: myVipInfo?.config, isPro, proLevel, isSuperAdmin, isAgent, isActive: profile.isActive,
     wealthLevel, charismaLevel,
     familyInfo: familyInfo ? { name: familyInfo.name, role: familyInfo.role } : null,
     isRoomOwner: Boolean(myRoom),
@@ -233,10 +228,10 @@ export default function MePage({
       <main className="me-shell">
         <section className="profile-hero">
           <button type="button" onClick={onOpenProfile} className="avatar-button item-press" aria-label="فتح الملف الشخصي">
-            <div className="avatar-ring"><UserAvatar userId={profile.userId} avatarUrl={profile.avatarUrl} name={profile.name} size={92} showFrame isSuperAdmin={isSuperAdmin} isVip={false} /></div>
+            <div className="avatar-ring"><UserAvatar userId={profile.userId} avatarUrl={profile.avatarUrl} name={profile.name} size={92} showFrame isSuperAdmin={isSuperAdmin} isVip={isVip} vipLevel={vipLevel} /></div>
           </button>
-          <h2 className="profile-name"><ProfileName profile={profile} proLevel={proLevel} isPro={isPro} aristocracyActive={aristocracyActive} aristocracyLevel={aristocracyLevel} aristocracyDbName={aristocracyDbLevel?.name} /></h2>
-          {isPro && <div className="mt-1"><ProTitle level={proLevel} size="sm" /></div>}
+          <h2 className="profile-name"><ProfileName profile={profile} proLevel={proLevel} isPro={isPro} vipLevel={vipLevel} isVip={isVip} myVipInfo={myVipInfo} aristocracyActive={aristocracyActive} aristocracyLevel={aristocracyLevel} aristocracyDbName={aristocracyDbLevel?.name} /></h2>
+          {(isVip || isPro) && <div className="mt-1 flex items-center justify-center gap-1.5">{isVip && <VipTitle level={vipLevel} vipConfig={myVipInfo?.config} size="sm" />}{isPro && <ProTitle level={proLevel} size="sm" />}</div>}
           <button type="button" onClick={copySakiId} className="id-pill item-press" aria-label="نسخ معرف ملتقانا">
             <LineIcon name="copy" className="w-3.5 h-3.5" />
             <span>ID: {profile.sakiId ?? "—"}</span>
@@ -246,7 +241,7 @@ export default function MePage({
             <span className="level-pill level-wealth"><LineIcon name="wallet" className="w-3.5 h-3.5" />ثروة <b>{wealthLevel}</b></span>
             <span className="level-pill level-charisma"><LineIcon name="heart" className="w-3.5 h-3.5" />كاريزما <b>{charismaLevel}</b></span>
           </div>
-          <StatsRow followingCount={profile.followingCount ?? 0} followersCount={profile.followersCount ?? 0} onFollowing={() => setShowFollowers("following")} onFollowers={() => setShowFollowers("followers")} onVisitors={() => setShowFollowers("visitors")} lang={lang} />
+          <StatsRow followingCount={profile.followingCount ?? 0} followersCount={profile.followersCount ?? 0} isVip={isVip} vipLevel={vipLevel} isSuperAdmin={isSuperAdmin} onFollowing={() => setShowFollowers("following")} onFollowers={() => setShowFollowers("followers")} onVisitors={() => setShowFollowers("visitors")} lang={lang} />
         </section>
 
         <section className="vip-banner">

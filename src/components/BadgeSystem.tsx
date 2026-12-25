@@ -1,7 +1,7 @@
 // نظام الأوسمة الاحترافي - SVG بدون إيموجي مع خلفيات لامعة
 import React from "react";
 import { getLevelColor } from "../lib/levelSystem";
-import { getProConfig, SUPER_ADMIN_BADGE_URL } from "./VipBadge";
+import { getVipConfig, getProConfig, VIP1_BADGE_URL, SUPER_ADMIN_BADGE_URL } from "./VipBadge";
 import { getAristocracyConfig } from "./AristocracyBadge";
 
 export interface BadgeData {
@@ -220,12 +220,15 @@ function SuperAdminImageIcon({ size = 30 }: { size?: number }) {
 // ── Badge Builder ──────────────────────────────────────────────────────────────
 
 export function buildBadges({
-  isPro, proLevel, isSuperAdmin, isAdmin, isAgent, isActive,
+  isVip, vipLevel, vipConfig: suppliedVipConfig, isPro, proLevel, isSuperAdmin, isAdmin, isAgent, isActive,
   wealthLevel, charismaLevel, familyInfo, isBestRoom, isRoomOwner,
   isLuckyBagKing, isGamesKing, hasReelsBadge, hasPostsBadge,
   aristocracyLevel, aristocracyExpiresAt, isSakiAmbassador,
   isMomentsKing, isMomentWriter, isMillionaireTitle, isReelsKing,
 }: {
+  isVip?: boolean;
+  vipLevel?: number;
+  vipConfig?: any;
   isPro?: boolean;
   proLevel?: number;
   isSuperAdmin?: boolean;
@@ -250,6 +253,7 @@ export function buildBadges({
   isReelsKing?: boolean;
 }): BadgeData[] {
   const badges: BadgeData[] = [];
+  const vipConfig = suppliedVipConfig ?? getVipConfig(vipLevel);
   const proConfig = getProConfig(proLevel);
 
   // ── Aristocracy Badge (highest priority) ──
@@ -292,6 +296,30 @@ export function buildBadges({
         text: "#ffd700",
       },
       icon: <AmbassadorIcon color="#ffd700" size={30} />,
+      shimmer: true,
+    });
+  }
+
+  // VIP and PRO remain separate memberships; render both when both are active.
+  if (isVip && vipConfig) {
+    const vipColor = vipConfig.nameColor ?? "#fbbf24";
+    const vipBadgeUrl = vipConfig.badgeUrl ?? (vipLevel === 1 ? VIP1_BADGE_URL : undefined);
+    badges.push({
+      id: "vip",
+      label: vipConfig.name ?? `VIP ${vipLevel ?? 1}`,
+      sublabel: `المستوى ${vipLevel ?? 1}`,
+      tier: "legendary",
+      colors: {
+        primary: vipColor,
+        secondary: vipConfig.glowColor ?? vipColor,
+        glow: vipConfig.glowColor ?? vipColor,
+        bg: `linear-gradient(135deg, ${vipColor}20, ${vipColor}10)`,
+        border: `${vipColor}60`,
+        text: vipColor,
+      },
+      icon: vipBadgeUrl
+        ? <img src={vipBadgeUrl} alt={`VIP${vipLevel ?? 1}`} style={{ width: 30, height: 30, objectFit: "contain" }} />
+        : <CrownIcon color={vipColor} size={30} />,
       shimmer: true,
     });
   }
