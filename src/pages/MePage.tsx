@@ -23,6 +23,7 @@ interface MePageProps {
   onOpenWallet: () => void;
   onOpenStore: () => void;
   onOpenPro: () => void;
+  onOpenVip?: () => void;
   onOpenProSettings: () => void;
   onOpenFamily: () => void;
   onOpenAgent: () => void;
@@ -130,7 +131,7 @@ function MenuItem({ icon, label, action, iconClass, value, badge, isNew }: { ico
 }
 
 export default function MePage({
-  setCurrentPage, onOpenProfile, onOpenWallet, onOpenStore, onOpenPro,
+  setCurrentPage, onOpenProfile, onOpenWallet, onOpenStore, onOpenPro, onOpenVip,
   onOpenFamily, onOpenAgent, onOpenSettings, onOpenEdit, onOpenLevel,
   onOpenVipFeatures, onOpenBan, onOpenAdminDashboard, onOpenAristocracy, onOpenCpHome,
 }: MePageProps) {
@@ -152,6 +153,7 @@ export default function MePage({
 
   const isPro = Boolean(profile.isPro && (profile.proExpiresAt ?? 0) > Date.now());
   const proLevel = profile.proLevel ?? (isPro ? 1 : 0);
+  const isVip = Boolean(profile.isVip && (!profile.vipExpiresAt || profile.vipExpiresAt > Date.now()));
   const isSuperAdmin = Boolean(profile.isSuperAdmin);
   const isAgent = Boolean(profile.isAgent);
   const wealthLevel = profile.wealthLevel ?? 0;
@@ -206,6 +208,7 @@ export default function MePage({
 
   const menuItems: Array<{ icon: IconName; label: string; action: () => void; iconClass: string; value?: string; badge?: string; isNew?: boolean }> = [
     { icon: "vip", label: "PRO SAKI", action: onOpenPro, iconClass: "menu-amber", value: isPro ? `PRO ${proLevel}` : "ترقية الآن" },
+    { icon: "vip", label: lang === "en" ? "VIP Membership" : "عضوية VIP", action: () => (onOpenVip ?? onOpenVipFeatures ?? (() => {}))(), iconClass: "menu-amber", value: isVip ? `VIP ${profile.vipLevel ?? 1}` : (lang === "en" ? "Explore" : "استكشف المزايا") },
     { icon: "gem", label: lang === "en" ? "Aristocracy" : "الأرستقراطية", action: () => onOpenAristocracy?.(), iconClass: "menu-indigo" },
     { icon: "badge", label: lang === "en" ? "Badge" : "الشارة", action: () => setShowBadges(true), iconClass: "menu-purple" },
     { icon: "invite", label: lang === "en" ? "Invite Friend" : "دعوة صديق", action: () => setShowInvite(true), iconClass: "menu-rose", isNew: true },

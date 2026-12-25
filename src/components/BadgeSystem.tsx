@@ -1,7 +1,7 @@
 // نظام الأوسمة الاحترافي - SVG بدون إيموجي مع خلفيات لامعة
 import React from "react";
 import { getLevelColor } from "../lib/levelSystem";
-import { getVipConfig, SUPER_ADMIN_BADGE_URL } from "./VipBadge";
+import { getProConfig, SUPER_ADMIN_BADGE_URL } from "./VipBadge";
 import { getAristocracyConfig } from "./AristocracyBadge";
 
 export interface BadgeData {
@@ -250,7 +250,7 @@ export function buildBadges({
   isReelsKing?: boolean;
 }): BadgeData[] {
   const badges: BadgeData[] = [];
-  const proConfig = getVipConfig(proLevel);
+  const proConfig = getProConfig(proLevel);
 
   // ── Aristocracy Badge (highest priority) ──
   const aristoActive = aristocracyLevel && aristocracyLevel > 0 && aristocracyExpiresAt && aristocracyExpiresAt > Date.now();

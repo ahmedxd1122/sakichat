@@ -8,11 +8,33 @@ export const DEFAULT_VIP_PRICES: Record<number, number> = {
   5: 13_000_000, 6: 20_000_000, 7: 30_000_000, 8: 50_000_000,
 };
 
+async function resolveVipStorageUrl(ctx: any, storageId: any) {
+  if (!storageId) return undefined;
+  return (await ctx.storage.getUrl(storageId)) ?? undefined;
+}
+
+async function withVipAssetUrls(ctx: any, level: any) {
+  const [badgeStorageUrl, frameStorageUrl, bubbleStorageUrl, titleStorageUrl, entryStorageUrl, entryThumbnailStorageUrl] = await Promise.all([
+    resolveVipStorageUrl(ctx, level.badgeStorageId), resolveVipStorageUrl(ctx, level.frameStorageId),
+    resolveVipStorageUrl(ctx, level.chatBubbleStorageId), resolveVipStorageUrl(ctx, level.titleStorageId),
+    resolveVipStorageUrl(ctx, level.entryStorageId), resolveVipStorageUrl(ctx, level.entryThumbnailStorageId),
+  ]);
+  return {
+    ...level,
+    badgeUrl: level.badgeR2Url ?? level.badgeUrl ?? badgeStorageUrl,
+    frameUrl: level.frameR2Url ?? level.frameUrl ?? frameStorageUrl,
+    chatBubbleUrl: level.chatBubbleR2Url ?? level.chatBubbleUrl ?? bubbleStorageUrl,
+    titleUrl: level.titleR2Url ?? level.titleUrl ?? titleStorageUrl,
+    entryUrl: level.entryR2Url ?? level.entryUrl ?? entryStorageUrl,
+    entryThumbnailUrl: level.entryThumbnailR2Url ?? level.entryThumbnailUrl ?? entryThumbnailStorageUrl,
+  };
+}
+
 export const getVipLevels = query({
   args: {},
   handler: async (ctx) => {
     const levels = await ctx.db.query("vipLevels").order("asc").collect();
-    return levels.map((level) => ({ ...level, badgeUrl: level.badgeR2Url ?? level.badgeUrl, frameUrl: level.frameR2Url ?? level.frameUrl, chatBubbleUrl: level.chatBubbleR2Url ?? level.chatBubbleUrl, titleUrl: level.titleR2Url ?? level.titleUrl, entryUrl: level.entryR2Url ?? level.entryUrl, entryThumbnailUrl: level.entryThumbnailR2Url ?? level.entryThumbnailUrl }));
+    return await Promise.all(levels.map((level) => withVipAssetUrls(ctx, level)));
   },
 });
 
@@ -20,7 +42,7 @@ export const getVipLevel = query({
   args: { level: v.number() },
   handler: async (ctx, args) => {
     const level = await ctx.db.query("vipLevels").withIndex("by_level", (q) => q.eq("level", args.level)).first();
-    return level ? { ...level, badgeUrl: level.badgeR2Url ?? level.badgeUrl, frameUrl: level.frameR2Url ?? level.frameUrl, chatBubbleUrl: level.chatBubbleR2Url ?? level.chatBubbleUrl, titleUrl: level.titleR2Url ?? level.titleUrl, entryUrl: level.entryR2Url ?? level.entryUrl, entryThumbnailUrl: level.entryThumbnailR2Url ?? level.entryThumbnailUrl } : null;
+    return level ? await withVipAssetUrls(ctx, level) : null;
   },
 });
 
@@ -90,12 +112,12 @@ export const upsertVipLevel = mutation({
     let entryUrl = existing?.entryUrl;
     let entryThumbnailUrl = existing?.entryThumbnailUrl;
 
-    if (args.badgeStorageId) badgeUrl = (await undefined) ?? undefined;
-    if (args.frameStorageId) frameUrl = (await undefined) ?? undefined;
-    if (args.chatBubbleStorageId) chatBubbleUrl = (await undefined) ?? undefined;
-    if (args.titleStorageId) titleUrl = (await undefined) ?? undefined;
-    if (args.entryStorageId) entryUrl = (await undefined) ?? undefined;
-    if (args.entryThumbnailStorageId) entryThumbnailUrl = (await undefined) ?? undefined;
+    if (args.badgeStorageId) badgeUrl = await resolveVipStorageUrl(ctx, args.badgeStorageId);
+    if (args.frameStorageId) frameUrl = await resolveVipStorageUrl(ctx, args.frameStorageId);
+    if (args.chatBubbleStorageId) chatBubbleUrl = await resolveVipStorageUrl(ctx, args.chatBubbleStorageId);
+    if (args.titleStorageId) titleUrl = await resolveVipStorageUrl(ctx, args.titleStorageId);
+    if (args.entryStorageId) entryUrl = await resolveVipStorageUrl(ctx, args.entryStorageId);
+    if (args.entryThumbnailStorageId) entryThumbnailUrl = await resolveVipStorageUrl(ctx, args.entryThumbnailStorageId);
     badgeUrl = args.badgeR2Url ?? badgeUrl; frameUrl = args.frameR2Url ?? frameUrl;
     chatBubbleUrl = args.chatBubbleR2Url ?? chatBubbleUrl; titleUrl = args.titleR2Url ?? titleUrl;
     entryUrl = args.entryR2Url ?? entryUrl; entryThumbnailUrl = args.entryThumbnailR2Url ?? entryThumbnailUrl;
@@ -194,6 +216,7 @@ export const purchaseVip = mutation({
       throw new Error(`لديك بالفعل VIP${args.vipLevel}`);
     const vipLevelConfig = await ctx.db.query("vipLevels").withIndex("by_level", (q) => q.eq("level", args.vipLevel)).first();
     if (!vipLevelConfig) throw new Error("مستوى VIP غير موجود");
+    const vipAssets = await withVipAssetUrls(ctx, vipLevelConfig);
     const price = vipLevelConfig?.price ?? DEFAULT_VIP_PRICES[args.vipLevel] ?? 0;
     const coins = profile.goldCoins ?? 0;
     if (coins < price) throw new Error(`رصيدك غير كافٍ. تحتاج ${price.toLocaleString()} عملة`);
@@ -204,11 +227,11 @@ export const purchaseVip = mutation({
       vipLevel: args.vipLevel, vipExpiresAt: expiresAt,
     });
 
-    if (vipLevelConfig.frameUrl) {
-      await _addFrameToBag(ctx, userId, args.vipLevel, vipLevelConfig.frameUrl, vipLevelConfig.frameMediaType, expiresAt, now);
+    if (vipAssets.frameUrl) {
+      await _addFrameToBag(ctx, userId, args.vipLevel, vipAssets.frameUrl, vipLevelConfig.frameMediaType, expiresAt, now);
     }
-    if (vipLevelConfig.entryUrl) {
-      await _addEntryToBag(ctx, userId, args.vipLevel, vipLevelConfig.entryUrl, vipLevelConfig.entryMediaType, vipLevelConfig.entryThumbnailUrl, expiresAt, now);
+    if (vipAssets.entryUrl) {
+      await _addEntryToBag(ctx, userId, args.vipLevel, vipAssets.entryUrl, vipLevelConfig.entryMediaType, vipAssets.entryThumbnailUrl, expiresAt, now);
     }
 
     await ctx.db.insert("notifications", {
@@ -286,16 +309,17 @@ export const upgradeUserVip = mutation({
     if (!targetProfile) throw new Error("المستخدم غير موجود");
     const vipLevel = await ctx.db.query("vipLevels").withIndex("by_level", (q) => q.eq("level", args.vipLevel)).first();
     if (!vipLevel) throw new Error("مستوى VIP غير موجود");
+    const vipAssets = await withVipAssetUrls(ctx, vipLevel);
     const now = Date.now();
     const expiresAt = args.durationDays ? now + args.durationDays * 24 * 60 * 60 * 1000 : null;
     await ctx.db.patch(targetProfile._id, { isVip: true, vipLevel: args.vipLevel, vipExpiresAt: expiresAt ?? undefined });
 
     const exp = expiresAt ?? now + 365 * 86400000;
-    if (vipLevel.frameUrl) {
-      await _addFrameToBag(ctx, targetProfile.userId, args.vipLevel, vipLevel.frameUrl, vipLevel.frameMediaType, exp, now);
+    if (vipAssets.frameUrl) {
+      await _addFrameToBag(ctx, targetProfile.userId, args.vipLevel, vipAssets.frameUrl, vipLevel.frameMediaType, exp, now);
     }
-    if (vipLevel.entryUrl) {
-      await _addEntryToBag(ctx, targetProfile.userId, args.vipLevel, vipLevel.entryUrl, vipLevel.entryMediaType, vipLevel.entryThumbnailUrl, exp, now);
+    if (vipAssets.entryUrl) {
+      await _addEntryToBag(ctx, targetProfile.userId, args.vipLevel, vipAssets.entryUrl, vipLevel.entryMediaType, vipAssets.entryThumbnailUrl, exp, now);
     }
 
     await ctx.db.insert("notifications", {
@@ -330,7 +354,7 @@ export const getMyVipInfo = query({
     return {
       level: profile.vipLevel,
       expiresAt: profile.vipExpiresAt,
-      config: vipLevel ? { ...vipLevel, badgeUrl: vipLevel.badgeR2Url ?? vipLevel.badgeUrl, frameUrl: vipLevel.frameR2Url ?? vipLevel.frameUrl, chatBubbleUrl: vipLevel.chatBubbleR2Url ?? vipLevel.chatBubbleUrl, titleUrl: vipLevel.titleR2Url ?? vipLevel.titleUrl, entryUrl: vipLevel.entryR2Url ?? vipLevel.entryUrl, entryThumbnailUrl: vipLevel.entryThumbnailR2Url ?? vipLevel.entryThumbnailUrl } : vipLevel,
+      config: vipLevel ? await withVipAssetUrls(ctx, vipLevel) : vipLevel,
       lastVipDailyClaim: (profile as any).lastVipDailyClaim ?? 0,
     };
   },
@@ -342,7 +366,7 @@ export const getVipConfigForUser = query({
     const profile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", args.userId)).unique();
     if (!profile?.isVip || !profile.vipLevel) return null;
     const vipLevel = await ctx.db.query("vipLevels").withIndex("by_level", (q) => q.eq("level", profile.vipLevel!)).first();
-    return vipLevel ? { ...vipLevel, badgeUrl: vipLevel.badgeR2Url ?? vipLevel.badgeUrl, frameUrl: vipLevel.frameR2Url ?? vipLevel.frameUrl, chatBubbleUrl: vipLevel.chatBubbleR2Url ?? vipLevel.chatBubbleUrl, titleUrl: vipLevel.titleR2Url ?? vipLevel.titleUrl, entryUrl: vipLevel.entryR2Url ?? vipLevel.entryUrl, entryThumbnailUrl: vipLevel.entryThumbnailR2Url ?? vipLevel.entryThumbnailUrl } : null;
+    return vipLevel ? await withVipAssetUrls(ctx, vipLevel) : null;
   },
 });
 

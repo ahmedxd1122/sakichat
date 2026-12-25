@@ -507,7 +507,7 @@ function AuthenticatedApp() {
               setCurrentPage={setCurrentPage}
               onOpenProfile={() => { if (profile?.userId) { setSelectedUserId(profile.userId); setCurrentPage("user-profile"); } }}
               onOpenWallet={() => setMeSubPage("wallet")} onOpenStore={() => setMeSubPage("store")}
-              onOpenPro={() => setMeSubPage("pro")} onOpenProSettings={() => setMeSubPage("pro-settings")} onOpenFamily={() => setMeSubPage("host-agency")}
+              onOpenPro={() => setMeSubPage("pro")} onOpenVip={() => setMeSubPage("vip")} onOpenProSettings={() => setMeSubPage("pro-settings")} onOpenFamily={() => setMeSubPage("host-agency")}
               onOpenAgent={() => setMeSubPage("agent")} onOpenSettings={() => setMeSubPage("settings")}
               onOpenEdit={() => setMeSubPage("edit")} onOpenLevel={() => setMeSubPage("level")}
               onOpenVipFeatures={() => setMeSubPage("vip-features")} onOpenBan={() => setMeSubPage("ban")}
@@ -549,7 +549,7 @@ function AuthenticatedApp() {
           </div>
         )}
         {meSubPage === "admin-aristocracy" && profile?.isSuperAdmin && <div className="fixed inset-0 z-[300] bg-[#0f0f1a]"><AdminAristocracyPage onBack={() => setMeSubPage(null)} /></div>}
-        {meSubPage === "vip-features" && <div className="fixed inset-0 z-[300] bg-[#0f0f1a]"><VipFeaturesPage onBack={() => setMeSubPage(null)} /></div>}
+        {meSubPage === "vip-features" && <div className="fixed inset-0 z-[300] bg-[#0f0f1a]"><VipFeaturesPage onBack={() => setMeSubPage(null)} onOpenVip={() => setMeSubPage("vip")} /></div>}
         {meSubPage === "pro" && <div className="fixed inset-0 z-[300] bg-white"><ProMembershipPage onBack={() => setMeSubPage(null)} onOpenSettings={() => setMeSubPage("pro-settings")} /></div>}
         {meSubPage === "pro-settings" && <div className="fixed inset-0 z-[300] bg-white"><ProSettingsPage onBack={() => setMeSubPage("pro")} /></div>}
         {meSubPage === "cp-home" && profile && (

@@ -50,14 +50,23 @@ export const PRO_DAILY_REWARDS: Record<number, number> = {
   11: 8000, 12: 15000,
 };
 
-// Compatibility exports for legacy internal imports; visible labels are PRO.
-export const VIP1_BADGE_URL = PRO1_BADGE_URL;
+// Keep legacy VIP presentation separate from the current PRO membership.
+export const VIP1_BADGE_URL = "https://h.top4top.io/p_37504wmoi1.jpg";
 export const VIP1_FRAME_URL = PRO1_FRAME_URL;
-export const VIP_FEATURES = PRO_FEATURES;
-export const VIP_LEVELS = PRO_LEVELS;
+export const VIP_FEATURES: Record<number, string[]> = Object.fromEntries(
+  Object.entries(PRO_FEATURES).map(([level, features]) => [level, features.map((feature) => feature.replaceAll("PRO", "VIP"))]),
+);
+export const VIP_LEVELS = Object.fromEntries(
+  Object.entries(PRO_LEVELS).map(([level, config]) => [level, { ...config, name: config.name.replaceAll("PRO", "VIP") }]),
+);
 export const VIP_DAILY_REWARDS = PRO_DAILY_REWARDS;
 
 export function getVipConfig(level?: number | null) {
+  if (!level || level < 1 || level > 12) return null;
+  return VIP_LEVELS[level as keyof typeof VIP_LEVELS];
+}
+
+export function getProConfig(level?: number | null) {
   if (!level || level < 1 || level > 12) return null;
   return PRO_LEVELS[level as keyof typeof PRO_LEVELS];
 }
@@ -80,15 +89,15 @@ export function getVipChatBubbleStyle(level?: number | null, chatBubbleUrl?: str
   };
 }
 
-export function VipName({ name, level, children, vipConfig }: { name?: string; level?: number | null; children?: React.ReactNode; vipConfig?: any }) {
-  const config = getVipConfig(level);
+export function VipName({ name, level, children, vipConfig, membership = "vip" }: { name?: string; level?: number | null; children?: React.ReactNode; vipConfig?: any; membership?: "vip" | "pro" }) {
+  const config = membership === "pro" ? getProConfig(level) : getVipConfig(level);
   const displayName = name || children;
   const nameColor = vipConfig?.nameColor ?? config?.nameColor;
   const hasShiny = vipConfig?.hasShinyName ?? (level && level >= 6);
 
   if (!config && !vipConfig) return <span className="text-gray-300">{displayName}</span>;
 
-  if (level && level >= 1 && level <= 5) {
+  if (membership === "pro" && level && level >= 1 && level <= 5) {
     return (
       <span className={`pro-name-anim-${level}`}>
         {displayName}
@@ -123,8 +132,8 @@ export function VipName({ name, level, children, vipConfig }: { name?: string; l
   return <span className="font-black text-gray-300">{displayName}</span>;
 }
 
-// ── لقب PRO - يدعم SVGA ──
-export function VipTitle({ level, vipConfig, size = "sm" }: { level?: number | null; vipConfig?: any; size?: "sm" | "md" }) {
+// ── لقب VIP/PRO - يدعم SVGA ──
+export function VipTitle({ level, vipConfig, size = "sm", membership = "vip" }: { level?: number | null; vipConfig?: any; size?: "sm" | "md"; membership?: "vip" | "pro" }) {
   const titleUrl = vipConfig?.titleUrl;
   const titleMediaType = vipConfig?.titleMediaType;
   const imgH = size === "sm" ? 14 : 18;
@@ -142,13 +151,13 @@ export function VipTitle({ level, vipConfig, size = "sm" }: { level?: number | n
     return (
       <img
         src={titleUrl}
-        alt="لقب PRO"
+        alt={`لقب ${membership.toUpperCase()}`}
         style={{ height: imgH, objectFit: "contain", display: "inline-block", verticalAlign: "middle" }}
       />
     );
   }
 
-  const config = getVipConfig(level);
+  const config = membership === "pro" ? getProConfig(level) : getVipConfig(level);
   if (!config) return null;
   const badgeUrl = vipConfig?.badgeUrl;
   const badgeMediaType = vipConfig?.badgeMediaType;
@@ -164,17 +173,18 @@ export function VipTitle({ level, vipConfig, size = "sm" }: { level?: number | n
     return (
       <img
         src={badgeUrl}
-        alt={`PRO${level}`}
+        alt={`${membership.toUpperCase()}${level}`}
         style={{ height: imgH, objectFit: "contain", display: "inline-block", verticalAlign: "middle" }}
       />
     );
   }
-  return <VipBadge level={level} size={size} />;
+  return <VipBadge level={level} size={size} membership={membership} />;
 }
 
-// ── وسام PRO - يدعم SVGA ──
-export function VipBadge({ size = "sm", level, vipConfig }: { size?: "sm" | "md" | "lg"; level?: number | null; vipConfig?: any }) {
-  const config = getVipConfig(level);
+// ── وسام VIP/PRO - يدعم SVGA ──
+export function VipBadge({ size = "sm", level, vipConfig, membership = "vip" }: { size?: "sm" | "md" | "lg"; level?: number | null; vipConfig?: any; membership?: "vip" | "pro" }) {
+  const config = membership === "pro" ? getProConfig(level) : getVipConfig(level);
+  const title = membership.toUpperCase();
   const sizes = { sm: "text-xs px-1.5 py-0.5", md: "text-sm px-2 py-1", lg: "text-base px-3 py-1.5" };
   const imgSize = size === "sm" ? 16 : size === "md" ? 22 : 28;
 
@@ -190,9 +200,9 @@ export function VipBadge({ size = "sm", level, vipConfig }: { size?: "sm" | "md"
         {isSvga ? (
           <SVGADisplay src={badgeUrl} width={imgSize} height={imgSize} loop style={{ flexShrink: 0 }} />
         ) : (
-          <img src={badgeUrl} alt={`PRO${level}`} style={{ width: imgSize, height: imgSize, objectFit: "contain", flexShrink: 0 }} />
+          <img src={badgeUrl} alt={`${title}${level}`} style={{ width: imgSize, height: imgSize, objectFit: "contain", flexShrink: 0 }} />
         )}
-        PRO
+        {title}
       </span>
     );
   }
@@ -201,24 +211,24 @@ export function VipBadge({ size = "sm", level, vipConfig }: { size?: "sm" | "md"
     return (
       <span className={`inline-flex items-center gap-0.5 rounded-full font-black text-white ${sizes[size]}`}
         style={{ background: "linear-gradient(135deg, #fbbf24, #f59e0b)", boxShadow: "0 0 15px rgba(251,191,36,0.5)" }}>
-        👑 PRO
+        👑 {title}
       </span>
     );
   }
   if (level && level >= 1 && level <= 5) {
-    const proBadgeUrl = [null, PRO1_BADGE_URL, PRO2_BADGE_URL, PRO3_BADGE_URL, PRO4_BADGE_URL, PRO5_BADGE_URL][level];
+    const proBadgeUrl = membership === "pro" ? [null, PRO1_BADGE_URL, PRO2_BADGE_URL, PRO3_BADGE_URL, PRO4_BADGE_URL, PRO5_BADGE_URL][level] : level === 1 ? VIP1_BADGE_URL : null;
     return (
       <span className={`inline-flex items-center gap-1 rounded-full font-black ${sizes[size]}`}
         style={{ background: config.frameGradient, color: "#000", boxShadow: `0 0 15px ${config.glowColor}`, animation: "vip-pulse 2s ease-in-out infinite", padding: size === "sm" ? "2px 6px 2px 2px" : "3px 8px 3px 3px" }}>
-        <img src={proBadgeUrl} alt={`PRO${level}`} style={{ width: imgSize, height: imgSize, objectFit: "contain", background: "transparent", flexShrink: 0 }} />
-        PRO
+        {proBadgeUrl && <img src={proBadgeUrl} alt={`${title}${level}`} style={{ width: imgSize, height: imgSize, objectFit: "contain", background: "transparent", flexShrink: 0 }} />}
+        {title}{level}
       </span>
     );
   }
   return (
     <span className={`inline-flex items-center gap-0.5 rounded-full font-black ${sizes[size]}`}
       style={{ background: config.frameGradient, color: "#000", boxShadow: `0 0 15px ${config.glowColor}`, animation: level && level >= 11 ? "vip-badge-rainbow 2s linear infinite" : "vip-pulse 2s ease-in-out infinite" }}>
-      PRO
+      {title}{level}
     </span>
   );
 }
@@ -242,7 +252,7 @@ export function SuperAdminBadge({ size = "sm", title = "سوبر أدمن", badg
   );
 }
 
-// ── PRO Frame overlay around an avatar ──
+// ── Membership frame overlay around an avatar ──
 export function VipFrame({ frameUrl, size = 72, children }: { frameUrl?: string | null; size?: number; children?: React.ReactNode }) {
   if (!frameUrl) return <>{children}</>;
   return (
@@ -250,7 +260,7 @@ export function VipFrame({ frameUrl, size = 72, children }: { frameUrl?: string 
       {children}
       <img
         src={frameUrl}
-        alt="إطار PRO"
+        alt="إطار العضوية"
         style={{
           position: "absolute", top: 0, left: 0,
           width: size, height: size, zIndex: 10,
@@ -285,7 +295,7 @@ export function VipAvatarLabel({ level, size = "sm", vipConfig }: { level?: numb
   return (
     <span className="inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-black"
       style={{ background: `${nameColor}20`, border: `1px solid ${nameColor}40`, color: nameColor }}>
-      PRO
+      VIP
     </span>
   );
 }

@@ -110,7 +110,8 @@ export default function ProfilePage({ setCurrentPage, onVipOpen, initialSubPage,
   if (subPage === "agent") return <AgentChargePage onBack={() => setSubPage("wallet")} />;
   if (subPage === "family") return <FamilyPage onBack={() => { setSubPage("main"); if (initialSubPage) onBack?.(); }} />;
   if (subPage === "store") return <StorePage onBack={() => { setSubPage("main"); if (initialSubPage) onBack?.(); }} />;
-  if (subPage === "vip" || subPage === "pro") return <ProMembershipPage onBack={() => { setSubPage("main"); if (initialSubPage) onBack?.(); }} onOpenSettings={() => setSubPage("settings")} />;
+  if (subPage === "vip") return <VipPage onBack={() => { setSubPage("main"); if (initialSubPage) onBack?.(); }} />;
+  if (subPage === "pro") return <ProMembershipPage onBack={() => { setSubPage("main"); if (initialSubPage) onBack?.(); }} onOpenSettings={() => setSubPage("settings")} />;
   if (subPage === "level") return <LevelPage onBack={() => setSubPage("main")} />;
 
   if (!profile) return (

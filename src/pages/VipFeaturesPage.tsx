@@ -5,7 +5,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { getVipConfig, VIP_LEVELS, VIP_DAILY_REWARDS } from "../components/VipBadge";
 
-interface VipFeaturesPageProps { onBack: () => void; }
+interface VipFeaturesPageProps { onBack: () => void; onOpenVip?: () => void; }
 
 function VipNamePreview({ name, level }: { name: string; level: number }) {
   const cfg = getVipConfig(level);
@@ -58,7 +58,7 @@ function ToggleSwitch({ enabled, onToggle, loading, color }: { enabled: boolean;
   );
 }
 
-export default function VipFeaturesPage({ onBack }: VipFeaturesPageProps) {
+export default function VipFeaturesPage({ onBack, onOpenVip }: VipFeaturesPageProps) {
   const myProfile = useQuery(api.profiles.getMyProfile);
   const myVipInfo = useQuery(api.vip.getMyVipInfo);
   const toggleHideRoom = useMutation(api.vip.toggleHideRoomPresence);
@@ -116,7 +116,7 @@ export default function VipFeaturesPage({ onBack }: VipFeaturesPageProps) {
         <p className="text-gray-400 text-sm text-center mb-8 leading-relaxed">
           اشترك في VIP للوصول إلى مميزات حصرية<br />مثل الاسم الملون والمكافآت اليومية
         </p>
-        <button onClick={onBack}
+        <button onClick={onOpenVip ?? onBack}
           className="px-8 py-3 rounded-2xl text-black font-black text-base active:scale-95"
           style={{ background: "linear-gradient(135deg, #fbbf24, #f59e0b)", boxShadow: "0 0 20px rgba(251,191,36,0.5)" }}>
           اشترك الآن 👑

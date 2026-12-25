@@ -4,7 +4,7 @@ import { Id } from "../../convex/_generated/dataModel";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { toast } from "../lib/toast";
 import { ARAB_COUNTRIES } from "../data/countries";
-import { VipBadge, VipName, getVipConfig, SuperAdminBadge, ProTitle } from "../components/VipBadge";
+import { VipBadge, VipName, getVipConfig, getProConfig, SuperAdminBadge, ProTitle } from "../components/VipBadge";
 import { AristocracyBadge, AristocracyName, getAristocracyConfig } from "../components/AristocracyBadge";
 import UserAvatar from "../components/UserAvatar";
 import { buildBadges } from "../components/BadgeSystem";
@@ -294,7 +294,10 @@ export default function UserProfilePage({ userId, onBack, onMessage, onRoomSelec
   }
   const isPro = Boolean(profile.isPro && (profile.proExpiresAt ?? 0) > Date.now());
   const proLevel = profile.proLevel ?? 1;
-  const proConfig = getVipConfig(isPro ? proLevel : null);
+  const proConfig = getProConfig(isPro ? proLevel : null);
+  const isVip = Boolean(profile.isVip && (!profile.vipExpiresAt || profile.vipExpiresAt > Date.now()));
+  const vipLevel = profile.vipLevel ?? 1;
+  const vipConfig = getVipConfig(isVip ? vipLevel : null);
   const isAgent = Boolean(profile.isAgent);
   const isSuperAdmin = Boolean(profile.isSuperAdmin);
   const country = ARAB_COUNTRIES.find((item) => item.code === profile.country);
@@ -304,7 +307,7 @@ export default function UserProfilePage({ userId, onBack, onMessage, onRoomSelec
   const aristocracyActive = aristocracyLevel > 0 && Boolean((profile as any).aristocracyExpiresAt && (profile as any).aristocracyExpiresAt > Date.now());
   const aristocracyConfig = getAristocracyConfig(aristocracyActive ? aristocracyLevel : null);
   const hasCp = Boolean(cpPartner && (!cpPartner.expiresAt || cpPartner.expiresAt > Date.now()));
-  const accentColor = aristocracyConfig?.color ?? proConfig?.nameColor ?? "#d97706";
+  const accentColor = aristocracyConfig?.color ?? proConfig?.nameColor ?? vipConfig?.nameColor ?? "#d97706";
   const profileBgUrl = (profile as any).profileBgUrl ?? (profile as any).coverUrl;
   const superAdminTitle = superAdminAssets?.title ?? "سوبر أدمن";
 
@@ -344,19 +347,21 @@ export default function UserProfilePage({ userId, onBack, onMessage, onRoomSelec
 
         <div className="absolute bottom-0 inset-x-0 px-4 pb-5 z-10 text-white">
           <div className="mb-3">
-            <UserAvatar userId={userId} avatarUrl={profile.avatarUrl} name={profile.name} size={64} showFrame={true} isSuperAdmin={isSuperAdmin} isPro={isPro} proLevel={proLevel} />
+            <UserAvatar userId={userId} avatarUrl={profile.avatarUrl} name={profile.name} size={64} showFrame={true} isSuperAdmin={isSuperAdmin} isVip={isVip} vipLevel={vipLevel} />
           </div>
           <div className="flex items-center gap-2 flex-wrap mb-1">
-            {isPro && userVipInfo?.titleUrl && <img src={userVipInfo.titleUrl} alt="لقب PRO" className="h-[18px] object-contain" />}
+            {isVip && userVipInfo?.titleUrl && <img src={userVipInfo.titleUrl} alt="لقب VIP" className="h-[18px] object-contain" />}
             {aristocracyActive ? <AristocracyName level={aristocracyLevel} name={profile.name} className="text-xl font-black" isPro={isPro} />
-              : isPro ? <VipName name={profile.name} level={proLevel} className="text-xl font-black" isPro={true} />
-                : <h1 className="text-xl font-black">{profile.name}</h1>}
+              : isPro ? <VipName name={profile.name} level={proLevel} className="text-xl font-black" membership="pro" />
+                : isVip ? <VipName name={profile.name} level={vipLevel} className="text-xl font-black" />
+                  : <h1 className="text-xl font-black">{profile.name}</h1>}
             {profile.isDivorced && <span className="rounded-full border border-rose-200 bg-rose-500/80 px-2 py-0.5 text-[10px] font-black">💔 مطلق</span>}
           </div>
           <div className="flex items-center gap-2 flex-wrap">
             <SakiIdDisplay sakiId={profile.sakiId} profile={profile as any} fontSize={11} iconSize={14} />
             {isPro && <ProTitle level={proLevel} size="sm" />}
-            {isPro && <VipBadge level={proLevel} size="sm" vipConfig={userVipInfo} />}
+            {isPro && <VipBadge level={proLevel} size="sm" vipConfig={userVipInfo} membership="pro" />}
+            {isVip && <VipBadge level={vipLevel} size="sm" vipConfig={userVipInfo} membership="vip" />}
             {aristocracyActive && aristocracyConfig && <AristocracyBadge level={aristocracyLevel} size="sm" dbName={aristocracyConfig.nameAr} />}
             {wealthLevel > 0 && <span className="rounded-full px-2 py-0.5 text-[10px] font-black" style={{ background: "rgba(255,255,255,.18)", border: "1px solid rgba(255,255,255,.3)" }}>ثروة LV{wealthLevel}</span>}
             {charismaLevel > 0 && <span className="rounded-full px-2 py-0.5 text-[10px] font-black" style={{ background: "rgba(255,255,255,.18)", border: "1px solid rgba(255,255,255,.3)" }}>كاريزما LV{charismaLevel}</span>}

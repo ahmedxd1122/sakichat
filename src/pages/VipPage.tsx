@@ -27,6 +27,13 @@ function getPrice(basePrice: number, days: number) {
   return Math.floor(basePrice * (opt?.mult ?? 1));
 }
 
+function detectVipMediaType(file: File) {
+  const extension = file.name.split(".").pop()?.toLowerCase();
+  if (extension === "svga") return "svga";
+  if (file.type.startsWith("video/")) return "video";
+  return file.type || "image";
+}
+
 // ── Feature icons map ──
 const FEATURE_ICONS: Record<string, string> = {
   hasShinyName: "✨",
@@ -213,7 +220,8 @@ function VipBuySheet({ cfg, selectedDuration, setSelectedDuration, myCoins, buyi
 
 // ── Main VIP Page ──
 export default function VipPage({ onBack }: VipPageProps) {
-  const vipLevels = useQuery(api.vip.getVipLevels) ?? [];
+  const vipLevelsResult = useQuery(api.vip.getVipLevels);
+  const vipLevels = vipLevelsResult ?? [];
   const myVipInfo = useQuery(api.vip.getMyVipInfo);
   const myProfile = useQuery(api.profiles.getMyProfile);
   const purchaseVip = useMutation(api.vip.purchaseVip);
@@ -278,7 +286,7 @@ export default function VipPage({ onBack }: VipPageProps) {
   if (showAdminPanel) return <VipAdminPanel onBack={() => setShowAdminPanel(false)} />;
 
   // Loading state
-  if (vipLevels === undefined) {
+  if (vipLevelsResult === undefined) {
     return (
       <div className="flex flex-col h-full items-center justify-center" style={{ background: "#0d0020" }} dir="rtl">
         <div className="w-10 h-10 border-2 border-yellow-400 border-t-transparent rounded-full animate-spin mb-4" />
@@ -643,7 +651,10 @@ function VipAdminPanel({ onBack }: { onBack: () => void }) {
   const [chatBubblePreview, setChatBubblePreview] = useState<string | null>(null);
   const [titleStorageId, setTitleStorageId] = useState<Id<"_storage"> | null>(null);
   const [titlePreview, setTitlePreview] = useState<string | null>(null);
+  const [entryPreview, setEntryPreview] = useState<string | null>(null);
+  const [entryThumbnailPreview, setEntryThumbnailPreview] = useState<string | null>(null);
   const [r2Assets, setR2Assets] = useState<Record<string, { key: string; url: string }>>({});
+  const [r2MediaTypes, setR2MediaTypes] = useState<Record<string, string>>({});
   const [nameColor, setNameColor] = useState("#fbbf24");
   const [frameColor, setFrameColor] = useState("#fbbf24");
   const [voiceWaveColor, setVoiceWaveColor] = useState("#fbbf24");
@@ -677,8 +688,9 @@ function VipAdminPanel({ onBack }: { onBack: () => void }) {
     setLevel(1); setName(""); setPrice(1_000_000); setDurationDays(30);
     setBadgeStorageId(null); setFrameStorageId(null); setChatBubbleStorageId(null);
     setBadgePreview(null); setFramePreview(null); setChatBubblePreview(null);
-    setTitleStorageId(null); setTitlePreview(null);
+    setTitleStorageId(null); setTitlePreview(null); setEntryPreview(null); setEntryThumbnailPreview(null);
     setR2Assets({});
+    setR2MediaTypes({});
     setNameColor("#fbbf24"); setFrameColor("#fbbf24"); setVoiceWaveColor("#fbbf24"); setChatNameColor("#fbbf24");
     setDailyCoinsReward(1000); setSeatOrder(0);
     setHasShinyName(true); setHasShinyFrame(false); setHasCustomSakiId(false);
@@ -703,25 +715,30 @@ function VipAdminPanel({ onBack }: { onBack: () => void }) {
     setCanKickProtection(lvl.canKickProtection ?? false); setCanBanProtection(lvl.canBanProtection ?? false);
     setCanMuteProtection(lvl.canMuteProtection ?? false);
     setBadgePreview(lvl.badgeUrl ?? null); setFramePreview(lvl.frameUrl ?? null); setChatBubblePreview(lvl.chatBubbleUrl ?? null);
-    setTitlePreview(lvl.titleUrl ?? null);
+    setTitlePreview(lvl.titleUrl ?? null); setEntryPreview(lvl.entryUrl ?? null); setEntryThumbnailPreview(lvl.entryThumbnailUrl ?? null);
     setBadgeStorageId(null); setFrameStorageId(null); setChatBubbleStorageId(null); setTitleStorageId(null);
     setR2Assets({});
+    setR2MediaTypes({ badge: lvl.badgeMediaType, frame: lvl.frameMediaType, title: lvl.titleMediaType, entry: lvl.entryMediaType });
     setEditingLevel(lvl);
     setMode("create");
   };
 
-  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>, type: "badge" | "frame" | "bubble" | "title") => {
+  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>, type: "badge" | "frame" | "bubble" | "title" | "entry" | "entryThumbnail") => {
     const file = e.target.files?.[0];
     if (!file) return;
     setUploading(true);
     try {
       const uploaded = await uploadFile(file, `vip-${type}`);
       const preview = URL.createObjectURL(file);
+      const mediaType = detectVipMediaType(file);
       setR2Assets((prev) => ({ ...prev, [type]: uploaded }));
+      if (type !== "bubble" && type !== "entryThumbnail") setR2MediaTypes((prev) => ({ ...prev, [type]: mediaType }));
       if (type === "badge") { setBadgeStorageId(null); setBadgePreview(preview); }
       if (type === "frame") { setFrameStorageId(null); setFramePreview(preview); }
       if (type === "bubble") { setChatBubbleStorageId(null); setChatBubblePreview(preview); }
       if (type === "title") { setTitleStorageId(null); setTitlePreview(preview); }
+      if (type === "entry") setEntryPreview(preview);
+      if (type === "entryThumbnail") setEntryThumbnailPreview(preview);
       toast.success("تم رفع الملف");
     } catch (e: any) { toast.error(e.message); } finally { setUploading(false); }
   };
@@ -745,6 +762,10 @@ function VipAdminPanel({ onBack }: { onBack: () => void }) {
         frameR2Key: r2Assets.frame?.key, frameR2Url: r2Assets.frame?.url,
         chatBubbleR2Key: r2Assets.bubble?.key, chatBubbleR2Url: r2Assets.bubble?.url,
         titleR2Key: r2Assets.title?.key, titleR2Url: r2Assets.title?.url,
+        entryR2Key: r2Assets.entry?.key, entryR2Url: r2Assets.entry?.url,
+        entryThumbnailR2Key: r2Assets.entryThumbnail?.key, entryThumbnailR2Url: r2Assets.entryThumbnail?.url,
+        badgeMediaType: r2MediaTypes.badge, frameMediaType: r2MediaTypes.frame,
+        titleMediaType: r2MediaTypes.title, entryMediaType: r2MediaTypes.entry,
       });
       toast.success("تم حفظ المستوى ✅");
       resetForm();
@@ -953,6 +974,39 @@ function VipAdminPanel({ onBack }: { onBack: () => void }) {
                     {uploading ? "جارٍ الرفع..." : "اختر صورة"}
                   </span>
                   <input type="file" accept="image/*" className="hidden" onChange={(e) => handleUpload(e, "bubble")} disabled={uploading} />
+                </label>
+              </div>
+            </div>
+
+            {/* VIP Entry */}
+            <div className="flex items-center gap-3 bg-white/5 rounded-xl p-3">
+              <div className="w-12 h-12 rounded-xl overflow-hidden flex items-center justify-center flex-shrink-0"
+                style={{ background: "rgba(255,255,255,0.05)", border: "1px dashed rgba(255,255,255,0.2)" }}>
+                {entryPreview && r2MediaTypes.entry === "svga" ? <SVGAPlayer src={entryPreview} width={48} height={48} loop />
+                  : entryPreview && r2MediaTypes.entry === "video" ? <video src={entryPreview} muted loop autoPlay playsInline className="w-full h-full object-contain" />
+                    : entryPreview ? <img src={entryPreview} alt="" className="w-full h-full object-contain" /> : <span className="text-xl">🚪</span>}
+              </div>
+              <div className="flex-1">
+                <p className="text-white text-xs font-bold mb-1">تأثير دخول VIP</p>
+                <p className="text-gray-500 text-[9px] mb-1">صورة أو فيديو أو SVGA</p>
+                <label className="cursor-pointer">
+                  <span className="text-[10px] px-2 py-1 rounded-lg" style={{ background: "rgba(251,191,36,0.15)", color: "#fbbf24" }}>{uploading ? "جارٍ الرفع..." : "اختر ملف الدخول"}</span>
+                  <input type="file" accept="image/*,video/*,.svga" className="hidden" onChange={(e) => handleUpload(e, "entry")} disabled={uploading} />
+                </label>
+              </div>
+            </div>
+
+            {/* VIP Entry Thumbnail */}
+            <div className="flex items-center gap-3 bg-white/5 rounded-xl p-3">
+              <div className="w-12 h-12 rounded-xl overflow-hidden flex items-center justify-center flex-shrink-0"
+                style={{ background: "rgba(255,255,255,0.05)", border: "1px dashed rgba(255,255,255,0.2)" }}>
+                {entryThumbnailPreview ? <img src={entryThumbnailPreview} alt="" className="w-full h-full object-cover" /> : <span className="text-xl">🖼️</span>}
+              </div>
+              <div className="flex-1">
+                <p className="text-white text-xs font-bold mb-1">صورة معاينة الدخول</p>
+                <label className="cursor-pointer">
+                  <span className="text-[10px] px-2 py-1 rounded-lg" style={{ background: "rgba(251,191,36,0.15)", color: "#fbbf24" }}>{uploading ? "جارٍ الرفع..." : "اختر صورة"}</span>
+                  <input type="file" accept="image/*" className="hidden" onChange={(e) => handleUpload(e, "entryThumbnail")} disabled={uploading} />
                 </label>
               </div>
             </div>
