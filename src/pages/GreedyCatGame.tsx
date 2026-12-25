@@ -1,578 +1,365 @@
 // @ts-nocheck
-import { useState, useEffect, useRef } from "react";
-import { useQuery, useMutation } from "convex/react";
+import { useEffect, useRef, useState } from "react";
+import { useMutation, useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
 
+// تبقى المفاتيح مطابقة لمفاتيح Convex، مع استخدام أسماء ورسوم HTML المرجعي.
 const FOOD_ITEMS = [
-  { key: "corn",   label: "ذرة",    multiplier: 5,  emoji: "🌽", color: "#fbbf24", group: "veg" },
-  { key: "tomato", label: "طماطم",  multiplier: 5,  emoji: "🍅", color: "#f87171", group: "veg" },
-  { key: "pepper", label: "فلفل",   multiplier: 5,  emoji: "🌶️", color: "#fb923c", group: "veg" },
-  { key: "carrot", label: "جزر",    multiplier: 5,  emoji: "🥕", color: "#f97316", group: "veg" },
-  { key: "shrimp", label: "جمبري",  multiplier: 10, emoji: "🍤", color: "#e879f9", group: "meat" },
-  { key: "cow",    label: "لحم",    multiplier: 15, emoji: "🐄", color: "#a78bfa", group: "meat" },
-  { key: "fish",   label: "سمكة",   multiplier: 25, emoji: "🐟", color: "#60a5fa", group: "meat" },
-  { key: "chick",  label: "دجاج",   multiplier: 45, emoji: "🐥", color: "#fde047", group: "meat" },
+  { key: "chick", label: "دجاج", emoji: "🐔", multiplier: 45, color: "#fcd34d" },
+  { key: "tomato", label: "طماطم", emoji: "🍅", multiplier: 5, color: "#fca5a5" },
+  { key: "cow", label: "لحم", emoji: "🐮", multiplier: 15, color: "#c4b5fd" },
+  { key: "pepper", label: "فلفل", emoji: "🥬", multiplier: 5, color: "#86efac" },
+  { key: "fish", label: "سمكة", emoji: "🐠", multiplier: 25, color: "#fdba74" },
+  { key: "carrot", label: "جزر", emoji: "🥕", multiplier: 5, color: "#fdba74" },
+  { key: "shrimp", label: "جمبري", emoji: "🦐", multiplier: 10, color: "#fca5a5" },
+  { key: "corn", label: "ذرة", emoji: "🌽", multiplier: 5, color: "#fde047" },
 ];
 
-const BET_AMOUNTS = [1000, 10000, 50000, 100000];
-const BET_COLORS  = ["#22c55e", "#f59e0b", "#3b82f6", "#e91e63"];
+const BET_AMOUNTS = [100, 500, 1000, 10000, 100000];
+const INITIAL_HISTORY = ["🐮", "🥕", "🦐", "🌽", "🥬", "🍅", "🍅", "🦐", "🥬"];
 
-interface ToastMsg { id: number; text: string; color: string }
 interface Props { onBack: () => void }
 
+const formatNumber = (value: number) => {
+  if (!value) return "0";
+  if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
+  if (value >= 1_000) return `${(value / 1_000).toFixed(value % 1_000 === 0 ? 0 : 1)}K`;
+  return String(value);
+};
+
 export default function GreedyCatGame({ onBack }: Props) {
-  const profile      = useQuery(api.profiles.getMyProfile);
+  const profile = useQuery(api.profiles.getMyProfile);
   const currentRound = useQuery(api.greedyCat.getCurrentRound);
-  const lastRounds   = useQuery(api.greedyCat.getLastRounds);
-  const leaderboard  = useQuery(api.greedyCat.getLeaderboard);
-  const todayWinnings = useQuery(api.greedyCat.getMyTodayWinnings);
-  const betsSummary  = useQuery(api.greedyCat.getRoundBetsSummary, currentRound ? { roundId: currentRound._id } : "skip");
-  const myBets       = useQuery(api.greedyCat.getMyBetsForRound,   currentRound ? { roundId: currentRound._id } : "skip");
-  const recentBets   = useQuery(api.greedyCat.getRecentBets,       currentRound ? { roundId: currentRound._id } : "skip");
+  const lastRounds = useQuery(api.greedyCat.getLastRounds);
+  const betsSummary = useQuery(
+    api.greedyCat.getRoundBetsSummary,
+    currentRound ? { roundId: currentRound._id } : "skip",
+  );
+  const myBets = useQuery(
+    api.greedyCat.getMyBetsForRound,
+    currentRound ? { roundId: currentRound._id } : "skip",
+  );
 
   const [resultRoundId, setResultRoundId] = useState<string | null>(null);
-  const topBettors        = useQuery(api.greedyCat.getRoundTopBettors,      resultRoundId ? { roundId: resultRoundId as any } : "skip");
-  const finishedRoundMyBets = useQuery(api.greedyCat.getMyBetsForFinishedRound, resultRoundId ? { roundId: resultRoundId as any } : "skip");
+  const topBettors = useQuery(
+    api.greedyCat.getRoundTopBettors,
+    resultRoundId ? { roundId: resultRoundId as any } : "skip",
+  );
+  const finishedRoundMyBets = useQuery(
+    api.greedyCat.getMyBetsForFinishedRound,
+    resultRoundId ? { roundId: resultRoundId as any } : "skip",
+  );
 
-  const [lastRoundWinnerKey, setLastRoundWinnerKey] = useState<string | null>(null);
-  const placeBet    = useMutation(api.greedyCat.placeBet);
+  const placeBet = useMutation(api.greedyCat.placeBet);
   const forceRestart = useMutation(api.greedyCat.forceRestartGame);
 
-  const [selectedAmount, setSelectedAmount] = useState(1000);
-  const [placing, setPlacing]   = useState(false);
+  const [selectedAmount, setSelectedAmount] = useState(500);
+  const [placing, setPlacing] = useState(false);
   const [timeLeft, setTimeLeft] = useState(0);
-  const [showLeaderboard, setShowLeaderboard] = useState(false);
-  const [showRules, setShowRules]             = useState(false);
-  const [phase, setPhase] = useState<"betting"|"stopped"|"spinning"|"result">("betting");
-  const [winnerKey, setWinnerKey]       = useState<string | null>(null);
+  const [phase, setPhase] = useState<"betting" | "stopped" | "spinning" | "result">("betting");
   const [highlightKey, setHighlightKey] = useState<string | null>(null);
-  const [showResultSheet, setShowResultSheet] = useState(false);
-  const [winnerFlash, setWinnerFlash]         = useState(false);
-  const [toasts, setToasts] = useState<ToastMsg[]>([]);
-  const toastIdRef = useRef(0);
+  const [winnerKey, setWinnerKey] = useState<string | null>(null);
+  const [showResult, setShowResult] = useState(false);
+  const [winnerFlash, setWinnerFlash] = useState(false);
+  const [showHand, setShowHand] = useState(true);
+  const [history, setHistory] = useState(INITIAL_HISTORY);
 
-  const intervalRef    = useRef<ReturnType<typeof setInterval> | null>(null);
-  const prevRoundIdRef = useRef<string | null>(null);
-  const resultTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const restartingRef  = useRef(false);
+  const previousRoundId = useRef<string | null>(null);
+  const restartPending = useRef(false);
+  const resultTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const modalTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const spinInterval = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  // ── toast helper ──────────────────────────────────────────────────────────
-  const showToast = (text: string, color = "#22c55e") => {
-    const id = ++toastIdRef.current;
-    setToasts(p => [...p, { id, text, color }]);
-    setTimeout(() => setToasts(p => p.filter(t => t.id !== id)), 1000);
-  };
+  const wheelSize = Math.max(260, Math.min(320, (typeof window === "undefined" ? 390 : window.innerWidth) - 40));
+  const wheelRadius = wheelSize / 2 - 25;
+  const wheelCenter = wheelSize / 2;
 
-  // ── timer ─────────────────────────────────────────────────────────────────
   useEffect(() => {
     if (!currentRound) return;
-    const update = () => setTimeLeft(Math.ceil(Math.max(0, currentRound.endsAt - Date.now()) / 1000));
-    update();
-    intervalRef.current = setInterval(update, 200);
-    return () => { if (intervalRef.current) clearInterval(intervalRef.current); };
+    const updateTimer = () => setTimeLeft(Math.ceil(Math.max(0, currentRound.endsAt - Date.now()) / 1000));
+    updateTimer();
+    const timer = setInterval(updateTimer, 200);
+    return () => clearInterval(timer);
   }, [currentRound?.endsAt]);
 
-  // ── auto-restart ──────────────────────────────────────────────────────────
+  // احتفظ بآلية استعادة الجولة الحالية الموجودة في اللعبة، دون إضافة زر أو ميزة جديدة للواجهة.
   useEffect(() => {
     if (currentRound === undefined) return;
-    const isStuck = currentRound !== null && currentRound.status === "betting" && Date.now() >= currentRound.endsAt + 15000;
-    const noRound = currentRound === null;
-    if ((noRound || isStuck) && !restartingRef.current && phase !== "spinning" && phase !== "result") {
-      restartingRef.current = true;
-      forceRestart().catch(() => {}).finally(() => setTimeout(() => { restartingRef.current = false; }, 5000));
+    const stuck = currentRound !== null && currentRound.status === "betting" && Date.now() >= currentRound.endsAt + 15000;
+    const missing = currentRound === null;
+    if ((missing || stuck) && !restartPending.current && phase !== "spinning" && phase !== "result") {
+      restartPending.current = true;
+      forceRestart().catch(() => {}).finally(() => {
+        setTimeout(() => { restartPending.current = false; }, 5000);
+      });
     }
-    if (currentRound !== null && !isStuck) restartingRef.current = false;
-  }, [currentRound?._id, currentRound?.status, currentRound?.endsAt, phase]);
+    if (currentRound !== null && !stuck) restartPending.current = false;
+  }, [currentRound?._id, currentRound?.status, currentRound?.endsAt, phase, forceRestart]);
 
-  // ── phase sync ────────────────────────────────────────────────────────────
   useEffect(() => {
     if (!currentRound) return;
-    const now = Date.now();
-    if (currentRound.status === "betting" && currentRound.endsAt > now) setPhase("betting");
-    else if (currentRound.status === "betting" && currentRound.endsAt <= now) setPhase("stopped");
+    if (currentRound.status === "betting" && currentRound.endsAt > Date.now()) setPhase("betting");
+    else if (currentRound.status === "betting" && currentRound.endsAt <= Date.now()) setPhase("stopped");
   }, [currentRound?._id, currentRound?.status, timeLeft === 0]);
 
-  // ── spin animation ────────────────────────────────────────────────────────
   useEffect(() => {
-    if (!lastRounds || lastRounds.length === 0) return;
-    const last = lastRounds[0];
-    if (!last.winningFood) return;
-    if (last._id === prevRoundIdRef.current) return;
-    prevRoundIdRef.current = last._id;
+    const last = lastRounds?.[0];
+    if (!last?.winningFood || last._id === previousRoundId.current) return;
+
+    previousRoundId.current = last._id;
     setResultRoundId(last._id);
-    setLastRoundWinnerKey(last.winningFood);
     setWinnerKey(null);
-    setShowResultSheet(false);
+    setShowResult(false);
+    setWinnerFlash(false);
     setPhase("spinning");
-    let flashCount = 0;
-    const totalFlashes = 28;
-    const flashInterval = setInterval(() => {
-      setHighlightKey(FOOD_ITEMS[Math.floor(Math.random() * FOOD_ITEMS.length)].key);
-      flashCount++;
-      if (flashCount >= totalFlashes) {
-        clearInterval(flashInterval);
-        setHighlightKey(last.winningFood!);
-        setWinnerKey(last.winningFood!);
-        setWinnerFlash(true);
-        setPhase("result");
-        setTimeout(() => setShowResultSheet(true), 600);
-        resultTimerRef.current = setTimeout(() => {
-          setShowResultSheet(false);
+
+    let index = 0;
+    spinInterval.current = setInterval(() => {
+      setHighlightKey(FOOD_ITEMS[index % FOOD_ITEMS.length].key);
+      index += 1;
+    }, 100);
+
+    resultTimer.current = setTimeout(() => {
+      if (spinInterval.current) clearInterval(spinInterval.current);
+      setHighlightKey(last.winningFood);
+      setWinnerKey(last.winningFood);
+      setWinnerFlash(true);
+      setPhase("result");
+      setHistory((previous) => [
+        FOOD_ITEMS.find((food) => food.key === last.winningFood)?.emoji ?? "❓",
+        ...previous,
+      ].slice(0, 10));
+
+      modalTimer.current = setTimeout(() => {
+        setShowResult(true);
+        resultTimer.current = setTimeout(() => {
+          setShowResult(false);
           setHighlightKey(null);
           setWinnerFlash(false);
           setPhase("betting");
-        }, 7000);
-      }
-    }, 120);
-    return () => clearInterval(flashInterval);
+        }, 5000);
+      }, 1500);
+    }, 5000);
+
+    return () => {
+      if (spinInterval.current) clearInterval(spinInterval.current);
+      if (resultTimer.current) clearTimeout(resultTimer.current);
+      if (modalTimer.current) clearTimeout(modalTimer.current);
+    };
   }, [lastRounds?.[0]?._id]);
 
-  // ── place bet ─────────────────────────────────────────────────────────────
-  const handleBetOnFood = async (foodKey: string) => {
-    if (!currentRound || phase !== "betting" || timeLeft <= 0 || placing) return;
-    const food = FOOD_ITEMS.find(f => f.key === foodKey);
+  useEffect(() => () => {
+    if (spinInterval.current) clearInterval(spinInterval.current);
+    if (resultTimer.current) clearTimeout(resultTimer.current);
+    if (modalTimer.current) clearTimeout(modalTimer.current);
+  }, []);
+
+  const myBetMap: Record<string, number> = {};
+  myBets?.forEach((bet) => {
+    myBetMap[bet.foodKey] = (myBetMap[bet.foodKey] ?? 0) + bet.amount;
+  });
+
+  const activeBetting = phase === "betting" && timeLeft > 0 && !!currentRound && !placing;
+  const currentWinner = FOOD_ITEMS.find((food) => food.key === winnerKey);
+  const resultBets = finishedRoundMyBets ?? [];
+  const totalMyBet = resultBets.reduce((total, bet) => total + bet.amount, 0);
+  const totalWon = resultBets.reduce((total, bet) => total + (bet.payout ?? 0), 0);
+
+  const handleBet = async (foodKey: string) => {
+    if (!currentRound || !activeBetting) return;
     setPlacing(true);
     try {
       await placeBet({ roundId: currentRound._id, foodKey, amount: selectedAmount });
-      showToast(`✅ رهنت ${selectedAmount.toLocaleString()} على ${food?.emoji} ${food?.label}`, "#22c55e");
-    } catch (e: any) {
-      showToast(`❌ ${e.message}`, "#ef4444");
+      setShowHand(false);
+    } catch (error) {
+      // الخطأ يظل في سجل التطبيق بدلاً من إضافة إشعار مرئي غير موجود في المرجع.
+      console.error("Greedy Cat bet failed", error);
     } finally {
       setPlacing(false);
     }
   };
 
-  // ── derived ───────────────────────────────────────────────────────────────
-  const myBetMap: Record<string, number> = {};
-  myBets?.forEach(b => { myBetMap[b.foodKey] = (myBetMap[b.foodKey] ?? 0) + b.amount; });
-
-  const isBetting    = phase === "betting" && timeLeft > 0 && !!currentRound;
-  const timerColor   = timeLeft <= 5 ? "#ef4444" : timeLeft <= 10 ? "#f97316" : "#22c55e";
-  const winnerFood   = FOOD_ITEMS.find(f => f.key === winnerKey);
-  const lastWinnerFood = FOOD_ITEMS.find(f => f.key === lastRoundWinnerKey);
-  const resultBets   = finishedRoundMyBets ?? [];
-  const totalBetAmount = resultBets.reduce((s, b) => s + b.amount, 0);
-  const totalWonAmount = resultBets.reduce((s, b) => s + (b.payout ?? 0), 0);
-  const totalPool    = Object.values(betsSummary ?? {}).reduce((s, v) => s + v.total, 0);
-
-  const WHEEL_SIZE = 300;
-  const RADIUS     = 108;
-  const CX = WHEEL_SIZE / 2;
-  const CY = WHEEL_SIZE / 2;
-  const ITEM_SIZE  = 62;
-
   return (
-    <div className="flex flex-col w-full h-full relative overflow-hidden" dir="rtl"
-      style={{ background: "radial-gradient(circle at 50% 26%,rgba(104,55,190,0.26),transparent 34%), radial-gradient(circle at 10% 85%,rgba(30,64,175,0.24),transparent 30%), linear-gradient(160deg,#07051a 0%,#160d38 48%,#060817 100%)", backgroundImage: "radial-gradient(circle at 50% 40%,rgba(139,92,246,0.18) 0 1px,transparent 1px), radial-gradient(circle at 18% 25%,rgba(96,165,250,0.55) 0 1px,transparent 1px), radial-gradient(circle at 84% 18%,rgba(244,114,182,0.5) 0 1px,transparent 1px)", backgroundSize: "170px 170px, 240px 240px, 310px 310px" }}>
+    <div className="gc-root" dir="rtl">
+      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap');
+        .gc-root{font-family:'Tajawal',sans-serif;position:relative;width:100%;height:100%;min-height:600px;max-width:430px;max-height:932px;margin:0 auto;overflow:hidden;color:#fff;background:#1a1a1a url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=1000&auto=format&fit=crop') center/cover;box-shadow:0 0 20px rgba(0,0,0,.5);touch-action:manipulation}
+        .gc-root *{box-sizing:border-box}
+        .gc-glass{background:rgba(255,255,255,.2);backdrop-filter:blur(5px);border:1px solid rgba(255,255,255,.3);border-radius:999px}
+        .gc-wheel{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#e6c280 0%,#b38540 100%);border:10px solid #8b5a2b;box-shadow:inset 0 0 20px rgba(0,0,0,.5),0 10px 20px rgba(0,0,0,.3)}
+        .gc-spoke{position:absolute;top:50%;left:50%;width:100%;height:8px;margin-left:-50%;margin-top:-4px;background:linear-gradient(to bottom,#7c4c24,#5c3716,#7c4c24);transform-origin:center}
+        .gc-slot{position:absolute;width:80px;height:80px;margin:0;padding:5px 0 0;border-radius:50%;border:4px solid #eab308;background:linear-gradient(to bottom,#ffeba8,#fcd34d);transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;box-shadow:0 4px 8px rgba(0,0,0,.3);transition:transform .1s;cursor:pointer;color:#4a2912;z-index:20}
+        .gc-slot:before,.gc-slot:after{content:'';position:absolute;top:-5px;width:20px;height:20px;background:#ffeba8;border:3px solid #eab308;border-radius:50%;z-index:-1}
+        .gc-slot:before{left:-2px}.gc-slot:after{right:-2px}.gc-slot:active{transform:translate(-50%,-50%) scale(.95)}.gc-slot:disabled{cursor:default}
+        .gc-item-emoji{font-size:35px;line-height:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+        .gc-multiplier{position:absolute;right:-10px;top:20px;background:linear-gradient(to bottom,#fde047,#eab308);border:2px solid white;border-radius:10px;padding:0 4px;font-size:11px;font-weight:800;color:#713f12;box-shadow:0 2px 4px rgba(0,0,0,.2);z-index:25}
+        .gc-bet-info{font-size:10px;font-weight:800;color:#4a2912;text-align:center;margin-top:-2px;line-height:1.1;white-space:nowrap}
+        @keyframes gc-flash{0%{box-shadow:0 0 0 0 rgba(255,255,0,.7);transform:translate(-50%,-50%) scale(1)}50%{box-shadow:0 0 20px 10px rgba(255,255,0,.9);transform:translate(-50%,-50%) scale(1.1);filter:brightness(1.2)}100%{box-shadow:0 0 0 0 rgba(255,255,0,0);transform:translate(-50%,-50%) scale(1)}}
+        @keyframes gc-winner{0%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.2);box-shadow:0 0 30px 15px rgba(255,215,0,1);border-color:#fff}100%{transform:translate(-50%,-50%) scale(1.1);box-shadow:0 0 20px 10px rgba(255,215,0,.8);border-color:#fff}}
+        .gc-slot-flashing{animation:gc-flash .2s ease-in-out infinite;z-index:30}.gc-slot-winner{animation:gc-winner 1s ease-in-out forwards;z-index:40}
+        .gc-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:120px;height:120px;background:radial-gradient(circle,#fff5d1 0%,#f7d273 100%);border-radius:50%;border:6px solid #d4a348;z-index:35;display:flex;flex-direction:column;justify-content:center;align-items:center;box-shadow:0 5px 15px rgba(0,0,0,.4);color:#92400e;text-shadow:0 1px 1px rgba(255,255,255,.5)}
+        .gc-bottom{background:url('https://www.transparenttextures.com/patterns/wood-pattern.png'),linear-gradient(to bottom,#d2944b,#995c21);border-top:5px solid #6b3e12;border-radius:20px 20px 0 0;box-shadow:0 -5px 15px rgba(0,0,0,.5)}
+        .gc-bet-button{background:linear-gradient(to bottom,#8b5a2b,#5c3716);border:2px solid #3e240c;border-radius:8px;color:#fef08a;font-weight:800;transition:all .1s}
+        .gc-bet-button.gc-active{border-color:#4ade80;box-shadow:0 0 10px #4ade80 inset,0 0 5px #4ade80;transform:translateY(-2px)}
+        .gc-coin{color:#fbbf24;text-shadow:0 1px 2px rgba(0,0,0,.8)}
+        .gc-result-overlay{backdrop-filter:blur(8px);background:rgba(0,0,0,.7)}
+        .gc-modal{background:linear-gradient(to bottom,#3b82f6,#1e3a8a);border:4px solid #60a5fa;box-shadow:0 0 40px rgba(96,165,250,.5),inset 0 0 20px rgba(0,0,0,.5);animation:gc-pop .4s cubic-bezier(.175,.885,.32,1.275) forwards}
+        @keyframes gc-pop{0%{transform:scale(.5);opacity:0}100%{transform:scale(1);opacity:1}}
+        .gc-ribbon{background:linear-gradient(to right,#eab308,#fef08a,#eab308);color:#713f12;text-shadow:0 1px 1px rgba(255,255,255,.5);box-shadow:0 4px 6px rgba(0,0,0,.3)}
+        .gc-user-row{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:8px}
+        .gc-hand{position:absolute;font-size:40px;color:#fff;filter:drop-shadow(2px 4px 4px rgba(0,0,0,.5));pointer-events:none;z-index:100;animation:gc-point 2s infinite}
+        @keyframes gc-point{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-10px,-10px) scale(.9)}}
+        @keyframes gc-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px);border-color:red}50%{transform:translateX(5px);border-color:red}75%{transform:translateX(-5px);border-color:red}}
+        @media(max-height:700px){.gc-root{min-height:540px}.gc-main{top:44%!important;transform:translate(-50%,-50%) scale(.86)!important}.gc-bottom{padding-bottom:max(8px,env(safe-area-inset-bottom))!important}}
+      `}</style>
 
-      {/* ── FLOATING TOASTS ── */}
-      <div className="absolute top-0 left-0 right-0 z-[100] flex flex-col items-center pt-2 gap-1 pointer-events-none">
-        {toasts.map(t => (
-          <div key={t.id} className="px-4 py-2 rounded-2xl text-white text-xs font-black shadow-2xl"
-            style={{ background: t.color, animation: "toast-in 0.2s ease-out", boxShadow: `0 4px 20px ${t.color}80` }}>
-            {t.text}
-          </div>
-        ))}
+      {/* Top Bar */}
+      <div className="absolute top-0 left-0 w-full p-3 flex justify-between items-start z-10">
+        <div className="flex gap-2">
+          <button onClick={onBack} aria-label="رجوع" className="w-10 h-10 rounded-full bg-blue-400 border-2 border-blue-200 text-white flex items-center justify-center shadow-lg"><i className="fas fa-arrow-right" /></button>
+          <button type="button" aria-label="القائمة" className="w-10 h-10 rounded-full bg-blue-400 border-2 border-blue-200 text-white flex items-center justify-center shadow-lg"><i className="fas fa-list" /></button>
+          <button type="button" aria-label="الكأس" className="w-10 h-10 rounded-full bg-blue-400 border-2 border-blue-200 text-white flex items-center justify-center shadow-lg"><i className="fas fa-trophy" /></button>
+        </div>
+        <div className="flex flex-col items-end gap-2">
+          <button type="button" className="bg-amber-700/80 text-orange-200 text-xs px-3 py-1 rounded-md border border-amber-900 shadow mt-1">قواعد اللعب</button>
+        </div>
       </div>
 
-      {/* ── HEADER ── */}
-      <div className="flex items-center justify-between px-4 py-3 flex-shrink-0 relative z-10"
-        style={{ background: "rgba(11,7,38,0.72)", borderBottom: "1px solid rgba(196,181,253,0.22)", backdropFilter: "blur(18px)", boxShadow: "0 12px 34px rgba(3,0,24,0.28)" }}>
-        <div className="flex items-center gap-2">
-          <button onClick={onBack} className="w-9 h-9 rounded-2xl flex items-center justify-center active:scale-90"
-            style={{ background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.12)" }}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5"><path d="M9 18l6-6-6-6"/></svg>
-          </button>
-          <div className="flex items-center gap-2">
-            <div className="w-9 h-9 rounded-2xl flex items-center justify-center text-xl"
-              style={{ background: "linear-gradient(135deg,#f59e0b,#d97706)", boxShadow: "0 2px 12px rgba(245,158,11,0.5)" }}>🐱</div>
-            <div>
-              <h1 className="text-white font-black text-sm leading-none tracking-wide">القط الشجع</h1><p className="text-purple-200/45 text-[8px] mt-0.5 tracking-[0.18em]">NEON FOOD WHEEL</p>
-              {currentRound && <p className="text-white/40 text-[9px] mt-0.5">جولة #{currentRound.roundNumber}</p>}
-            </div>
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
-          <button onClick={() => setShowLeaderboard(true)}
-            className="w-9 h-9 rounded-2xl flex items-center justify-center active:scale-90"
-            style={{ background: "rgba(255,215,0,0.12)", border: "1px solid rgba(255,215,0,0.25)" }}>
-            <span className="text-base">🏆</span>
-          </button>
-          <div className="flex items-center gap-1.5 px-3 py-2 rounded-2xl"
-            style={{ background: "linear-gradient(135deg,#f59e0b,#d97706)", boxShadow: "0 2px 12px rgba(245,158,11,0.4)" }}>
-            <span className="text-xs">🪙</span>
-            <span className="text-black font-black text-xs">{(profile?.goldCoins ?? 0).toLocaleString()}</span>
-          </div>
-        </div>
+      {/* Round ID */}
+      <div className="absolute top-20 w-full px-4 z-10">
+        <div className="text-white text-xs font-bold drop-shadow-md mb-1 text-right">معرف الجولة : <span>{currentRound?.roundNumber ?? lastRounds?.[0]?.roundNumber ?? "—"}</span></div>
       </div>
 
-      {/* ── SCROLLABLE BODY ── */}
-      <div className="flex-1 overflow-y-auto">
-        <div className="px-3 pt-3 pb-6 flex flex-col items-center gap-3">
+      {/* Main Wheel */}
+      <div className="gc-main absolute top-[45%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-[400px]">
+        <div className="gc-wheel" style={{ width: wheelSize, height: wheelSize }}>
+          {[0, 45, 90, 135].map((angle) => <div key={angle} className="gc-spoke" style={{ transform: `rotate(${angle}deg)` }} />)}
+        </div>
 
-          {/* ── PHASE BANNER ── */}
-          <div className="w-full flex items-center justify-center gap-2 py-2.5 rounded-2xl"
-            style={{
-              background: isBetting ? "rgba(34,197,94,0.1)" : phase === "spinning" ? "rgba(249,115,22,0.1)" : phase === "result" ? "rgba(168,85,247,0.1)" : "rgba(239,68,68,0.1)",
-              border: `1px solid ${isBetting ? "rgba(34,197,94,0.25)" : phase === "spinning" ? "rgba(249,115,22,0.25)" : phase === "result" ? "rgba(168,85,247,0.25)" : "rgba(239,68,68,0.25)"}`,
-            }}>
-            {isBetting && <>
-              <div className="w-2 h-2 rounded-full animate-pulse" style={{ background: "#22c55e" }}/>
-              <span className="text-xs font-black" style={{ color: "#22c55e" }}>🎯 وقت الرهان</span>
-              <div className="px-2 py-0.5 rounded-full text-xs font-black" style={{ background: "rgba(34,197,94,0.2)", color: "#22c55e" }}>{timeLeft}ث</div>
-            </>}
-            {phase === "stopped" && <span className="text-xs font-black" style={{ color: "#ef4444" }}>🔒 انتهى وقت الرهان — جاري السحب...</span>}
-            {phase === "spinning" && <span className="text-xs font-black" style={{ color: "#f97316" }}>🎰 يدور... من سيفوز؟</span>}
-            {phase === "result" && <span className="text-xs font-black" style={{ color: "#a855f7" }}>🎉 النتيجة! {winnerFood?.emoji} {winnerFood?.label}</span>}
-          </div>
-
-          {/* ── WHEEL ── */}
-          <div className="relative" style={{ width: WHEEL_SIZE, height: WHEEL_SIZE, filter: "drop-shadow(0 22px 42px rgba(6,0,36,0.48))" }}>
-            {/* Neon wheel plate: the existing food bet targets remain interactive above this visual layer. */}
-            <div className="absolute inset-[18px] rounded-full" style={{ background: "conic-gradient(#facc15 0 12.5%,#fb7185 12.5% 25%,#4ade80 25% 37.5%,#fb923c 37.5% 50%,#f97316 50% 62.5%,#fbbf24 62.5% 75%,#f472b6 75% 87.5%,#a78bfa 87.5% 100%)", border: "7px solid rgba(31,19,77,0.95)", boxShadow: "0 0 0 2px rgba(251,191,36,0.8),0 0 32px rgba(139,92,246,0.72),inset 0 0 34px rgba(0,0,0,0.42)" }} />
-            <div className="absolute top-[7px] left-1/2 -translate-x-1/2 z-[8]" style={{ width: 0, height: 0, borderLeft: "10px solid transparent", borderRight: "10px solid transparent", borderTop: "28px solid #fbbf24", filter: "drop-shadow(0 0 9px #f59e0b)" }} />
-            {/* Glow rings */}
-            <div className="absolute inset-0 rounded-full" style={{ background: "radial-gradient(circle,rgba(168,85,247,0.12) 0%,transparent 70%)", animation: "pulse-ring 3s ease-in-out infinite" }}/>
-            <div className="absolute inset-0 rounded-full" style={{ background: "rgba(255,255,255,0.03)", border: "2px solid rgba(255,255,255,0.1)", boxShadow: "0 0 60px rgba(168,85,247,0.2),inset 0 0 40px rgba(0,0,0,0.4)" }}/>
-            {/* Inner ring */}
-            <div className="absolute rounded-full" style={{ top: "16%", left: "16%", right: "16%", bottom: "16%", background: "rgba(0,0,0,0.15)", border: "1px solid rgba(255,255,255,0.06)" }}/>
-
-            {/* Food items */}
-            {FOOD_ITEMS.map((food, i) => {
-              const angle = (i / FOOD_ITEMS.length) * 2 * Math.PI - Math.PI / 2;
-              const x = CX + RADIUS * Math.cos(angle);
-              const y = CY + RADIUS * Math.sin(angle);
-              const isHighlighted = highlightKey === food.key;
-              const isWinner = winnerKey === food.key;
-              const hasBet = (myBetMap[food.key] ?? 0) > 0;
-              const myBetAmt = myBetMap[food.key] ?? 0;
-              const betCount = betsSummary?.[food.key]?.count ?? 0;
-              return (
-                <button key={food.key} onClick={() => handleBetOnFood(food.key)} disabled={!isBetting}
-                  className="absolute flex flex-col items-center justify-center transition-all active:scale-90"
-                  style={{
-                    width: ITEM_SIZE, height: ITEM_SIZE,
-                    left: x - ITEM_SIZE / 2, top: y - ITEM_SIZE / 2,
-                    borderRadius: 18,
-                    background: isHighlighted
-                      ? `linear-gradient(135deg,${food.color},${food.color}cc)`
-                      : hasBet ? `${food.color}18` : "rgba(255,255,255,0.07)",
-                    boxShadow: isHighlighted
-                      ? `0 0 28px ${food.color},0 0 56px ${food.color}50,inset 0 1px 0 rgba(255,255,255,0.3)`
-                      : hasBet ? `0 0 14px ${food.color}40` : "0 2px 8px rgba(0,0,0,0.4)",
-                    border: isHighlighted ? `2px solid white` : hasBet ? `2px solid ${food.color}60` : "1px solid rgba(255,255,255,0.12)",
-                    transform: isHighlighted ? "scale(1.22)" : "scale(1)",
-                    zIndex: isHighlighted ? 10 : 1,
-                    animation: isWinner && winnerFlash ? "winner-pulse 0.35s ease-in-out infinite" : "none",
-                  }}>
-                  <span style={{ fontSize: 20 }}>{food.emoji}</span>
-                  <span className="text-[8px] font-black leading-none mt-0.5"
-                    style={{ color: isHighlighted ? "white" : "rgba(255,255,255,0.85)" }}>×{food.multiplier}</span>
-                  {myBetAmt > 0 && (
-                    <span className="text-[7px] font-bold leading-none mt-0.5"
-                      style={{ color: isHighlighted ? "white" : food.color }}>
-                      {myBetAmt >= 1000 ? `${(myBetAmt/1000).toFixed(0)}K` : myBetAmt}
-                    </span>
-                  )}
-                  {betCount > 0 && !myBetAmt && (
-                    <span className="text-[7px] font-bold leading-none mt-0.5" style={{ color: "rgba(255,255,255,0.4)" }}>
-                      {betCount}👤
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-
-            {/* Center circle */}
-            <div className="absolute flex flex-col items-center justify-center"
-              style={{ top: "50%", left: "50%", transform: "translate(-50%,-50%)", width: 104, height: 104, borderRadius: "50%",
-                background: "radial-gradient(circle at 50% 22%,#3b1e75,#120c32 72%)",
-                boxShadow: "0 0 0 5px rgba(139,92,246,0.38),0 0 28px rgba(139,92,246,0.72),inset 0 2px 8px rgba(255,255,255,0.08)",
-                border: "3px solid rgba(255,255,255,0.5)", zIndex: 5 }}>
-              <span className="absolute -top-10 text-4xl" style={{ filter: "drop-shadow(0 0 12px #f0abfc)", animation: "bounce-food 0.8s ease-in-out infinite" }}>🐱‍🚀</span>
-              {phase === "betting" && timeLeft > 0 ? (<>
-                <span className="text-white/50 text-[8px] font-bold">الوقت</span>
-                <span className="font-black leading-none" style={{ fontSize: 28, color: timerColor, textShadow: `0 0 16px ${timerColor}`, transition: "color 0.3s" }}>{timeLeft}</span>
-              </>) : phase === "stopped" ? (<>
-                <span className="text-2xl">🔒</span>
-                <span className="text-red-400 text-[8px] font-black">توقف</span>
-              </>) : phase === "spinning" ? (<>
-                <span className="text-2xl" style={{ animation: "spin-emoji 0.35s linear infinite" }}>🎰</span>
-                <span className="text-orange-400 text-[8px] font-black">يدور</span>
-              </>) : (<>
-                <span className="text-2xl" style={{ animation: "bounce-food 0.5s ease-in-out infinite" }}>{winnerFood?.emoji ?? "🎉"}</span>
-                <span className="text-green-400 text-[8px] font-black">فاز!</span>
-              </>)}
-            </div>
-          </div>
-
-          {/* ── STATS ROW ── */}
-          <div className="flex items-center gap-2 w-full">
-            {[
-              { icon: "💰", label: "مجموع الرهانات", value: totalPool.toLocaleString(), color: "#f59e0b" },
-              { icon: "📈", label: "كسبت اليوم",     value: (todayWinnings ?? 0).toLocaleString(), color: "#22c55e" },
-              { icon: "🎯", label: "رهاناتي",         value: String(myBets?.length ?? 0), color: "#60a5fa" },
-            ].map(s => (
-              <div key={s.label} className="flex-1 rounded-2xl px-2 py-2.5 flex flex-col items-center gap-0.5"
-                style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)" }}>
-                <span className="text-sm">{s.icon}</span>
-                <p className="font-black text-xs" style={{ color: s.color }}>{s.value}</p>
-                <p className="text-white/30 text-[8px]">{s.label}</p>
+        {FOOD_ITEMS.map((food, index) => {
+          const angle = (-90 + index * 45) * Math.PI / 180;
+          const left = wheelCenter + wheelRadius * Math.cos(angle);
+          const top = wheelCenter + wheelRadius * Math.sin(angle);
+          const myAmount = myBetMap[food.key] ?? 0;
+          const totalAmount = betsSummary?.[food.key]?.total ?? 0;
+          const flashing = highlightKey === food.key;
+          const winner = winnerKey === food.key && winnerFlash;
+          return (
+            <button
+              key={food.key}
+              type="button"
+              className={`gc-slot${flashing ? " gc-slot-flashing" : ""}${winner ? " gc-slot-winner" : ""}`}
+              style={{ left, top }}
+              onClick={() => handleBet(food.key)}
+              disabled={!activeBetting}
+              aria-label={`الرهان على ${food.label}`}
+            >
+              <span className="gc-multiplier">x{food.multiplier}</span>
+              <span className="gc-item-emoji">{food.emoji}</span>
+              <div className="w-full bg-white/50 rounded-b-full px-1 mt-auto pb-1">
+                <div className="gc-bet-info">أنت: <span>{formatNumber(myAmount)}</span></div>
+                <div className="gc-bet-info text-gray-700">{formatNumber(totalAmount)}</div>
               </div>
+            </button>
+          );
+        })}
+
+        <div className="gc-center">
+          <div className="text-5xl font-extrabold text-white" style={{ WebkitTextStroke: "2px #92400e" }}>
+            {phase === "spinning" ? "0" : timeLeft}<span className="text-3xl">s</span>
+          </div>
+          <div className={`font-bold text-sm mt-1 ${phase === "stopped" ? "text-red-600 animate-pulse" : "text-amber-900"}`}>
+            {phase === "betting" ? (timeLeft <= 5 && timeLeft > 0 ? "وقت إضافي!" : "حدد المرحلة") : phase === "stopped" ? "جاري السحب..." : phase === "spinning" ? "جاري السحب..." : "النتيجة"}
+          </div>
+        </div>
+
+        {showHand && phase === "betting" && <div className="gc-hand" style={{ top: "60%", left: "30%" }}><i className="fas fa-hand-pointer" /></div>}
+      </div>
+
+      {/* Bottom Controls */}
+      <div className="gc-bottom absolute bottom-0 w-full p-3 pb-6 flex flex-col gap-2 z-20" style={{ paddingBottom: "max(24px, env(safe-area-inset-bottom))" }}>
+        <div className="flex justify-between items-center bg-amber-900/40 p-1.5 rounded-xl border border-amber-800/50">
+          {BET_AMOUNTS.map((amount, index) => (
+            <button key={amount} type="button" onClick={() => activeBetting && setSelectedAmount(amount)} className={`gc-bet-button w-12 h-14 flex flex-col items-center justify-center${selectedAmount === amount ? " gc-active" : ""}`}>
+              <span className="relative flex items-center justify-center">
+                <i className={`fas fa-coins gc-coin ${index === 0 ? "text-lg" : "text-base"}`} />
+                {index > 0 && <i className="fas fa-coins gc-coin text-xs absolute -right-2 top-1" />}
+              </span>
+              <span className="text-xs mt-1">{amount >= 10000 ? `${amount / 1000}K` : amount}</span>
+            </button>
+          ))}
+        </div>
+
+        <div className="flex items-center bg-[#ddb475] rounded-md p-1 border border-[#b08040] shadow-inner relative">
+          <div className="absolute -top-2 -left-2 text-gray-700"><i className="fas fa-thumbtack text-sm" /></div>
+          <div className="absolute -top-2 -right-2 text-gray-700"><i className="fas fa-thumbtack text-sm" /></div>
+          <span className="text-[#5c3716] font-bold text-xs ml-2">النتائج</span>
+          <div className="flex-1 flex gap-1 overflow-hidden">
+            {(lastRounds?.length ? lastRounds.slice(0, 10).map((round) => FOOD_ITEMS.find((food) => food.key === round.winningFood)?.emoji ?? "❓") : history).map((emoji, index) => (
+              <div key={`${emoji}-${index}`} className="w-5 h-5 flex-shrink-0 bg-white/50 rounded-full flex items-center justify-center text-xs border border-white/80 shadow-sm">{emoji}</div>
             ))}
           </div>
+        </div>
 
-          {/* ── BET AMOUNTS ── */}
-          <div className="w-full">
-            <p className="text-purple-100/70 text-[10px] font-bold mb-2 text-center tracking-wide">💎 اختر مبلغ الرهان</p>
-            <div className="grid grid-cols-4 gap-2 w-full">
-              {BET_AMOUNTS.map((amt, idx) => (
-                <button key={amt} onClick={() => setSelectedAmount(amt)}
-                  className="py-3 rounded-2xl font-black text-white text-xs transition-all active:scale-95 flex flex-col items-center gap-0.5"
-                  style={{
-                    background: selectedAmount === amt ? `linear-gradient(135deg,${BET_COLORS[idx]},${BET_COLORS[idx]}cc)` : `${BET_COLORS[idx]}18`,
-                    border: selectedAmount === amt ? `2px solid ${BET_COLORS[idx]}` : `1px solid ${BET_COLORS[idx]}30`,
-                    boxShadow: selectedAmount === amt ? `0 4px 16px ${BET_COLORS[idx]}50` : "none",
-                  }}>
-                  <span>{amt >= 1000 ? `${(amt/1000).toFixed(0)}K` : amt}</span>
-                  <span className="text-[8px] opacity-70">🪙</span>
-                </button>
-              ))}
-            </div>
+        <div className="flex justify-between items-center text-xs text-amber-200 font-bold mt-1">
+          <div className="flex items-center gap-2 bg-black/40 px-3 py-1.5 rounded-full border border-black/50 w-1/3">
+            <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png" alt="" className="w-5 h-5 rounded-full border border-white" />
+            <span>{(profile?.goldCoins ?? 0).toLocaleString()}</span>
+            <button type="button" aria-label="إضافة" className="mr-auto text-yellow-400">+</button>
           </div>
-
-          {/* ── LIVE BETS FEED ── */}
-          {recentBets && recentBets.length > 0 && (
-            <div className="w-full rounded-2xl overflow-hidden"
-              style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}>
-              <div className="flex items-center gap-2 px-3 py-2" style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
-                <div className="w-2 h-2 rounded-full animate-pulse" style={{ background: "#22c55e" }}/>
-                <p className="text-white/60 text-[10px] font-black">رهانات مباشرة</p>
-                <span className="text-[9px] px-1.5 py-0.5 rounded-full font-bold mr-auto"
-                  style={{ background: "rgba(34,197,94,0.15)", color: "#22c55e" }}>{recentBets.length}</span>
-              </div>
-              <div className="px-3 py-2 space-y-1.5 max-h-32 overflow-y-auto">
-                {recentBets.slice(0, 8).map((bet, idx) => {
-                  const food = FOOD_ITEMS.find(f => f.key === bet.foodKey);
-                  return (
-                    <div key={bet._id} className="flex items-center gap-2">
-                      <div className="w-5 h-5 rounded-full flex items-center justify-center text-[10px] flex-shrink-0"
-                        style={{ background: `${food?.color ?? "#fff"}20`, border: `1px solid ${food?.color ?? "#fff"}40` }}>
-                        {food?.emoji ?? "❓"}
-                      </div>
-                      <p className="text-white/70 text-[10px] flex-1 truncate font-bold">{bet.profileName}</p>
-                      <p className="text-[10px] font-black flex-shrink-0" style={{ color: food?.color ?? "#fff" }}>
-                        {bet.amount >= 1000 ? `${(bet.amount/1000).toFixed(0)}K` : bet.amount} 🪙
-                      </p>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* ── LAST 10 ROUNDS ── */}
-          <div className="w-full rounded-2xl p-3" style={{ background: "rgba(15,12,46,0.68)", border: "1px solid rgba(167,139,250,0.22)", boxShadow: "0 12px 28px rgba(0,0,0,0.16)" }}>
-            <p className="font-black text-white/40 text-[10px] mb-2 text-center">آخر 10 جولات</p>
-            <div className="flex justify-center gap-1.5 flex-wrap">
-              {!lastRounds ? (
-                <div className="w-5 h-5 border-2 border-purple-400 border-t-transparent rounded-full animate-spin"/>
-              ) : lastRounds.length === 0 ? (
-                <p className="text-white/20 text-xs">لا توجد جولات بعد</p>
-              ) : lastRounds.map((round, idx) => {
-                const hide = idx === 0 && (phase === "betting" || phase === "stopped");
-                const food = hide ? null : FOOD_ITEMS.find(f => f.key === round.winningFood);
-                return (
-                  <div key={round._id} className="flex flex-col items-center gap-0.5 rounded-xl px-2 py-1.5"
-                    style={{ background: idx === 0 ? "rgba(168,85,247,0.15)" : "rgba(255,255,255,0.05)", border: idx === 0 ? "1px solid rgba(168,85,247,0.3)" : "1px solid rgba(255,255,255,0.07)", minWidth: 36 }}>
-                    <span style={{ fontSize: 15 }}>{hide ? "🔒" : (food?.emoji ?? "❓")}</span>
-                    <span className="text-[7px] font-black" style={{ color: hide ? "rgba(255,255,255,0.2)" : (food?.color ?? "#fff") }}>
-                      {hide ? "؟" : (food?.multiplier ? `×${food.multiplier}` : "؟")}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* ── BOTTOM BUTTONS ── */}
-          <div className="flex gap-2 w-full">
-            <button onClick={() => setShowRules(true)}
-              className="flex-1 py-3 rounded-2xl font-bold text-xs active:scale-95"
-              style={{ background: "rgba(255,255,255,0.06)", color: "rgba(255,255,255,0.6)", border: "1px solid rgba(255,255,255,0.1)" }}>
-              📖 القواعد
-            </button>
-            {(!currentRound || phase === "result") && (
-              <button onClick={async () => {
-                try { await forceRestart(); showToast("✅ تم إعادة تشغيل اللعبة"); }
-                catch (e: any) { showToast(`❌ ${e.message}`, "#ef4444"); }
-              }}
-                className="flex-1 py-3 rounded-2xl font-black text-xs active:scale-95 flex items-center justify-center gap-1"
-                style={{ background: "linear-gradient(135deg,#f97316,#ea580c)", color: "white", boxShadow: "0 4px 16px rgba(249,115,22,0.4)" }}>
-                🔄 إعادة تشغيل
-              </button>
-            )}
+          <div className="flex gap-2">
+            <button type="button" className="bg-black/40 px-4 py-1.5 rounded-full border border-black/50">سجلي <i className="fas fa-chevron-left text-[10px] ml-1" /></button>
           </div>
         </div>
       </div>
 
-      {/* ── RESULT SHEET ── */}
-      {showResultSheet && (
-        <div className="absolute inset-0 z-[50] flex flex-col justify-end"
-          style={{ background: "rgba(0,0,0,0.75)", backdropFilter: "blur(6px)" }}
-          onClick={() => { setShowResultSheet(false); if (resultTimerRef.current) clearTimeout(resultTimerRef.current); }}>
-          <div className="w-full rounded-t-3xl px-4 pt-5 pb-8"
-            style={{ background: "linear-gradient(180deg,#1a1040,#0a0818)", border: "1px solid rgba(168,85,247,0.25)", animation: "ra-slide-up 0.35s cubic-bezier(0.34,1.56,0.64,1)" }}
-            onClick={e => e.stopPropagation()}>
-            <div className="w-10 h-1 rounded-full mx-auto mb-4" style={{ background: "rgba(255,255,255,0.15)" }}/>
+      {/* Results Modal */}
+      {showResult && (
+        <div className="gc-result-overlay absolute inset-0 z-50 flex justify-center items-center px-3">
+          <div className="gc-modal w-11/12 max-w-sm rounded-3xl p-4 flex flex-col items-center relative overflow-hidden">
+            <div className="absolute top-0 w-full h-full opacity-30 pointer-events-none" style={{ backgroundImage: "url('https://www.transparenttextures.com/patterns/stardust.png')" }} />
+            <div className="absolute -top-20 -left-20 w-40 h-40 bg-blue-400 rounded-full mix-blend-multiply blur-2xl opacity-50" />
+            <div className="absolute -bottom-20 -right-20 w-40 h-40 bg-purple-400 rounded-full mix-blend-multiply blur-2xl opacity-50" />
+            <div className="gc-ribbon absolute top-4 px-10 py-1 text-lg font-black uppercase tracking-wider -rotate-2 shadow-lg z-10">نتيجة الجولة</div>
 
-            {lastWinnerFood && (
-              <div className="flex flex-col items-center mb-5">
-                <p className="text-white/40 text-xs font-bold mb-2">🏆 الفائز في الجولة #{lastRounds?.[0]?.roundNumber}</p>
-                <div className="w-20 h-20 rounded-3xl flex items-center justify-center mb-2"
-                  style={{ background: `linear-gradient(135deg,${lastWinnerFood.color}30,${lastWinnerFood.color}10)`, border: `2px solid ${lastWinnerFood.color}50`, animation: "bounce-food 0.6s ease-in-out infinite" }}>
-                  <span style={{ fontSize: 44 }}>{lastWinnerFood.emoji}</span>
-                </div>
-                <p className="font-black text-2xl text-white">{lastWinnerFood.label}</p>
-                <div className="mt-2 px-5 py-1.5 rounded-full font-black text-base"
-                  style={{ background: `${lastWinnerFood.color}20`, color: lastWinnerFood.color, border: `2px solid ${lastWinnerFood.color}60` }}>
-                  ×{lastWinnerFood.multiplier}
-                </div>
+            <div className="mt-12 w-28 h-28 bg-gradient-to-b from-yellow-100 to-yellow-400 rounded-full border-4 border-white shadow-[0_0_30px_rgba(250,204,21,0.8)] flex items-center justify-center text-7xl z-10 relative">
+              {currentWinner?.emoji ?? "❔"}
+              <div className="absolute -bottom-3 bg-red-600 text-white font-bold px-3 rounded-full border-2 border-white text-sm shadow-md">x{currentWinner?.multiplier ?? "—"}</div>
+            </div>
+
+            {totalMyBet > 0 && (
+              <div className="w-full bg-black/40 rounded-xl p-3 my-3 z-10 text-center border border-white/20">
+                <div className="text-white text-sm">مجموع رهاناتك: <span className="text-yellow-400 font-bold">{formatNumber(totalMyBet)}</span></div>
+                {totalWon > 0
+                  ? <div className="text-green-400 font-bold text-lg mt-1">مبروك! ربحت {formatNumber(totalWon)} <i className="fas fa-coins text-sm" /></div>
+                  : <div className="text-gray-300 font-bold mt-1">حظ أوفر المرة القادمة</div>}
               </div>
             )}
 
-            <div className="grid grid-cols-2 gap-3 mb-4">
-              <div className="rounded-2xl p-3 text-center" style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)" }}>
-                <p className="text-white/40 text-[10px] font-bold mb-1">💸 راهنت</p>
-                <p className="text-white font-black text-xl">{totalBetAmount > 0 ? totalBetAmount.toLocaleString() : "—"}</p>
-              </div>
-              <div className="rounded-2xl p-3 text-center"
-                style={{ background: totalWonAmount > 0 ? "rgba(34,197,94,0.1)" : "rgba(239,68,68,0.1)", border: `1px solid ${totalWonAmount > 0 ? "rgba(34,197,94,0.25)" : "rgba(239,68,68,0.25)"}` }}>
-                <p className="text-white/40 text-[10px] font-bold mb-1">🏆 ربحت</p>
-                <p className="font-black text-xl" style={{ color: totalWonAmount > 0 ? "#22c55e" : "#ef4444" }}>
-                  {totalWonAmount > 0 ? `+${totalWonAmount.toLocaleString()}` : "0"}
-                </p>
-              </div>
-            </div>
-
-            {topBettors && topBettors.length > 0 && (
-              <div className="mb-4">
-                <p className="text-white/40 text-xs font-black text-center mb-2">🥇 أفضل الرابحين</p>
-                <div className="space-y-2">
-                  {topBettors.map((entry, idx) => (
-                    <div key={entry.userId} className="flex items-center gap-2.5 rounded-2xl px-3 py-2.5"
-                      style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)" }}>
-                      <span className="text-lg flex-shrink-0">{idx === 0 ? "🥇" : idx === 1 ? "🥈" : "🥉"}</span>
-                      <div className="w-8 h-8 rounded-full overflow-hidden flex-shrink-0"
-                        style={{ background: "linear-gradient(135deg,#a855f7,#6366f1)" }}>
-                        {entry.profile?.avatarUrl
-                          ? <img src={entry.profile.avatarUrl} alt="" className="w-full h-full object-cover"/>
-                          : <div className="w-full h-full flex items-center justify-center text-white font-black text-xs">{entry.profile?.name?.[0] ?? "؟"}</div>}
-                      </div>
-                      <p className="text-white font-black text-xs flex-1 truncate">{entry.profile?.name ?? "مجهول"}</p>
-                      <p className="font-black text-sm flex-shrink-0" style={{ color: "#22c55e" }}>+{entry.totalWon.toLocaleString()}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            <div className="w-full h-1 rounded-full overflow-hidden" style={{ background: "rgba(255,255,255,0.08)" }}>
-              <div className="h-full rounded-full" style={{ background: "linear-gradient(90deg,#a855f7,#6366f1)", animation: "shrink-bar 7s linear forwards" }}/>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ── LEADERBOARD ── */}
-      {showLeaderboard && (
-        <div className="absolute inset-0 z-[60] flex flex-col"
-          style={{ background: "rgba(0,0,0,0.85)", backdropFilter: "blur(6px)" }}
-          onClick={() => setShowLeaderboard(false)}>
-          <div className="mt-auto w-full rounded-t-3xl flex flex-col"
-            style={{ background: "linear-gradient(180deg,#1a1040,#0a0818)", maxHeight: "80%", border: "1px solid rgba(168,85,247,0.2)" }}
-            onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between px-4 py-3.5" style={{ borderBottom: "1px solid rgba(255,255,255,0.07)" }}>
-              <h2 className="text-white font-black text-base">🏆 المتصدرون</h2>
-              <button onClick={() => setShowLeaderboard(false)} className="text-white/40 text-xl w-8 h-8 flex items-center justify-center rounded-xl"
-                style={{ background: "rgba(255,255,255,0.06)" }}>✕</button>
-            </div>
-            <div className="overflow-y-auto flex-1 px-3 py-3 space-y-2">
-              {!leaderboard ? (
-                <div className="flex justify-center py-10"><div className="w-8 h-8 border-2 border-purple-400 border-t-transparent rounded-full animate-spin"/></div>
-              ) : leaderboard.length === 0 ? (
-                <p className="text-white/20 text-sm text-center py-10">لا يوجد لاعبون بعد</p>
-              ) : leaderboard.map((entry, idx) => (
-                <div key={entry._id} className="flex items-center gap-2.5 rounded-2xl px-3 py-2.5"
-                  style={{ background: idx === 0 ? "rgba(251,191,36,0.08)" : "rgba(255,255,255,0.04)", border: idx === 0 ? "1px solid rgba(251,191,36,0.2)" : "1px solid rgba(255,255,255,0.07)" }}>
-                  <span className="text-sm font-black w-6 text-center flex-shrink-0" style={{ color: idx < 3 ? "#fbbf24" : "rgba(255,255,255,0.3)" }}>
-                    {idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `${idx+1}`}
-                  </span>
-                  <div className="w-8 h-8 rounded-full overflow-hidden flex-shrink-0" style={{ background: "linear-gradient(135deg,#a855f7,#6366f1)" }}>
+            <h3 className="text-white font-bold mt-2 mb-2 text-lg border-b border-blue-400/50 pb-2 z-10 text-center w-full">أعلى الرابحين</h3>
+            <div className="w-full flex flex-col gap-2 z-10">
+              {(topBettors ?? []).map((entry, index) => (
+                <div key={entry.userId} className="gc-user-row p-2 flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    {index < 3
+                      ? <span className="w-6 text-xl text-center">{["🥇", "🥈", "🥉"][index]}</span>
+                      : <span className="w-6 font-bold text-center text-blue-200">{index + 1}</span>}
                     {entry.profile?.avatarUrl
-                      ? <img src={entry.profile.avatarUrl} alt="" className="w-full h-full object-cover"/>
-                      : <div className="w-full h-full flex items-center justify-center text-white font-black text-xs">{entry.profile?.name?.[0] ?? "؟"}</div>}
+                      ? <img src={entry.profile.avatarUrl} alt="" className="w-8 h-8 rounded-full border border-white/50 bg-gray-800 object-cover" />
+                      : <span className="w-8 h-8 rounded-full border border-white/50 bg-gray-800 flex items-center justify-center text-white">{entry.profile?.name?.[0] ?? "؟"}</span>}
+                    <div className="flex flex-col">
+                      <span className="text-white text-xs font-bold">{entry.profile?.name ?? "مجهول"}</span>
+                    </div>
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-white font-black text-xs truncate">{entry.profile?.name ?? "مجهول"}</p>
-                    <p className="text-white/30 text-[9px]">{entry.gamesPlayed} جولة</p>
-                  </div>
-                  <p className="font-black text-sm" style={{ color: "#fbbf24" }}>{entry.totalWon.toLocaleString()}</p>
+                  <div className="text-yellow-400 font-bold text-sm flex items-center gap-1">{formatNumber(entry.totalWon)} <i className="fas fa-coins text-[10px]" /></div>
                 </div>
               ))}
             </div>
+            <div className="mt-4 text-blue-200 text-sm font-bold animate-pulse z-10">جاري بدء جولة جديدة...</div>
           </div>
         </div>
       )}
-
-      {/* ── RULES ── */}
-      {showRules && (
-        <div className="absolute inset-0 z-[60] flex items-end"
-          style={{ background: "rgba(0,0,0,0.8)" }}
-          onClick={() => setShowRules(false)}>
-          <div className="w-full rounded-t-3xl p-4 space-y-3"
-            style={{ background: "linear-gradient(180deg,#1a1040,#0a0818)", border: "1px solid rgba(168,85,247,0.2)" }}
-            onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between">
-              <h2 className="text-white font-black text-base">📖 قواعد اللعبة</h2>
-              <button onClick={() => setShowRules(false)} className="text-white/40 text-xl w-8 h-8 flex items-center justify-center rounded-xl"
-                style={{ background: "rgba(255,255,255,0.06)" }}>✕</button>
-            </div>
-            <div className="rounded-2xl p-3" style={{ background: "rgba(99,102,241,0.08)", border: "1px solid rgba(99,102,241,0.2)" }}>
-              <p className="text-indigo-300 font-black mb-1 text-xs">كيف تلعب؟</p>
-              <p className="text-white/50 text-xs leading-relaxed">اختر مبلغ الرهان ثم اضغط على الطعام للرهان. لديك 30 ثانية. بعدها تضيء العناصر وتتوقف على الفائز!</p>
-            </div>
-            <div className="rounded-2xl p-3" style={{ background: "rgba(168,85,247,0.08)", border: "1px solid rgba(168,85,247,0.2)" }}>
-              <p className="text-purple-300 font-black text-xs mb-2">المضاعفات</p>
-              <div className="grid grid-cols-2 gap-1.5">
-                {FOOD_ITEMS.map(f => (
-                  <div key={f.key} className="flex items-center gap-1.5 rounded-xl px-2 py-1.5"
-                    style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.06)" }}>
-                    <span style={{ fontSize: 18 }}>{f.emoji}</span>
-                    <span className="text-white/60 text-xs">{f.label}</span>
-                    <span className="text-xs font-black mr-auto" style={{ color: f.color }}>×{f.multiplier}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <button onClick={() => setShowRules(false)}
-              className="w-full py-3.5 rounded-2xl font-black text-white text-sm"
-              style={{ background: "linear-gradient(135deg,#a855f7,#6366f1)", boxShadow: "0 4px 20px rgba(168,85,247,0.4)" }}>
-              فهمت! لنلعب 🎮
-            </button>
-          </div>
-        </div>
-      )}
-
-      <style>{`
-        @keyframes winner-pulse { 0%,100%{transform:scale(1.22)} 50%{transform:scale(1.38)} }
-        @keyframes spin-emoji { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
-        @keyframes bounce-food { 0%,100%{transform:translateY(0) scale(1)} 50%{transform:translateY(-8px) scale(1.08)} }
-        @keyframes shrink-bar { from{width:100%} to{width:0%} }
-        @keyframes ra-slide-up { from{transform:translateY(100%)} to{transform:translateY(0)} }
-        @keyframes pulse-ring { 0%,100%{opacity:0.5;transform:scale(1)} 50%{opacity:1;transform:scale(1.02)} }
-        @keyframes toast-in { from{opacity:0;transform:translateY(-12px) scale(0.9)} to{opacity:1;transform:translateY(0) scale(1)} }
-      `}</style>
     </div>
   );
 }
