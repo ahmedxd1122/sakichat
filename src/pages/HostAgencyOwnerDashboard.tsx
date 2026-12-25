@@ -335,7 +335,7 @@ export default function HostAgencyOwnerDashboard({ onBack }: Props) {
                       style={{ background: "rgba(15,23,42,0.04)" }}>
                       <div>
                         <p className="text-slate-900 text-xs font-bold">💎 {formatDiamonds(w.diamonds)} → ${w.usdAmount}</p>
-                        <p className="text-slate-400 text-[10px]">{w.method} • {new Date(w.createdAt).toLocaleDateString("ar")}</p>
+                        <p className="text-slate-400 text-[10px]">{w.method} • {new Date(w.createdAt).toLocaleDateString("ar-u-nu-latn")}</p>
                       </div>
                       <WithdrawalStatusBadge status={w.status} />
                     </div>
@@ -431,7 +431,7 @@ export default function HostAgencyOwnerDashboard({ onBack }: Props) {
                   <div className="flex-1">
                     <p className="font-bold text-slate-900 text-sm">{req.userName}</p>
                     <p className="text-slate-500 text-xs">ID: {req.userSakiId}</p>
-                    <p className="text-slate-400 text-xs">{new Date(req.createdAt).toLocaleDateString("ar")}</p>
+                    <p className="text-slate-400 text-xs">{new Date(req.createdAt).toLocaleDateString("ar-u-nu-latn")}</p>
                   </div>
                   <div className="flex flex-col gap-2">
                     <button onClick={() => handleRespond(req._id, true)}
@@ -570,7 +570,7 @@ export default function HostAgencyOwnerDashboard({ onBack }: Props) {
                   { label: "الاسم", value: myAgency.name },
                   { label: "معرف الوكالة", value: `#${myAgency.aginsId ?? "—"}` },
                   { label: "الدولة", value: myAgency.country ?? "—" },
-                  { label: "تاريخ الإنشاء", value: new Date(myAgency.createdAt).toLocaleDateString("ar") },
+                  { label: "تاريخ الإنشاء", value: new Date(myAgency.createdAt).toLocaleDateString("ar-u-nu-latn") },
                   { label: "الحالة", value: myAgency.status === "active" ? "✅ نشطة" : "⏳ معلقة" },
                 ].map((item, i) => (
                   <div key={i} className="flex justify-between items-center py-2 px-3 rounded-xl"

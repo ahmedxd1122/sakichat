@@ -551,7 +551,7 @@ export const addFamilyDiamonds = mutation({
       userId: args.receiverUserId,
       type: "diamond_received",
       title: "💎 حصلت على ماس",
-      body: `حصلت على ${diamondsEarned.toLocaleString()} 💎 من هدية. إجمالي ماسك: ${((receiverProfile.diamonds ?? 0) + diamondsEarned).toLocaleString()} 💎`,
+      body: `حصلت على ${diamondsEarned.toLocaleString("en-US")} 💎 من هدية. إجمالي ماسك: ${((receiverProfile.diamonds ?? 0) + diamondsEarned).toLocaleString("en-US")} 💎`,
       isRead: false,
       createdAt: Date.now(),
     });
@@ -583,7 +583,7 @@ export const withdrawDiamondsToAgent = mutation({
     if (!userId) throw new Error("غير مصرح");
 
     if (!VALID_DIAMOND_TIERS.includes(args.diamonds)) {
-      throw new Error(`الكمية يجب أن تكون إحدى القيم: ${VALID_DIAMOND_TIERS.map(t => t.toLocaleString()).join("، ")} ماسة`);
+      throw new Error(`الكمية يجب أن تكون إحدى القيم: ${VALID_DIAMOND_TIERS.map(t => t.toLocaleString("en-US")).join("، ")} ماسة`);
     }
 
     const myProfile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", userId)).unique();
@@ -594,7 +594,7 @@ export const withdrawDiamondsToAgent = mutation({
     if (membership.role !== "owner" && membership.role !== "admin") throw new Error("السحب متاح للمالك والمضيفين فقط");
 
     const myDiamonds = myProfile.diamonds ?? 0;
-    if (myDiamonds < args.diamonds) throw new Error(`ليس لديك كافٍ من الماس. لديك ${myDiamonds.toLocaleString()} ماسة`);
+    if (myDiamonds < args.diamonds) throw new Error(`ليس لديك كافٍ من الماس. لديك ${myDiamonds.toLocaleString("en-US")} ماسة`);
 
     const agentProfile = await ctx.db.query("profiles").withIndex("by_sakiId", (q) => q.eq("sakiId", args.agentSakiId)).unique();
     if (!agentProfile) throw new Error("الوكيل غير موجود");
@@ -615,7 +615,7 @@ export const withdrawDiamondsToAgent = mutation({
       userId: agentProfile.userId,
       type: "diamond_received",
       title: "💎 استقبلت ماساً للسحب",
-      body: `أرسل لك ${myProfile.name} ${args.diamonds.toLocaleString()} ماسة للسحب`,
+      body: `أرسل لك ${myProfile.name} ${args.diamonds.toLocaleString("en-US")} ماسة للسحب`,
       isRead: false,
       actorUserId: userId,
       createdAt: Date.now(),
@@ -625,7 +625,7 @@ export const withdrawDiamondsToAgent = mutation({
       userId,
       type: "diamond_received",
       title: "✅ تم إرسال طلب السحب",
-      body: `تم إرسال ${args.diamonds.toLocaleString()} ماسة للوكيل ${agentProfile.name}. سيتواصل معك الوكيل قريباً`,
+      body: `تم إرسال ${args.diamonds.toLocaleString("en-US")} ماسة للوكيل ${agentProfile.name}. سيتواصل معك الوكيل قريباً`,
       isRead: false,
       createdAt: Date.now(),
     });

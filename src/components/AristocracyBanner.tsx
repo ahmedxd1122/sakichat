@@ -74,7 +74,7 @@ export function AristocracyBanner({ profile, onOpen }: { profile: any; onOpen?: 
             <div className="flex items-center gap-2 flex-row-reverse">
               <span className="text-[10px] text-gray-400">{daysLeft} يوم متبقي</span>
               <span className="text-[10px] font-bold" style={{ color: rank.color }}>
-                +{rank.dailyCoins.toLocaleString()} 🪙/يوم
+                +{rank.dailyCoins.toLocaleString("en-US")} 🪙/يوم
               </span>
             </div>
             {/* Progress bar */}

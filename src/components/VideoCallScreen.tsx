@@ -119,10 +119,10 @@ export default function VideoCallScreen({ callId, channelName, myUserId, isCalle
           <p className="text-white font-black text-2xl mb-2">{endReason ?? "انتهت المكالمة"}</p>
           <p className="text-gray-400 text-base mb-2">⏱️ {fmt(duration)}</p>
           {isCallerSide && duration > 0 && (
-            <p className="text-yellow-400 text-sm">💰 التكلفة: {(Math.ceil(duration / 60) * COST_PER_MINUTE).toLocaleString()} عملة</p>
+            <p className="text-yellow-400 text-sm">💰 التكلفة: {(Math.ceil(duration / 60) * COST_PER_MINUTE).toLocaleString("en-US")} عملة</p>
           )}
           {!isCallerSide && duration > 0 && (
-            <p className="text-green-400 text-sm">💎 ربحت: {Math.floor(Math.ceil(duration / 60) * COST_PER_MINUTE * 0.7).toLocaleString()} ماسة</p>
+            <p className="text-green-400 text-sm">💎 ربحت: {Math.floor(Math.ceil(duration / 60) * COST_PER_MINUTE * 0.7).toLocaleString("en-US")} ماسة</p>
           )}
         </div>
       </div>
@@ -196,7 +196,7 @@ export default function VideoCallScreen({ callId, channelName, myUserId, isCalle
         ) : (
           <div className="flex items-center gap-1.5 bg-black/50 rounded-2xl px-3 py-1.5 backdrop-blur-sm">
             <span className="text-green-400 text-sm">💎</span>
-            <span className="text-green-400 text-xs font-bold">+{Math.floor(COST_PER_MINUTE * 0.7 * Math.ceil(duration / 60)).toLocaleString()}</span>
+            <span className="text-green-400 text-xs font-bold">+{Math.floor(COST_PER_MINUTE * 0.7 * Math.ceil(duration / 60)).toLocaleString("en-US")}</span>
           </div>
         )}
       </div>
@@ -223,7 +223,7 @@ export default function VideoCallScreen({ callId, channelName, myUserId, isCalle
       {/* Cost indicator */}
       {isCallerSide && isConnected && (
         <div className="absolute top-28 right-4 z-20 bg-black/60 backdrop-blur-sm rounded-2xl px-3 py-2 text-center">
-          <p className="text-yellow-400 text-xs font-black">{COST_PER_MINUTE.toLocaleString()}</p>
+          <p className="text-yellow-400 text-xs font-black">{COST_PER_MINUTE.toLocaleString("en-US")}</p>
           <p className="text-gray-400 text-[9px]">🪙/دقيقة</p>
         </div>
       )}

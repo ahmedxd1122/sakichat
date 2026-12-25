@@ -59,7 +59,7 @@ export default function AdminFamiliesTab() {
                     طلب من: <span className="font-bold text-white">{req.requesterName}</span>
                     <span className="font-mono text-gray-500 mr-1">#{req.requesterSakiId}</span>
                   </p>
-                  <p className="text-gray-600 text-[10px] mt-0.5">{new Date(req.createdAt).toLocaleDateString("ar-SA", { year: "numeric", month: "short", day: "numeric" })}</p>
+                  <p className="text-gray-600 text-[10px] mt-0.5">{new Date(req.createdAt).toLocaleDateString("ar-SA-u-nu-latn", { year: "numeric", month: "short", day: "numeric" })}</p>
                 </div>
               </div>
               <input

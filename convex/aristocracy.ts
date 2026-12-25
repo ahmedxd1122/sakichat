@@ -81,7 +81,7 @@ export const purchaseAristocracy = mutation({
     const profile = (await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", userId)).order("desc").take(1))[0];
     if (!profile) throw new Error("Profile not found");
     if ((profile.aristocracyLevel ?? 0) >= args.level && profile.aristocracyExpiresAt && profile.aristocracyExpiresAt > Date.now()) throw new Error("لا يمكن شراء رتبة مساوية أو أقل من رتبتك المفعلة");
-    const coins = profile.goldCoins ?? 0; if (coins < price) throw new Error(`Insufficient coins. Need ${price.toLocaleString()}`);
+    const coins = profile.goldCoins ?? 0; if (coins < price) throw new Error(`Insufficient coins. Need ${price.toLocaleString("en-US")}`);
     await ctx.db.patch(profile._id, { goldCoins: coins - price });
     const now = Date.now();
     await ctx.db.insert("aristocracyInventory", { ownerUserId: userId, level: args.level, durationDays: args.durationDays, source: "purchase", price, status: "available", createdAt: now });

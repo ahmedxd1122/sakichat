@@ -14,7 +14,7 @@ interface SuperLuckyBagExplosionProps {
 }
 
 function formatCoinsFull(n: number) {
-  return n.toLocaleString("ar-EG");
+  return n.toLocaleString("en-US");
 }
 
 // ── Audio ─────────────────────────────────────────────────────────────────────

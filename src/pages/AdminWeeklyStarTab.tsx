@@ -62,10 +62,10 @@ export default function AdminWeeklyStarTab() {
             )}
             <div className="flex-1 min-w-0">
               <p className="text-white font-black text-sm">{activeEvent.giftName ?? "هدية النجمة"}</p>
-              <p className="text-yellow-400 text-xs">🪙 {(activeEvent.giftPrice ?? 0).toLocaleString()} للهدية</p>
-              <p className="text-gray-400 text-xs">مكافأة الفائز: 🪙 {(activeEvent.rewardCoins ?? 0).toLocaleString()}</p>
+              <p className="text-yellow-400 text-xs">🪙 {(activeEvent.giftPrice ?? 0).toLocaleString("en-US")} للهدية</p>
+              <p className="text-gray-400 text-xs">مكافأة الفائز: 🪙 {(activeEvent.rewardCoins ?? 0).toLocaleString("en-US")}</p>
               <p className="text-gray-500 text-[10px]">
-                تنتهي: {new Date(activeEvent.weekEnd).toLocaleDateString("ar-SA")}
+                تنتهي: {new Date(activeEvent.weekEnd).toLocaleDateString("ar-SA-u-nu-latn")}
               </p>
             </div>
           </div>
@@ -82,7 +82,7 @@ export default function AdminWeeklyStarTab() {
                     {i + 1}
                   </span>
                   <p className="flex-1 text-white text-xs font-bold truncate">{entry.userName}</p>
-                  <p className="text-yellow-400 text-[10px] font-bold">🪙 {entry.totalCoins.toLocaleString()}</p>
+                  <p className="text-yellow-400 text-[10px] font-bold">🪙 {entry.totalCoins.toLocaleString("en-US")}</p>
                 </div>
               ))}
             </div>
@@ -141,7 +141,7 @@ export default function AdminWeeklyStarTab() {
                     <div className="px-1.5 py-1"
                       style={{ background: isSel ? "rgba(255,215,0,0.08)" : "#1e1e2a" }}>
                       <p className="text-white text-[9px] font-bold truncate">{gift.name}</p>
-                      <p className="text-yellow-400 text-[9px] font-bold">🪙 {gift.price.toLocaleString()}</p>
+                      <p className="text-yellow-400 text-[9px] font-bold">🪙 {gift.price.toLocaleString("en-US")}</p>
                     </div>
                   </button>
                 );
@@ -173,7 +173,7 @@ export default function AdminWeeklyStarTab() {
             )}
             <div>
               <p className="text-yellow-400 font-black text-xs">✅ الهدية المختارة: {selectedGift.name}</p>
-              <p className="text-gray-400 text-[10px]">السعر: 🪙 {selectedGift.price.toLocaleString()}</p>
+              <p className="text-gray-400 text-[10px]">السعر: 🪙 {selectedGift.price.toLocaleString("en-US")}</p>
             </div>
           </div>
         )}

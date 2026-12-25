@@ -63,7 +63,7 @@ export default function AristocracyGiftModal({ rank, duration, price, onClose, o
           </div>
           <div>
             <RankName rank={rank} size="base" />
-            <p className="text-yellow-400 text-xs font-black mt-0.5">{price.toLocaleString()} 🪙 · {duration} يوم</p>
+            <p className="text-yellow-400 text-xs font-black mt-0.5">{price.toLocaleString("en-US")} 🪙 · {duration} يوم</p>
           </div>
         </div>
 

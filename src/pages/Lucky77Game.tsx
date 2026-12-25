@@ -201,7 +201,7 @@ export default function Lucky77Game({ onBack }: Props) {
     setPlacing(true);
     try {
       await placeBet({ roundId: currentRound._id, zoneKey: zk, amount: selAmt });
-      toast.success(`✅ رهنت ${selAmt.toLocaleString()} 🪙 على ${ZONES.find(z => z.key === zk)?.label}`);
+      toast.success(`✅ رهنت ${selAmt.toLocaleString("en-US")} 🪙 على ${ZONES.find(z => z.key === zk)?.label}`);
     } catch (e: any) { toast.error(e.message); }
     finally { setPlacing(false); }
   };

@@ -75,7 +75,7 @@ function DeviceDetailsModal({ userId, onClose }: { userId: Id<"users">; onClose:
                     <div className="flex items-center justify-between mb-1">
                       <p className="text-gray-300 text-xs font-bold">📱 جهاز #{idx + 1}</p>
                       <p className="text-gray-500 text-[10px]">
-                        {new Date(device.lastSeen).toLocaleDateString("ar-SA")}
+                        {new Date(device.lastSeen).toLocaleDateString("ar-SA-u-nu-latn")}
                       </p>
                     </div>
                     {device.ipAddress && (
@@ -405,7 +405,7 @@ export default function AdminBanPage({ onBack }: AdminBanPageProps) {
                         <p className="text-gray-500 text-[10px]">{user.deviceBansCount} جهاز</p>
                         {user.bannedAt && (
                           <p className="text-gray-600 text-[10px]">
-                            {new Date(user.bannedAt).toLocaleDateString("ar-SA")}
+                            {new Date(user.bannedAt).toLocaleDateString("ar-SA-u-nu-latn")}
                           </p>
                         )}
                         {user.banDuration && (

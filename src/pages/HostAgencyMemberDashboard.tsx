@@ -630,7 +630,7 @@ export default function HostAgencyMemberDashboard({ onBack }: Props) {
                 <div className="text-xs text-slate-500">
                   <span>طريقة: </span><span className="text-slate-900">{w.method}</span>
                   <span className="mx-2">•</span>
-                  <span>{new Date(w.createdAt).toLocaleDateString("ar")}</span>
+                  <span>{new Date(w.createdAt).toLocaleDateString("ar-u-nu-latn")}</span>
                 </div>
                 {w.agentName && (
                   <div className="mt-2 rounded-xl px-3 py-2" style={{ background: "rgba(245,158,11,0.1)" }}>

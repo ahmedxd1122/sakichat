@@ -224,7 +224,7 @@ export const sendDirectGift = mutation({
     const profile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", userId)).unique();
     if (!profile) throw new Error("الملف الشخصي غير موجود");
     const coins = profile.goldCoins ?? 0;
-    if (coins < args.giftCoins) throw new Error(`رصيدك غير كافٍ. تحتاج ${args.giftCoins.toLocaleString()} عملة`);
+    if (coins < args.giftCoins) throw new Error(`رصيدك غير كافٍ. تحتاج ${args.giftCoins.toLocaleString("en-US")} عملة`);
     await ctx.db.patch(profile._id, { goldCoins: coins - args.giftCoins });
     const receiverProfile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", args.receiverId)).unique();
     if (receiverProfile) await ctx.db.patch(receiverProfile._id, { goldCoins: (receiverProfile.goldCoins ?? 0) + Math.floor(args.giftCoins * 0.8) });

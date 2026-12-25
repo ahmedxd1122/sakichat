@@ -261,17 +261,17 @@ export default function RoomSettingsPage({ roomId, onBack }: RoomSettingsPagePro
               <div className="w-12 h-12 rounded-2xl bg-amber-50 flex items-center justify-center text-2xl">💰</div>
               <div className="text-left">
                 <p className="text-xs text-gray-400 font-bold">رصيدك الحالي</p>
-                <p className="text-xl font-black text-amber-500">{s.goldCoins?.toLocaleString()}</p>
+                <p className="text-xl font-black text-amber-500">{s.goldCoins?.toLocaleString("en-US")}</p>
               </div>
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="bg-gray-50 rounded-2xl p-4">
                 <p className="text-[10px] text-gray-400 font-bold mb-1">نقاط اليوم</p>
-                <p className="text-lg font-black text-gray-800">{s.today.points.toLocaleString()}</p>
+                <p className="text-lg font-black text-gray-800">{s.today.points.toLocaleString("en-US")}</p>
               </div>
               <div className="bg-gray-50 rounded-2xl p-4">
                 <p className="text-[10px] text-gray-400 font-bold mb-1">نقاط الأمس</p>
-                <p className="text-lg font-black text-gray-800">{s.yesterday.points.toLocaleString()}</p>
+                <p className="text-lg font-black text-gray-800">{s.yesterday.points.toLocaleString("en-US")}</p>
               </div>
             </div>
           </div>
@@ -279,7 +279,7 @@ export default function RoomSettingsPage({ roomId, onBack }: RoomSettingsPagePro
             <h3 className="text-sm font-black text-gray-800 mb-4">مكافأة الأمس القابلة للاستلام</h3>
             <div className="flex items-end justify-between mb-6">
               <div>
-                <p className="text-3xl font-black text-cyan-500">{s.yesterday.amount.toLocaleString()}</p>
+                <p className="text-3xl font-black text-cyan-500">{s.yesterday.amount.toLocaleString("en-US")}</p>
                 <p className="text-[10px] text-gray-400 font-bold">عملة ذهبية</p>
               </div>
               <button disabled={s.yesterday.claimed || s.yesterday.amount <= 0 || loading} onClick={async () => { setLoading(true); try { await claimReward({ roomId }); toast.success("تم استلام المكافأة"); } catch (e) { toast.error(e.message); } finally { setLoading(false); } }} className={`px-6 py-3 rounded-full font-bold text-sm ${s.yesterday.claimed ? "bg-gray-100 text-gray-400" : "bg-amber-400 text-white shadow-lg shadow-amber-100"}`}>{s.yesterday.claimed ? "تم الاستلام" : "استلام الآن"}</button>
@@ -388,7 +388,7 @@ export default function RoomSettingsPage({ roomId, onBack }: RoomSettingsPagePro
                     {log.actorName} <span className="mx-1 font-medium text-gray-400">قام بـ</span>
                     <span className="text-cyan-500">{log.actionLabel}</span>
                   </p>
-                  <p className="text-[9px] text-gray-300 font-bold">{new Date(log.createdAt).toLocaleString("ar-EG")}</p>
+                  <p className="text-[9px] text-gray-300 font-bold">{new Date(log.createdAt).toLocaleString("en-US")}</p>
                 </div>
               </div>
               {log.targetName && (

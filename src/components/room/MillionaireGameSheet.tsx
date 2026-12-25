@@ -6,21 +6,21 @@ import { Id } from "../../../convex/_generated/dataModel";
 import { toast } from "../../lib/toast";
 
 const PRIZE_LEVELS = [
-  { level: 1, prize: 1000, label: "١٬٠٠٠" },
-  { level: 2, prize: 2000, label: "٢٬٠٠٠" },
-  { level: 3, prize: 3000, label: "٣٬٠٠٠" },
-  { level: 4, prize: 5000, label: "٥٬٠٠٠" },
-  { level: 5, prize: 10000, label: "١٠٬٠٠٠", isSafe: true },
-  { level: 6, prize: 20000, label: "٢٠٬٠٠٠" },
-  { level: 7, prize: 30000, label: "٣٠٬٠٠٠" },
-  { level: 8, prize: 50000, label: "٥٠٬٠٠٠" },
-  { level: 9, prize: 75000, label: "٧٥٬٠٠٠" },
-  { level: 10, prize: 100000, label: "١٠٠٬٠٠٠", isSafe: true },
-  { level: 11, prize: 150000, label: "١٥٠٬٠٠٠" },
-  { level: 12, prize: 250000, label: "٢٥٠٬٠٠٠" },
-  { level: 13, prize: 500000, label: "٥٠٠٬٠٠٠" },
-  { level: 14, prize: 750000, label: "٧٥٠٬٠٠٠" },
-  { level: 15, prize: 1000000, label: "١٬٠٠٠٬٠٠٠", isMillion: true },
+  { level: 1, prize: 1000, label: "1,000" },
+  { level: 2, prize: 2000, label: "2,000" },
+  { level: 3, prize: 3000, label: "3,000" },
+  { level: 4, prize: 5000, label: "5,000" },
+  { level: 5, prize: 10000, label: "10,000", isSafe: true },
+  { level: 6, prize: 20000, label: "20,000" },
+  { level: 7, prize: 30000, label: "30,000" },
+  { level: 8, prize: 50000, label: "50,000" },
+  { level: 9, prize: 75000, label: "75,000" },
+  { level: 10, prize: 100000, label: "100,000", isSafe: true },
+  { level: 11, prize: 150000, label: "150,000" },
+  { level: 12, prize: 250000, label: "250,000" },
+  { level: 13, prize: 500000, label: "500,000" },
+  { level: 14, prize: 750000, label: "750,000" },
+  { level: 15, prize: 1000000, label: "1,000,000", isMillion: true },
 ];
 
 // ── أيقونة المليون المصغّرة ──
@@ -390,7 +390,7 @@ function GameResult({ game, onClose }: { game: any; onClose: () => void }) {
         {prize > 0 && (
           <div className="py-3 px-6 rounded-2xl mb-4 inline-block"
             style={{ background: "linear-gradient(135deg,#ffd700,#c8a000)", boxShadow: "0 0 20px rgba(255,215,0,0.4)" }}>
-            <span className="text-black font-black text-2xl">{prize.toLocaleString()}</span>
+            <span className="text-black font-black text-2xl">{prize.toLocaleString("en-US")}</span>
             <span className="text-black font-bold text-sm mr-1">🪙</span>
           </div>
         )}

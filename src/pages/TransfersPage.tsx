@@ -45,7 +45,7 @@ export default function TransfersPage({ onBack }: TransfersPageProps) {
     setLoading(true);
     try {
       const result = await transferDiamonds({ agentSakiId: agentSakiId.trim(), diamonds: selectedTier! });
-      toast.success(`تم تحويل ${selectedTier!.toLocaleString()} ماسة وحصلت على ${result.coinsReceived.toLocaleString()} عملة`);
+      toast.success(`تم تحويل ${selectedTier!.toLocaleString("en-US")} ماسة وحصلت على ${result.coinsReceived.toLocaleString("en-US")} عملة`);
       setSelectedTier(null); setAgentSakiId("");
     } catch (e: any) { toast.error(e.message); }
     finally { setLoading(false); }
@@ -58,7 +58,7 @@ export default function TransfersPage({ onBack }: TransfersPageProps) {
     setLoading(true);
     try {
       await transferCoins({ agentSakiId: agentSakiId.trim(), coins: amount });
-      toast.success(`تم تحويل ${amount.toLocaleString()} عملة للوكيل`);
+      toast.success(`تم تحويل ${amount.toLocaleString("en-US")} عملة للوكيل`);
       setCoinsAmount(""); setAgentSakiId("");
     } catch (e: any) { toast.error(e.message); }
     finally { setLoading(false); }
@@ -126,7 +126,7 @@ export default function TransfersPage({ onBack }: TransfersPageProps) {
                     <path d="M12 2L2 9l10 13L22 9z" fill="#60a5fa" stroke="#3b82f6" strokeWidth="1.2" />
                     <path d="M2 9h20M12 2L7 9l5 13 5-13z" stroke="#93c5fd" strokeWidth="0.8" />
                   </svg>
-                  <p className="text-white font-black text-xl leading-none">{myDiamonds.toLocaleString()}</p>
+                  <p className="text-white font-black text-xl leading-none">{myDiamonds.toLocaleString("en-US")}</p>
                   <p className="text-blue-300/50 text-xs mt-1">ماسي</p>
                 </div>
               </div>
@@ -139,7 +139,7 @@ export default function TransfersPage({ onBack }: TransfersPageProps) {
                     <circle cx="12" cy="12" r="7" fill="#fcd34d" />
                     <text x="12" y="16" textAnchor="middle" fontSize="9" fontWeight="bold" fill="#92400e">$</text>
                   </svg>
-                  <p className="text-white font-black text-xl leading-none">{myCoins.toLocaleString()}</p>
+                  <p className="text-white font-black text-xl leading-none">{myCoins.toLocaleString("en-US")}</p>
                   <p className="text-yellow-200/50 text-xs mt-1">عملاتي</p>
                 </div>
               </div>
@@ -235,7 +235,7 @@ export default function TransfersPage({ onBack }: TransfersPageProps) {
                   <div className="flex items-center justify-between rounded-2xl px-4 py-3" style={{ background: "rgba(52,211,153,0.07)", border: "1px solid rgba(52,211,153,0.2)" }}>
                     <div className="flex items-center gap-2">
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 9l10 13L22 9z" fill="#60a5fa" /></svg>
-                      <span className="text-blue-400 text-sm font-bold">{selectedTier.toLocaleString()}</span>
+                      <span className="text-blue-400 text-sm font-bold">{selectedTier.toLocaleString("en-US")}</span>
                     </div>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4b5563" strokeWidth="2"><path d="M15 18l-6-6 6-6" /></svg>
                     <div className="flex items-center gap-2">
@@ -244,7 +244,7 @@ export default function TransfersPage({ onBack }: TransfersPageProps) {
                         <circle cx="12" cy="12" r="7" fill="#fcd34d" />
                         <text x="12" y="16" textAnchor="middle" fontSize="8" fontWeight="bold" fill="#92400e">$</text>
                       </svg>
-                      <span className="text-yellow-400 text-sm font-bold">{coinsFromSelected.toLocaleString()}</span>
+                      <span className="text-yellow-400 text-sm font-bold">{coinsFromSelected.toLocaleString("en-US")}</span>
                     </div>
                   </div>
                 )}
@@ -299,7 +299,7 @@ export default function TransfersPage({ onBack }: TransfersPageProps) {
                     className="w-full rounded-2xl px-4 py-3 text-white placeholder-gray-600 text-sm focus:outline-none"
                     style={{ background: "rgba(255,255,255,0.05)", border: `1px solid ${coinsAmount ? "rgba(251,191,36,0.4)" : "rgba(255,255,255,0.1)"}` }}
                   />
-                  <p className="text-gray-600 text-xs mt-2 px-1">رصيدك: <span className="text-yellow-500 font-bold">{myCoins.toLocaleString()}</span> عملة</p>
+                  <p className="text-gray-600 text-xs mt-2 px-1">رصيدك: <span className="text-yellow-500 font-bold">{myCoins.toLocaleString("en-US")}</span> عملة</p>
                 </div>
 
                 {/* SAKI ID Input */}
@@ -366,15 +366,15 @@ export default function TransfersPage({ onBack }: TransfersPageProps) {
                       <div className="flex-1 min-w-0">
                         <p className="text-white text-sm font-bold truncate">إلى: {item.agentName}</p>
                         <p className="text-gray-500 text-xs font-mono">#{item.agentSakiId}</p>
-                        <p className="text-gray-600 text-[10px] mt-0.5">{new Date(item.createdAt).toLocaleDateString("ar-SA")}</p>
+                        <p className="text-gray-600 text-[10px] mt-0.5">{new Date(item.createdAt).toLocaleDateString("ar-SA-u-nu-latn")}</p>
                       </div>
                       <div className="text-left flex-shrink-0 space-y-0.5">
                         <div className="flex items-center gap-1 justify-end">
-                          <span className="text-blue-400 text-xs font-bold">-{item.diamonds.toLocaleString()}</span>
+                          <span className="text-blue-400 text-xs font-bold">-{item.diamonds.toLocaleString("en-US")}</span>
                           <svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 9l10 13L22 9z" fill="#60a5fa" /></svg>
                         </div>
                         <div className="flex items-center gap-1 justify-end">
-                          <span className="text-green-400 text-xs font-bold">+{(item.coinsReceived ?? 0).toLocaleString()}</span>
+                          <span className="text-green-400 text-xs font-bold">+{(item.coinsReceived ?? 0).toLocaleString("en-US")}</span>
                           <svg width="11" height="11" viewBox="0 0 24 24" fill="none">
                             <circle cx="12" cy="12" r="10" fill="#fbbf24" />
                             <circle cx="12" cy="12" r="7" fill="#fcd34d" />
@@ -412,10 +412,10 @@ export default function TransfersPage({ onBack }: TransfersPageProps) {
                         <div className="flex-1 min-w-0">
                           <p className="text-white text-sm font-bold truncate">من: {item.sellerName}</p>
                           <p className="text-gray-500 text-xs font-mono">#{item.sellerSakiId}</p>
-                          <p className="text-gray-600 text-[10px] mt-0.5">{new Date(item.createdAt).toLocaleDateString("ar-SA")}</p>
+                          <p className="text-gray-600 text-[10px] mt-0.5">{new Date(item.createdAt).toLocaleDateString("ar-SA-u-nu-latn")}</p>
                         </div>
                         <div className="flex items-center gap-1 flex-shrink-0">
-                          <span className="text-blue-400 text-sm font-bold">+{item.diamonds.toLocaleString()}</span>
+                          <span className="text-blue-400 text-sm font-bold">+{item.diamonds.toLocaleString("en-US")}</span>
                           <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
                             <path d="M12 2L2 9l10 13L22 9z" fill="#60a5fa" stroke="#3b82f6" strokeWidth="1.2" />
                           </svg>
@@ -449,7 +449,7 @@ export default function TransfersPage({ onBack }: TransfersPageProps) {
             </div>
             <h3 className="text-white font-black text-lg text-center mb-1">تأكيد التحويل</h3>
             <p className="text-gray-400 text-sm text-center mb-5">
-              سيتم تحويل <span className="text-blue-400 font-bold">{selectedTier?.toLocaleString()} ماسة</span> وستحصل على <span className="text-yellow-400 font-bold">{coinsFromSelected.toLocaleString()} عملة</span>
+              سيتم تحويل <span className="text-blue-400 font-bold">{selectedTier?.toLocaleString("en-US")} ماسة</span> وستحصل على <span className="text-yellow-400 font-bold">{coinsFromSelected.toLocaleString("en-US")} عملة</span>
             </p>
             <div className="flex gap-3">
               <button

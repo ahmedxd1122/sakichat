@@ -63,11 +63,11 @@ function TransfersTab() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-white font-bold text-sm">{t.agentName ?? "—"}</p>
-                  <p className="text-gray-500 text-xs">{new Date(t.createdAt).toLocaleString("ar")}</p>
+                  <p className="text-gray-500 text-xs">{new Date(t.createdAt).toLocaleString("en-US")}</p>
                 </div>
                 <div className="text-right">
-                  <p className="font-black text-sm" style={{ color: "#06b6d4" }}>{(t.diamonds ?? 0).toLocaleString()} 💎</p>
-                  <p className="text-[10px] text-gray-500">{(t.coinsReceived ?? 0).toLocaleString()} 🪙</p>
+                  <p className="font-black text-sm" style={{ color: "#06b6d4" }}>{(t.diamonds ?? 0).toLocaleString("en-US")} 💎</p>
+                  <p className="text-[10px] text-gray-500">{(t.coinsReceived ?? 0).toLocaleString("en-US")} 🪙</p>
                 </div>
               </div>
             </div>
@@ -201,7 +201,7 @@ function SecurityTab() {
                 </div>
                 <p className="text-gray-400 text-xs">{log.userName ?? "مجهول"}</p>
                 {log.details && <p className="text-gray-500 text-[10px] mt-1 truncate">{log.details}</p>}
-                <p className="text-gray-600 text-[10px] mt-1">{new Date(log.createdAt).toLocaleString("ar")}</p>
+                <p className="text-gray-600 text-[10px] mt-1">{new Date(log.createdAt).toLocaleString("en-US")}</p>
               </div>
             );
           })}
@@ -236,7 +236,7 @@ function SupportTab() {
                 <p className="text-gray-400 text-xs">{t.userName ?? "مجهول"} · #{t.userSakiId}</p>
                 {t.lastMessage && <p className="text-gray-500 text-[10px] mt-1 truncate">{t.lastMessage}</p>}
                 <div className="flex items-center justify-between mt-2">
-                  <p className="text-gray-600 text-[10px]">{new Date(t.createdAt).toLocaleString("ar")}</p>
+                  <p className="text-gray-600 text-[10px]">{new Date(t.createdAt).toLocaleString("en-US")}</p>
                   {t.status !== "closed" && (
                     <button onClick={async () => {
                       try { await closeTicket({ ticketId: t._id }); toast.success("تم إغلاق التذكرة"); }
@@ -305,7 +305,7 @@ function LeaderboardTab() {
                 <p className="text-gray-500 text-xs font-mono">#{u.sakiId}</p>
               </div>
               <div className="text-right">
-                <p className="font-black text-sm" style={{ color: "#fbbf24" }}>{(u.total ?? 0).toLocaleString()}</p>
+                <p className="font-black text-sm" style={{ color: "#fbbf24" }}>{(u.total ?? 0).toLocaleString("en-US")}</p>
                 <p className="text-gray-500 text-[10px]">🪙 عملة</p>
               </div>
             </div>
@@ -351,7 +351,7 @@ function StoreTab() {
                     style={{ background: "rgba(99,102,241,0.2)", color: "#818cf8" }}>
                     {item.type === "frame" ? "إطار" : item.type === "entry" ? "دخولية" : item.type === "bubble" ? "فقاعة" : "CP"}
                   </span>
-                  <p className="text-xs" style={{ color: "#fbbf24" }}>{(item.price ?? 0).toLocaleString()} 🪙</p>
+                  <p className="text-xs" style={{ color: "#fbbf24" }}>{(item.price ?? 0).toLocaleString("en-US")} 🪙</p>
                 </div>
               </div>
               <div className="flex flex-col gap-1">
@@ -429,7 +429,7 @@ function GiftsTab() {
                     : <div className="w-full h-full flex items-center justify-center text-3xl">🎁</div>}
                 </div>
                 <p className="text-white font-bold text-xs truncate">{gift.name}</p>
-                <p className="text-xs mt-0.5" style={{ color: "#e879f9" }}>{(gift.price ?? 0).toLocaleString()} 🪙</p>
+                <p className="text-xs mt-0.5" style={{ color: "#e879f9" }}>{(gift.price ?? 0).toLocaleString("en-US")} 🪙</p>
                 <div className="flex items-center gap-1 mt-1 mb-2">
                   <span className="text-[9px] px-1.5 py-0.5 rounded-full font-bold" style={{ background: gift.isActive === false ? "rgba(239,68,68,0.2)" : "rgba(52,211,153,0.2)", color: gift.isActive === false ? "#ef4444" : "#34d399" }}>
                     {gift.isActive === false ? "مخفي" : "ظاهر"}

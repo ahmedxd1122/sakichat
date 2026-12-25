@@ -258,7 +258,7 @@ function BroadcastCard({ msg }: { msg: any }) {
 
         {/* Time */}
         <span className="text-[10px]" style={{ color: "#bbb" }}>
-          {new Date(msg.createdAt).toLocaleTimeString("ar", { hour: "2-digit", minute: "2-digit" })}
+          {new Date(msg.createdAt).toLocaleTimeString("ar-u-nu-latn", { hour: "2-digit", minute: "2-digit" })}
         </span>
       </div>
 

@@ -190,7 +190,7 @@ export default function WeeklyStarPage({ onBack }: WeeklyStarPageProps) {
                   <p className="text-[#5a1a00] font-black text-sm text-center">{event.giftName ?? "هدية النجمة"}</p>
                   {event.giftPrice && (
                     <div className="flex items-center gap-1 bg-[#5a1a00]/30 rounded-full px-3 py-1">
-                      <span className="text-[#5a1a00] font-black text-sm">🪙 {event.giftPrice.toLocaleString()}</span>
+                      <span className="text-[#5a1a00] font-black text-sm">🪙 {event.giftPrice.toLocaleString("en-US")}</span>
                     </div>
                   )}
                 </div>
@@ -220,7 +220,7 @@ export default function WeeklyStarPage({ onBack }: WeeklyStarPageProps) {
                         style={{ background: "linear-gradient(180deg,#d8d8d8,#8a8a8a)", boxShadow: "0 4px 15px rgba(0,0,0,0.3)", minHeight: "80px" }}
                       >
                         <p className="text-gray-900 font-black text-xs truncate">{top3[1].userName}</p>
-                        <p className="text-gray-700 text-[10px] mt-1">🪙 {top3[1].totalCoins.toLocaleString()}</p>
+                        <p className="text-gray-700 text-[10px] mt-1">🪙 {top3[1].totalCoins.toLocaleString("en-US")}</p>
                         <p className="text-gray-700 text-[10px]">×{top3[1].giftCount}</p>
                       </div>
                     </div>
@@ -245,7 +245,7 @@ export default function WeeklyStarPage({ onBack }: WeeklyStarPageProps) {
                         style={{ background: "linear-gradient(180deg,#ffd700,#c88900)", boxShadow: "0 8px 25px rgba(255,215,0,0.5)", minHeight: "90px" }}
                       >
                         <p className="text-[#5a1a00] font-black text-sm truncate">{top3[0].userName}</p>
-                        <p className="text-[#5a1a00]/80 text-[10px] mt-1">🪙 {top3[0].totalCoins.toLocaleString()}</p>
+                        <p className="text-[#5a1a00]/80 text-[10px] mt-1">🪙 {top3[0].totalCoins.toLocaleString("en-US")}</p>
                         <p className="text-[#5a1a00]/80 text-[10px]">×{top3[0].giftCount}</p>
                         <div className="mt-1 px-2 py-0.5 rounded-full text-[9px] font-black" style={{ background: "rgba(90,26,0,0.2)", color: "#5a1a00" }}>
                           ⭐ نجمة الأسبوع
@@ -272,7 +272,7 @@ export default function WeeklyStarPage({ onBack }: WeeklyStarPageProps) {
                         style={{ background: "linear-gradient(180deg,#e7a66b,#8f4b1f)", boxShadow: "0 4px 15px rgba(0,0,0,0.3)", minHeight: "80px" }}
                       >
                         <p className="text-white font-black text-xs truncate">{top3[2].userName}</p>
-                        <p className="text-white/80 text-[10px] mt-1">🪙 {top3[2].totalCoins.toLocaleString()}</p>
+                        <p className="text-white/80 text-[10px] mt-1">🪙 {top3[2].totalCoins.toLocaleString("en-US")}</p>
                         <p className="text-white/80 text-[10px]">×{top3[2].giftCount}</p>
                       </div>
                     </div>
@@ -307,7 +307,7 @@ export default function WeeklyStarPage({ onBack }: WeeklyStarPageProps) {
                       <p className="text-yellow-400/60 text-[10px]">×{entry.giftCount} هدية</p>
                     </div>
                     <div className="text-right flex-shrink-0">
-                      <p className="text-yellow-400 font-black text-sm">🪙 {entry.totalCoins.toLocaleString()}</p>
+                      <p className="text-yellow-400 font-black text-sm">🪙 {entry.totalCoins.toLocaleString("en-US")}</p>
                     </div>
                   </div>
                 ))}
@@ -352,7 +352,7 @@ export default function WeeklyStarPage({ onBack }: WeeklyStarPageProps) {
                   { rank: "🥉", label: "المركز الثالث", gold: weeklySettings?.thirdGold ?? 0, color: "#e7a66b", bg: "rgba(231,166,107,0.08)" },
                 ].map((item) => (
                   <div key={item.label} className="rounded-2xl p-3" style={{ background: item.bg, border: `1px solid ${item.color}30` }}>
-                    <div className="flex items-center gap-3"><span className="text-lg">{item.rank}</span><div><p className="font-black text-sm" style={{ color: item.color }}>{item.label}</p><p className="mt-0.5 text-xs text-white">🪙 {Number(item.gold).toLocaleString()} عملة ذهبية</p></div></div>
+                    <div className="flex items-center gap-3"><span className="text-lg">{item.rank}</span><div><p className="font-black text-sm" style={{ color: item.color }}>{item.label}</p><p className="mt-0.5 text-xs text-white">🪙 {Number(item.gold).toLocaleString("en-US")} عملة ذهبية</p></div></div>
                     <div className="mt-3 flex flex-wrap gap-2 text-[10px] text-white/75">
                       {weeklySettings?.titleIconUrl ? <span className="flex items-center gap-1 rounded-full bg-white/10 px-2 py-1"><img src={weeklySettings.titleIconUrl} alt="لقب النجم" className="h-5 w-5 object-contain" /> {weeklySettings.title ?? "نجم الأسبوع"} · {weeklySettings.titleDays ?? 14} يوم</span> : null}
                       {weeklySettings?.aristocracyLevel ? <span className="rounded-full bg-white/10 px-2 py-1">استقراطية {weeklySettings.aristocracyLevel} · {weeklySettings.aristocracyDays ?? 14} يوم</span> : null}
@@ -432,7 +432,7 @@ export default function WeeklyStarPage({ onBack }: WeeklyStarPageProps) {
                     <div className="flex-1">
                       <p className="text-white font-black text-sm">{e.winnerName ?? "لم يُحدد بعد"}</p>
                       <p className="text-yellow-400/60 text-xs mt-0.5">
-                        {new Date(e.weekStart).toLocaleDateString("ar-SA")} - {new Date(e.weekEnd).toLocaleDateString("ar-SA")}
+                        {new Date(e.weekStart).toLocaleDateString("ar-SA-u-nu-latn")} - {new Date(e.weekEnd).toLocaleDateString("ar-SA-u-nu-latn")}
                       </p>
                       {e.giftName && <p className="text-gray-500 text-[10px] mt-0.5">هدية: {e.giftName}</p>}
                     </div>

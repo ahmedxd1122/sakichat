@@ -52,7 +52,7 @@ function GiftPicker({ onSelect, onClose }: { onSelect: (g: any) => void; onClose
                 : <div className="w-12 h-12 rounded-xl flex items-center justify-center text-2xl" style={{ background: "rgba(244,114,182,0.15)" }}>🎁</div>
               }
               <p className="text-white text-[10px] font-bold text-center truncate w-full">{g.name}</p>
-              <p className="text-pink-400 text-[9px]">{(g.price ?? 0).toLocaleString()} 🪙</p>
+              <p className="text-pink-400 text-[9px]">{(g.price ?? 0).toLocaleString("en-US")} 🪙</p>
             </button>
           ))}
         </div>
@@ -289,7 +289,7 @@ function DayCard({ day, config, onEdit }: { day: number; config: any; onEdit: ()
   const getRewardDisplay = () => {
     if (!config) return { icon: "🪙", text: "غير محدد", sub: "" };
     switch (config.rewardType) {
-      case "coins": return { icon: "🪙", text: (config.coins ?? 0).toLocaleString() + " عملة", sub: "", img: null };
+      case "coins": return { icon: "🪙", text: (config.coins ?? 0).toLocaleString("en-US") + " عملة", sub: "", img: null };
       case "gift": return { icon: "🎁", text: config.giftName ?? "هدية", sub: "", img: config.giftImageUrl };
       case "frame": return { icon: "🖼️", text: config.storeItemName ?? "إطار", sub: "", img: config.storeItemImageUrl };
       case "entry": return { icon: "🚪", text: config.storeItemName ?? "دخولية", sub: "", img: config.storeItemImageUrl };

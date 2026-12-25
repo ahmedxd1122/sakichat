@@ -36,13 +36,13 @@ function getRewardDisplay(reward: any) {
   const type = reward.rewardType ?? "coins";
   const img = reward.giftImageUrl ?? reward.storeItemImageUrl ?? null;
   switch (type) {
-    case "coins": return { icon: "🪙", label: `${(reward.coins ?? 0).toLocaleString()} عملة`, img: null, sub: "", type };
+    case "coins": return { icon: "🪙", label: `${(reward.coins ?? 0).toLocaleString("en-US")} عملة`, img: null, sub: "", type };
     case "gift": return { icon: "🎁", label: reward.giftName ?? "هدية", img, sub: "هدية مجانية", type };
     case "frame": return { icon: "🖼️", label: reward.storeItemName ?? "إطار", img, sub: "إطار حصري", type };
     case "entry": return { icon: "🚪", label: reward.storeItemName ?? "دخولية", img, sub: "دخولية حصرية", type };
     case "vip": return { icon: "👑", label: `VIP ${reward.vipLevel ?? 1}`, img: null, sub: `${reward.vipDays ?? 0} يوم`, type };
     case "aristocracy": return { icon: "💎", label: `استقراطية ${reward.aristocracyLevel ?? 1}`, img: null, sub: `${reward.aristocracyDays ?? 0} يوم`, type };
-    default: return { icon: reward.icon ?? "🪙", label: `${(reward.coins ?? 0).toLocaleString()} عملة`, img: null, sub: "", type };
+    default: return { icon: reward.icon ?? "🪙", label: `${(reward.coins ?? 0).toLocaleString("en-US")} عملة`, img: null, sub: "", type };
   }
 }
 

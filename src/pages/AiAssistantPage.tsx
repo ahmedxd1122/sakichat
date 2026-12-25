@@ -719,7 +719,7 @@ function SupportTab({ myProfile }: { myProfile: any }) {
                   </div>
                 )}
                 <p className="text-[9px] text-gray-600 px-1">
-                  {new Date(m.createdAt).toLocaleTimeString("ar", { hour: "2-digit", minute: "2-digit" })}
+                  {new Date(m.createdAt).toLocaleTimeString("ar-u-nu-latn", { hour: "2-digit", minute: "2-digit" })}
                   {m.isRead && isMe && " ✓✓"}
                 </p>
               </div>

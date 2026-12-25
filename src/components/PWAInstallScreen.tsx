@@ -233,9 +233,9 @@ export default function PWAInstallScreen() {
               >
                 <p className="text-white font-bold text-sm text-center mb-1">خطوات التثبيت على iOS</p>
                 {[
-                  { num: "١", text: 'اضغط على زر "مشاركة" في أسفل Safari', icon: "⬆️" },
-                  { num: "٢", text: 'اختر "إضافة إلى الشاشة الرئيسية"', icon: "➕" },
-                  { num: "٣", text: 'اضغط "إضافة" في الأعلى', icon: "✅" },
+                  { num: "1", text: 'اضغط على زر "مشاركة" في أسفل Safari', icon: "⬆️" },
+                  { num: "2", text: 'اختر "إضافة إلى الشاشة الرئيسية"', icon: "➕" },
+                  { num: "3", text: 'اضغط "إضافة" في الأعلى', icon: "✅" },
                 ].map((step) => (
                   <div key={step.num} className="flex items-center gap-3">
                     <div

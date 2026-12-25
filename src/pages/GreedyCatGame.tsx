@@ -305,7 +305,7 @@ export default function GreedyCatGame({ onBack }: Props) {
         <div className="flex justify-between items-center text-xs text-amber-200 font-bold mt-1">
           <div className="flex items-center gap-2 bg-black/40 px-3 py-1.5 rounded-full border border-black/50 w-1/3">
             <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png" alt="" className="w-5 h-5 rounded-full border border-white" />
-            <span>{(profile?.goldCoins ?? 0).toLocaleString()}</span>
+            <span>{(profile?.goldCoins ?? 0).toLocaleString("en-US")}</span>
             <button type="button" aria-label="إضافة" className="mr-auto text-yellow-400">+</button>
           </div>
           <div className="flex gap-2">

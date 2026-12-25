@@ -176,7 +176,7 @@ export default function AdminProfileCoversTab() {
                     <p className="text-white font-bold text-sm truncate">{c.userName}</p>
                     <p className="text-gray-500 text-xs font-mono">#{c.userSakiId}</p>
                     <p className="text-pink-400 text-[10px] mt-0.5">
-                      {new Date(c.createdAt).toLocaleDateString("ar")}
+                      {new Date(c.createdAt).toLocaleDateString("ar-u-nu-latn")}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">

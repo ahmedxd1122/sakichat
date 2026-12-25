@@ -59,7 +59,7 @@ export default function ProMembershipModal({ profile, onClose }: { profile: any;
           </div>
 
           <div className="flex items-center justify-between rounded-2xl px-4 py-3" style={{ background: "rgba(251,191,36,0.1)", border: "1px solid rgba(251,191,36,0.24)" }}><span className="text-amber-200 text-xs font-bold">السعر</span><span className="text-amber-300 text-lg font-black">2,000,000 🪙</span></div>
-          <p className="text-center text-[10px] text-gray-500">رصيدك الحالي: {balance.toLocaleString()} عملة ذهبية</p>
+          <p className="text-center text-[10px] text-gray-500">رصيدك الحالي: {balance.toLocaleString("en-US")} عملة ذهبية</p>
 
           {isActive ? <div className="rounded-2xl py-3 text-center text-emerald-300 text-xs font-black" style={{ background: "rgba(16,185,129,0.12)", border: "1px solid rgba(16,185,129,0.25)" }}>PRO مفعّلة حالياً — يمكنك تمديد المدة</div> : <button onClick={purchase} disabled={loading || !canBuy} className="w-full py-4 rounded-2xl font-black text-sm active:scale-95 disabled:opacity-50" style={{ background: canBuy ? "linear-gradient(135deg,#fbbf24,#ef4444)" : "rgba(255,255,255,0.08)", color: canBuy ? "#26060b" : "#6b7280", boxShadow: canBuy ? "0 12px 30px rgba(239,68,68,0.25)" : "none" }}>{loading ? "جاري التفعيل..." : canBuy ? `تفعيل PRO لمدة ${durationDays} يوم` : "الرصيد غير كافٍ"}</button>}
         </div>

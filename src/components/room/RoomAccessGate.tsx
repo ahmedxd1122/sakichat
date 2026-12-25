@@ -245,7 +245,7 @@ export default function RoomAccessGate({ roomId, onLeave, children }: RoomAccess
             </div>
             {expiresAt && (
               <div className="flex items-center justify-between">
-                <span className="text-gray-300 text-xs">{new Date(expiresAt).toLocaleString("ar-SA")}</span>
+                <span className="text-gray-300 text-xs">{new Date(expiresAt).toLocaleString("en-US")}</span>
                 <span className="text-gray-500 text-xs">ينتهي</span>
               </div>
             )}

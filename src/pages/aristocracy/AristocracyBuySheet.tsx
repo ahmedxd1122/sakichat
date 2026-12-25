@@ -10,7 +10,7 @@ const DURATION_OPTIONS = [
 function formatPrice(p: number) {
   if (p >= 1_000_000) return `${(p / 1_000_000).toFixed(1)}M`;
   if (p >= 1_000) return `${(p / 1_000).toFixed(0)}K`;
-  return p.toLocaleString();
+  return p.toLocaleString("en-US");
 }
 
 interface BuySheetProps {
@@ -64,7 +64,7 @@ export default function AristocracyBuySheet({
           </div>
           <div>
             <RankName rank={rank} size="lg" />
-            <p className="text-xs mt-1" style={{ color: "#888" }}>+{rank.dailyCoins.toLocaleString()} 🪙 يومياً</p>
+            <p className="text-xs mt-1" style={{ color: "#888" }}>+{rank.dailyCoins.toLocaleString("en-US")} 🪙 يومياً</p>
             <p className="text-xs" style={{ color: rank.color }}>{rank.features.length} ميزة حصرية</p>
           </div>
         </div>

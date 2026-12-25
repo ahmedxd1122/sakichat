@@ -20,7 +20,7 @@ const DURATION_OPTIONS = [
 function formatPrice(p: number) {
   if (p >= 1_000_000) return `${(p / 1_000_000).toFixed(1)}M`;
   if (p >= 1_000) return `${(p / 1_000).toFixed(0)}K`;
-  return p.toLocaleString();
+  return p.toLocaleString("en-US");
 }
 
 // SVG Icons (no emoji)
@@ -342,7 +342,7 @@ export default function AristocracyPage({ onBack, onAdminAristocracy }: Aristocr
     setClaiming(true);
     try {
       const result = await claimDaily();
-      toast.success(`تم استلام ${result.coins.toLocaleString()} عملة!`);
+      toast.success(`تم استلام ${result.coins.toLocaleString("en-US")} عملة!`);
     } catch (e: any) {
       toast.error(e.message);
     } finally {
@@ -518,7 +518,7 @@ export default function AristocracyPage({ onBack, onAdminAristocracy }: Aristocr
               <span>المستوى {selectedRank.level}</span>
               <span style={{ opacity: 0.5 }}>·</span>
               <IconCoin size={12} color="#fbbf24" />
-              <span>+{selectedRank.dailyCoins.toLocaleString()} يومياً</span>
+              <span>+{selectedRank.dailyCoins.toLocaleString("en-US")} يومياً</span>
             </div>
 
             {/* Active status */}

@@ -68,14 +68,14 @@ export default function AdminSakiWalletTab() {
           amount: Number(amount),
           note: note || undefined,
         });
-        toast.success(`تم اضافة ${Number(amount).toLocaleString()} saki لـ ${res.targetName}`);
+        toast.success(`تم اضافة ${Number(amount).toLocaleString("en-US")} saki لـ ${res.targetName}`);
       } else {
         const res = await deductSaki({
           targetUserId: selectedAgent.userId as Id<"users">,
           amount: Number(amount),
           note: note || undefined,
         });
-        toast.success(`تم خصم ${Number(amount).toLocaleString()} saki من ${res.targetName}`);
+        toast.success(`تم خصم ${Number(amount).toLocaleString("en-US")} saki من ${res.targetName}`);
       }
       setSelectedAgent(null);
       setAmount("");
@@ -104,8 +104,8 @@ export default function AdminSakiWalletTab() {
         <div className="grid grid-cols-3 gap-2">
           {[
             { label: "اجمالي الوكلاء", value: agents.length, color: "#f59e0b" },
-            { label: "saki موزع", value: agents.reduce((s: number, a: any) => s + (a.totalSakiAdded ?? 0), 0).toLocaleString(), color: "#10b981" },
-            { label: "saki مستخدم", value: agents.reduce((s: number, a: any) => s + (a.totalSakiUsed ?? 0), 0).toLocaleString(), color: "#6366f1" },
+            { label: "saki موزع", value: agents.reduce((s: number, a: any) => s + (a.totalSakiAdded ?? 0), 0).toLocaleString("en-US"), color: "#10b981" },
+            { label: "saki مستخدم", value: agents.reduce((s: number, a: any) => s + (a.totalSakiUsed ?? 0), 0).toLocaleString("en-US"), color: "#6366f1" },
           ].map((s) => (
             <div key={s.label} className="rounded-2xl p-3 text-center"
               style={{ background: `${s.color}0d`, border: `1px solid ${s.color}20` }}>
@@ -163,9 +163,9 @@ export default function AdminSakiWalletTab() {
                   </div>
                   <div className="grid grid-cols-3 gap-2 mb-3">
                     {[
-                      { label: "الرصيد الحالي", value: (agent.sakiBalance ?? 0).toLocaleString(), color: "#f59e0b" },
-                      { label: "اجمالي المضاف", value: (agent.totalSakiAdded ?? 0).toLocaleString(), color: "#10b981" },
-                      { label: "اجمالي المستخدم", value: (agent.totalSakiUsed ?? 0).toLocaleString(), color: "#6366f1" },
+                      { label: "الرصيد الحالي", value: (agent.sakiBalance ?? 0).toLocaleString("en-US"), color: "#f59e0b" },
+                      { label: "اجمالي المضاف", value: (agent.totalSakiAdded ?? 0).toLocaleString("en-US"), color: "#10b981" },
+                      { label: "اجمالي المستخدم", value: (agent.totalSakiUsed ?? 0).toLocaleString("en-US"), color: "#6366f1" },
                     ].map((s) => (
                       <div key={s.label} className="rounded-xl p-2 text-center"
                         style={{ background: `${s.color}0d`, border: `1px solid ${s.color}20` }}>
@@ -219,7 +219,7 @@ export default function AdminSakiWalletTab() {
                     <p className="text-gray-500 text-[10px] font-mono">#{rechargeHistory.user.sakiId}</p>
                   </div>
                   <div className="text-left">
-                    <p className="text-amber-400 font-black text-sm">{rechargeHistory.user.goldCoins.toLocaleString()}</p>
+                    <p className="text-amber-400 font-black text-sm">{rechargeHistory.user.goldCoins.toLocaleString("en-US")}</p>
                     <p className="text-gray-500 text-[10px]">الرصيد الحالي</p>
                   </div>
                 </div>
@@ -231,13 +231,13 @@ export default function AdminSakiWalletTab() {
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <p className="text-white text-xs font-black">{tx.sourceLabel}</p>
-                      <p className="text-gray-500 text-[10px] mt-1">{new Date(tx.createdAt).toLocaleString("ar-SA")}</p>
+                      <p className="text-gray-500 text-[10px] mt-1">{new Date(tx.createdAt).toLocaleString("en-US")}</p>
                       <p className="text-gray-600 text-[10px] font-mono mt-1 break-all">رقم المعاملة: {tx.transactionId}</p>
                       {tx.productId && <p className="text-gray-600 text-[10px] font-mono">المنتج: {tx.productId}</p>}
                       {tx.agentName && <p className="text-gray-500 text-[10px]">الوكيل: {tx.agentName}</p>}
                     </div>
                     <div className="text-left shrink-0">
-                      <p className="text-amber-400 font-black text-sm">{tx.coins.toLocaleString()} ذهب</p>
+                      <p className="text-amber-400 font-black text-sm">{tx.coins.toLocaleString("en-US")} ذهب</p>
                       {tx.dollars !== undefined && <p className="text-emerald-400 text-[10px]">${tx.dollars}</p>}
                       <p className="text-emerald-400 text-[10px] mt-1">{tx.status === "verified" ? "متحقق من Google Play" : "مكتمل"}</p>
                     </div>
@@ -275,18 +275,18 @@ export default function AdminSakiWalletTab() {
                       <div>
                         <p className="text-white text-xs font-bold">{label}</p>
                         {tx.targetName && <p className="text-gray-400 text-[10px]">{tx.targetName}</p>}
-                        <p className="text-gray-600 text-[10px]">{new Date(tx.createdAt).toLocaleString("ar")}</p>
+                        <p className="text-gray-600 text-[10px]">{new Date(tx.createdAt).toLocaleString("en-US")}</p>
                       </div>
                     </div>
                     <div className="text-left">
                       <div className="flex items-center gap-1 justify-end">
                         <SakiCoinIcon size={12} />
                         <span className="font-black text-sm" style={{ color }}>
-                          {isCharge ? "-" : "+"}{tx.sakiAmount.toLocaleString()}
+                          {isCharge ? "-" : "+"}{tx.sakiAmount.toLocaleString("en-US")}
                         </span>
                       </div>
                       {tx.coinsAmount && (
-                        <p className="text-gray-500 text-[10px] text-right">{tx.coinsAmount.toLocaleString()} 🪙</p>
+                        <p className="text-gray-500 text-[10px] text-right">{tx.coinsAmount.toLocaleString("en-US")} 🪙</p>
                       )}
                     </div>
                   </div>
@@ -315,7 +315,7 @@ export default function AdminSakiWalletTab() {
                 <p className="text-white font-bold text-sm">{selectedAgent.name}</p>
                 <div className="flex items-center gap-1 mt-0.5">
                   <SakiCoinIcon size={14} />
-                  <span className="text-amber-400 font-bold text-sm">{(selectedAgent.sakiBalance ?? 0).toLocaleString()}</span>
+                  <span className="text-amber-400 font-bold text-sm">{(selectedAgent.sakiBalance ?? 0).toLocaleString("en-US")}</span>
                   <span className="text-gray-400 text-xs">saki حالياً</span>
                 </div>
               </div>
@@ -351,8 +351,8 @@ export default function AdminSakiWalletTab() {
               {loading
                 ? "جاري التنفيذ..."
                 : modalMode === "add"
-                  ? `اضافة ${amount ? Number(amount).toLocaleString() : "0"} saki`
-                  : `خصم ${amount ? Number(amount).toLocaleString() : "0"} saki`}
+                  ? `اضافة ${amount ? Number(amount).toLocaleString("en-US") : "0"} saki`
+                  : `خصم ${amount ? Number(amount).toLocaleString("en-US") : "0"} saki`}
             </button>
           </div>
         </div>

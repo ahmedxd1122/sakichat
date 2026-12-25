@@ -49,7 +49,7 @@ function LevelProgressBar({ current, threshold, nextThreshold, level }: any) {
       <div className="flex justify-between items-center mb-1">
         <span className="text-xs font-bold" style={{ color }}>{LEVEL_ICONS[level - 1]} {LEVEL_NAMES[level - 1]}</span>
         {nextThreshold && (
-          <span className="text-xs text-gray-400">{current.toLocaleString()} / {nextThreshold.toLocaleString()}</span>
+          <span className="text-xs text-gray-400">{current.toLocaleString("en-US")} / {nextThreshold.toLocaleString("en-US")}</span>
         )}
       </div>
       <div className="w-full h-2 rounded-full bg-white/10 overflow-hidden">
@@ -370,8 +370,8 @@ export default function CpHomePage({ userId, onBack, onMessage, onProfile }: CpH
               <p className="text-gray-400 text-xs">المستوى {level} من 5</p>
             </div>
             <div className="text-right">
-              <p className="font-black text-lg" style={{ color: levelColor }}>{(home?.totalGiftsReceived ?? 0).toLocaleString()}</p>
-              <p className="text-gray-500 text-[10px]">عملة مُهداة · الهدف {home?.nextThreshold ? home.nextThreshold.toLocaleString() : "مكتمل"}</p>
+              <p className="font-black text-lg" style={{ color: levelColor }}>{(home?.totalGiftsReceived ?? 0).toLocaleString("en-US")}</p>
+              <p className="text-gray-500 text-[10px]">عملة مُهداة · الهدف {home?.nextThreshold ? home.nextThreshold.toLocaleString("en-US") : "مكتمل"}</p>
             </div>
           </div>
           <LevelProgressBar
@@ -425,7 +425,7 @@ export default function CpHomePage({ userId, onBack, onMessage, onProfile }: CpH
                   </div>
                   <div className="text-right">
                     <p className="text-yellow-400 text-xs font-bold">+{gift.coins} 🪙</p>
-                    <p className="text-gray-600 text-[10px]">{new Date(gift.createdAt).toLocaleDateString("ar")}</p>
+                    <p className="text-gray-600 text-[10px]">{new Date(gift.createdAt).toLocaleDateString("ar-u-nu-latn")}</p>
                   </div>
                 </div>
               );
@@ -480,7 +480,7 @@ export default function CpHomePage({ userId, onBack, onMessage, onProfile }: CpH
             <div className="w-10 h-1 rounded-full mx-auto mb-5" style={{ background: "rgba(255,20,147,0.4)" }} />
             <h3 className="text-white font-black text-lg mb-1 text-center">🎁 أرسل هدية</h3>
             <p className="text-gray-400 text-xs text-center mb-5">
-              رصيدك: <span className="text-yellow-400 font-bold">{(myProfile?.goldCoins ?? 0).toLocaleString()} 🪙</span>
+              رصيدك: <span className="text-yellow-400 font-bold">{(myProfile?.goldCoins ?? 0).toLocaleString("en-US")} 🪙</span>
             </p>
             <div className="grid grid-cols-3 gap-3">
               {GIFTS.map((gift) => (

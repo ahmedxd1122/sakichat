@@ -222,7 +222,7 @@ export default function MyBagPage({ onBack }: MyBagPageProps) {
                         ) : (
                           <>
                             {ui.expiresAt && !isExpired && (
-                              <p className="text-[10px]" style={{ color: "#888" }}>ينتهي: {new Date(ui.expiresAt).toLocaleDateString("ar-SA")}</p>
+                              <p className="text-[10px]" style={{ color: "#888" }}>ينتهي: {new Date(ui.expiresAt).toLocaleDateString("ar-SA-u-nu-latn")}</p>
                             )}
                             {!ui.expiresAt && <p className="text-[10px]" style={{ color: SEAT_PRIMARY }}>دائم ♾️</p>}
                           </>
@@ -381,7 +381,7 @@ export default function MyBagPage({ onBack }: MyBagPageProps) {
                         ) : (
                           <>
                             {ui.expiresAt && !isExpired && (
-                              <p className="text-[10px]" style={{ color: "#888" }}>ينتهي: {new Date(ui.expiresAt).toLocaleDateString("ar-SA")}</p>
+                              <p className="text-[10px]" style={{ color: "#888" }}>ينتهي: {new Date(ui.expiresAt).toLocaleDateString("ar-SA-u-nu-latn")}</p>
                             )}
                             {!ui.expiresAt && <p className="text-[10px]" style={{ color: PRIMARY }}>دائم ♾️</p>}
                           </>

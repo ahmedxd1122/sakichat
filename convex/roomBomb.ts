@@ -260,7 +260,7 @@ export const triggerExplosion = internalMutation({
             userId: profile.userId,
             type: "system",
             title: `💣 انفجار القنبلة - المركز ${i + 1}!`,
-            body: `حصلت على ${coinsReward.toLocaleString()} عملة ذهبية - المستوى ${args.level}`,
+            body: `حصلت على ${coinsReward.toLocaleString("en-US")} عملة ذهبية - المستوى ${args.level}`,
             isRead: false,
             createdAt: now,
           });

@@ -182,7 +182,7 @@ export default function ProfilePage({ setCurrentPage, onVipOpen, initialSubPage,
               className="flex items-center gap-1.5 rounded-xl px-2.5 py-1.5"
               style={{ background: "rgba(251,191,36,0.12)", border: "1px solid rgba(251,191,36,0.25)" }}>
               <span className="text-sm">🪙</span>
-              <span className="text-yellow-400 text-xs font-bold">{(profile.goldCoins ?? 0).toLocaleString()}</span>
+              <span className="text-yellow-400 text-xs font-bold">{(profile.goldCoins ?? 0).toLocaleString("en-US")}</span>
             </button>
             <button onClick={() => setSubPage("edit")}
               className="w-9 h-9 rounded-xl flex items-center justify-center transition-all active:scale-90"
@@ -228,7 +228,7 @@ export default function ProfilePage({ setCurrentPage, onVipOpen, initialSubPage,
                 style={{ background: "rgba(251,191,36,0.1)", border: "1px solid rgba(251,191,36,0.2)" }}>
                 <span className="text-lg">🪙</span>
                 <div className="flex-1">
-                  <p className="text-yellow-400 font-black text-base">{(profile.goldCoins ?? 0).toLocaleString()}</p>
+                  <p className="text-yellow-400 font-black text-base">{(profile.goldCoins ?? 0).toLocaleString("en-US")}</p>
                   <p className="text-gray-600 text-[10px]">عملة ذهبية</p>
                 </div>
                 <button onClick={() => { setShowMenu(false); setSubPage("wallet"); }}
@@ -433,7 +433,7 @@ export default function ProfilePage({ setCurrentPage, onVipOpen, initialSubPage,
                 background: isVip && vipConfig ? `linear-gradient(135deg, ${vipConfig.glowColor}, ${vipConfig.nameColor}10)` : "rgba(255,255,255,0.04)",
                 border: `1px solid ${accentBorder}`,
               }}>
-              <p className="text-white font-black text-lg">{typeof s.value === "number" ? s.value.toLocaleString() : s.value}</p>
+              <p className="text-white font-black text-lg">{typeof s.value === "number" ? s.value.toLocaleString("en-US") : s.value}</p>
               <p className="text-gray-500 text-[10px] mt-0.5">{s.label}</p>
             </div>
           ))}
@@ -644,7 +644,7 @@ function MyCpTab({ cp, profile }: { cp: any; profile: any }) {
             {cp.expiresAt && (
               <div className="flex items-center justify-between">
                 <span className="text-gray-400 text-xs">تاريخ الانتهاء</span>
-                <span className="text-gray-300 text-xs">{new Date(cp.expiresAt).toLocaleDateString("ar-SA")}</span>
+                <span className="text-gray-300 text-xs">{new Date(cp.expiresAt).toLocaleDateString("ar-SA-u-nu-latn")}</span>
               </div>
             )}
           </div>

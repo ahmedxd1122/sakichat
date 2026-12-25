@@ -55,7 +55,7 @@ export default function SlotsGame({ onBack }: Props) {
         setResult(res);
         setSpinning(false);
         if (res.profit > 0) {
-          toast.success(`🎰 ${res.winType} — ربحت ${res.payout.toLocaleString()} 🪙`);
+          toast.success(`🎰 ${res.winType} — ربحت ${res.payout.toLocaleString("en-US")} 🪙`);
         } else {
           toast.error("😿 خسارة! حظاً أوفر");
         }
@@ -92,7 +92,7 @@ export default function SlotsGame({ onBack }: Props) {
         </div>
         <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-2xl" style={{ background: "rgba(251,191,36,0.1)", border: "1px solid rgba(251,191,36,0.3)" }}>
           <span className="text-base">🪙</span>
-          <span className="text-yellow-400 font-black text-sm">{(profile?.goldCoins ?? 0).toLocaleString()}</span>
+          <span className="text-yellow-400 font-black text-sm">{(profile?.goldCoins ?? 0).toLocaleString("en-US")}</span>
         </div>
       </div>
 
@@ -150,7 +150,7 @@ export default function SlotsGame({ onBack }: Props) {
                   {result.profit > 0 ? (
                     <>
                       <p className="text-green-400 font-black text-lg">🎉 {result.winType}</p>
-                      <p className="text-white font-black text-2xl">{result.payout.toLocaleString()} 🪙</p>
+                      <p className="text-white font-black text-2xl">{result.payout.toLocaleString("en-US")} 🪙</p>
                     </>
                   ) : (
                     <>
@@ -180,7 +180,7 @@ export default function SlotsGame({ onBack }: Props) {
               className="w-full py-5 rounded-2xl font-black text-white text-lg transition-all active:scale-95 disabled:opacity-50 relative overflow-hidden"
               style={{ background: spinning ? "rgba(255,255,255,0.05)" : "linear-gradient(135deg,#d97706,#f97316)", boxShadow: spinning ? "none" : "0 8px 30px rgba(217,119,6,0.5)" }}>
               {!spinning && <div className="absolute inset-0 pointer-events-none" style={{ background: "linear-gradient(105deg,transparent 30%,rgba(255,255,255,0.15) 50%,transparent 70%)", animation: "sl-shimmer 2s ease-in-out infinite" }} />}
-              <span className="relative z-10">{spinning ? "⏳ جاري الدوران..." : `🎰 اسحب • ${betAmount.toLocaleString()} 🪙`}</span>
+              <span className="relative z-10">{spinning ? "⏳ جاري الدوران..." : `🎰 اسحب • ${betAmount.toLocaleString("en-US")} 🪙`}</span>
             </button>
 
             {/* Symbols legend */}
@@ -217,14 +217,14 @@ export default function SlotsGame({ onBack }: Props) {
                   </div>
                   <div>
                     <p className="text-white font-bold text-sm">{spin.winType}</p>
-                    <p className="text-gray-500 text-[10px]">رهان: {spin.betAmount.toLocaleString()} 🪙</p>
+                    <p className="text-gray-500 text-[10px]">رهان: {spin.betAmount.toLocaleString("en-US")} 🪙</p>
                   </div>
                 </div>
                 <div className="text-left">
                   <p className={`font-black text-sm ${spin.profit > 0 ? "text-green-400" : "text-red-400"}`}>
-                    {spin.profit > 0 ? "+" : ""}{spin.profit.toLocaleString()} 🪙
+                    {spin.profit > 0 ? "+" : ""}{spin.profit.toLocaleString("en-US")} 🪙
                   </p>
-                  <p className="text-gray-600 text-[10px]">{new Date(spin.createdAt).toLocaleTimeString("ar")}</p>
+                  <p className="text-gray-600 text-[10px]">{new Date(spin.createdAt).toLocaleTimeString("ar-u-nu-latn")}</p>
                 </div>
               </div>
             ))}
@@ -248,7 +248,7 @@ export default function SlotsGame({ onBack }: Props) {
                   <p className="text-gray-500 text-[10px]">{entry.spinsCount} سحبة</p>
                 </div>
                 <div className="text-left">
-                  <p className="text-yellow-400 font-black text-sm">{entry.totalWon.toLocaleString()} 🪙</p>
+                  <p className="text-yellow-400 font-black text-sm">{entry.totalWon.toLocaleString("en-US")} 🪙</p>
                   <p className="text-gray-600 text-[10px]">إجمالي الكسب</p>
                 </div>
               </div>
@@ -261,7 +261,7 @@ export default function SlotsGame({ onBack }: Props) {
       <div className="flex-shrink-0 px-4 py-3 flex items-center justify-between border-t" style={{ borderColor: "rgba(255,255,255,0.06)", background: "rgba(6,6,15,0.95)" }}>
         <span className="text-gray-500 text-xs">رصيدك الحالي</span>
         <div className="flex items-center gap-1.5">
-          <span className="text-yellow-400 font-black text-base">{(profile?.goldCoins ?? 0).toLocaleString()}</span>
+          <span className="text-yellow-400 font-black text-base">{(profile?.goldCoins ?? 0).toLocaleString("en-US")}</span>
           <span className="text-lg">🪙</span>
         </div>
       </div>

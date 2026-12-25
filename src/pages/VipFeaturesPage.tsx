@@ -103,7 +103,7 @@ export default function VipFeaturesPage({ onBack, onOpenVip }: VipFeaturesPagePr
     setLoadingClaim(true);
     try {
       const result = await claimDaily();
-      toast.success(`🎁 تم استلام ${result?.reward?.toLocaleString()} عملة!`);
+      toast.success(`🎁 تم استلام ${result?.reward?.toLocaleString("en-US")} عملة!`);
     } catch (e: any) { toast.error(e.message); } finally { setLoadingClaim(false); }
   };
 
@@ -190,7 +190,7 @@ export default function VipFeaturesPage({ onBack, onOpenVip }: VipFeaturesPagePr
             <div className="grid grid-cols-3 gap-2">
               {[
                 { label: "المستوى", value: `VIP ${vipLevel}`, icon: "👑" },
-                { label: "مكافأة يومية", value: `+${(VIP_DAILY_REWARDS[vipLevel] ?? 0).toLocaleString()}`, icon: "🪙" },
+                { label: "مكافأة يومية", value: `+${(VIP_DAILY_REWARDS[vipLevel] ?? 0).toLocaleString("en-US")}`, icon: "🪙" },
                 { label: "الرصيد", value: (myProfile?.goldCoins ?? 0) >= 1000000 ? `${((myProfile?.goldCoins ?? 0) / 1000000).toFixed(1)}M` : `${((myProfile?.goldCoins ?? 0) / 1000).toFixed(0)}K`, icon: "💰" },
               ].map((stat) => (
                 <div key={stat.label} className="rounded-xl p-2.5 text-center"
@@ -215,7 +215,7 @@ export default function VipFeaturesPage({ onBack, onOpenVip }: VipFeaturesPagePr
             <div className="flex-1">
               <p className="text-white font-bold text-sm">المكافأة اليومية</p>
               <p className="text-yellow-400 text-xs">
-                +{(VIP_DAILY_REWARDS[vipLevel] ?? myVipInfo?.config?.dailyCoinsReward ?? 0).toLocaleString()} عملة ذهبية
+                +{(VIP_DAILY_REWARDS[vipLevel] ?? myVipInfo?.config?.dailyCoinsReward ?? 0).toLocaleString("en-US")} عملة ذهبية
               </p>
             </div>
             <button
@@ -316,7 +316,7 @@ export default function VipFeaturesPage({ onBack, onOpenVip }: VipFeaturesPagePr
                         <span className="text-sm">{cfg?.badge}</span>
                         <div className="flex-1 min-w-0">
                           <p className="text-[9px] font-black" style={{ color: cfg?.nameColor }}>VIP{lvl}</p>
-                          <p className="text-yellow-400 text-[10px] font-bold">+{reward.toLocaleString()}</p>
+                          <p className="text-yellow-400 text-[10px] font-bold">+{reward.toLocaleString("en-US")}</p>
                         </div>
                         {isMyLevel && <span className="text-[8px] font-black text-green-400">أنت</span>}
                       </div>

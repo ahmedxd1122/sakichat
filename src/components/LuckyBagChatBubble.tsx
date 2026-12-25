@@ -62,7 +62,7 @@ export default function LuckyBagChatBubble({ m }: { m: any }) {
           <p className="text-white text-[11px] font-bold leading-tight">أرسل حقيبة حظ سوبر 🎁</p>
           <div className="flex items-center gap-2 mt-0.5 flex-wrap">
             <span className="text-yellow-400 text-[10px] font-bold">
-              {(m.luckyBagCoins ?? 0).toLocaleString()} 🪙
+              {(m.luckyBagCoins ?? 0).toLocaleString("en-US")} 🪙
             </span>
             <span className="text-gray-500 text-[9px]">لـ {m.luckyBagRecipients ?? 0} شخص</span>
           </div>

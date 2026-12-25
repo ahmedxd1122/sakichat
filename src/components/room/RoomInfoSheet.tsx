@@ -90,7 +90,7 @@ export default function RoomInfoSheet({
       const result = await purchaseMembership({ roomId });
       setShowJoinModal(false);
       toast.success(result.price > 0
-        ? `تم الانضمام وخصم ${result.price.toLocaleString()} ذهبية ✅`
+        ? `تم الانضمام وخصم ${result.price.toLocaleString("en-US")} ذهبية ✅`
         : "تم الانضمام كعضو مجاناً ✅");
     } catch (error: any) {
       toast.error(error?.message ?? "تعذر إتمام الانضمام");
@@ -231,7 +231,7 @@ export default function RoomInfoSheet({
           <div className="bg-white rounded-3xl p-6 max-w-xs w-full shadow-2xl text-center" onClick={(event) => event.stopPropagation()}>
             <div className="w-16 h-16 bg-teal-50 text-teal-500 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl"><i className="fa-solid fa-user-group" /></div>
             <h3 className="text-lg font-black text-gray-800 mb-2">تأكيد الانضمام</h3>
-            <p className="text-gray-600 text-sm leading-relaxed mb-6">{membershipPrice > 0 ? <>سيتم خصم <span className="font-extrabold text-teal-600">{membershipPrice.toLocaleString()} عملة ذهبية</span> من رصيدك للانضمام كعضو.</> : "الانضمام إلى عضوية الغرفة مجاني."}</p>
+            <p className="text-gray-600 text-sm leading-relaxed mb-6">{membershipPrice > 0 ? <>سيتم خصم <span className="font-extrabold text-teal-600">{membershipPrice.toLocaleString("en-US")} عملة ذهبية</span> من رصيدك للانضمام كعضو.</> : "الانضمام إلى عضوية الغرفة مجاني."}</p>
             <div className="flex items-center gap-3">
               <button onClick={handleJoin} disabled={joinLoading} className="flex-1 bg-teal-500 hover:bg-teal-600 text-white font-bold py-2.5 rounded-xl transition disabled:opacity-50">{joinLoading ? "جارٍ..." : "نعم"}</button>
               <button onClick={() => setShowJoinModal(false)} disabled={joinLoading} className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold py-2.5 rounded-xl transition">لا</button>

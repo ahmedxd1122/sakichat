@@ -394,7 +394,7 @@ export const purchaseRoomMembership = mutation({
     const profile = await ctx.db.query("profiles").withIndex("by_userId", (q) => q.eq("userId", userId)).unique();
     if (!profile) throw new Error("الملف الشخصي غير موجود");
     const balance = profile.goldCoins ?? 0;
-    if (balance < price) throw new Error(`رصيدك غير كافٍ. تحتاج ${price.toLocaleString()} عملة ذهبية`);
+    if (balance < price) throw new Error(`رصيدك غير كافٍ. تحتاج ${price.toLocaleString("en-US")} عملة ذهبية`);
 
     if (price > 0) {
       await ctx.db.patch(profile._id, { goldCoins: balance - price });

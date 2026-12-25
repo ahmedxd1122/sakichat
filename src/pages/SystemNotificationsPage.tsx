@@ -45,7 +45,7 @@ function formatTime(timestamp: number): string {
   if (minutes < 60) return `منذ ${minutes} د`;
   if (hours < 24) return `منذ ${hours} س`;
   if (days < 7) return `منذ ${days} ي`;
-  return new Date(timestamp).toLocaleDateString("ar-SA", { month: "short", day: "numeric" });
+  return new Date(timestamp).toLocaleDateString("ar-SA-u-nu-latn", { month: "short", day: "numeric" });
 }
 
 export default function SystemNotificationsPage({ onBack }: Props) {

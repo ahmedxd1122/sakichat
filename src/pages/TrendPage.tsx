@@ -174,7 +174,7 @@ function TrendingTab({ moments, onUserSelect, myProfile }: any) {
                 </div>
                 {moment.content && <p className="text-gray-400 text-xs mt-0.5 line-clamp-2">{moment.content}</p>}
                 <div className="flex items-center gap-3 mt-1.5">
-                  <span className="text-xs text-red-400 font-bold">❤️ {(moment.likes ?? 0).toLocaleString()}</span>
+                  <span className="text-xs text-red-400 font-bold">❤️ {(moment.likes ?? 0).toLocaleString("en-US")}</span>
                   <span className="text-xs text-gray-500">💬 {moment.commentsCount ?? 0}</span>
                 </div>
               </div>

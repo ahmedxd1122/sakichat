@@ -438,7 +438,7 @@ export default function RouletteGameSheet({
         </div>
         <div className="flex items-center gap-1 px-3 py-1.5 rounded-xl"
           style={{ background: "rgba(255,215,0,0.1)", border: "1px solid rgba(255,215,0,0.25)" }}>
-          <span className="text-yellow-400 font-black text-sm">{coins.toLocaleString()}</span>
+          <span className="text-yellow-400 font-black text-sm">{coins.toLocaleString("en-US")}</span>
           <span className="text-yellow-400 text-xs">🪙</span>
         </div>
       </div>
@@ -510,11 +510,11 @@ export default function RouletteGameSheet({
               <div className="text-sm font-bold">
                 {totalWin > 0 ? (
                   <span style={{ color: "#00c864" }}>
-                    ربحت: +{totalWin.toLocaleString()} 🪙
+                    ربحت: +{totalWin.toLocaleString("en-US")} 🪙
                   </span>
                 ) : (
                   <span style={{ color: "#ef4444" }}>
-                    خسرت: -{totalBet.toLocaleString()} 🪙
+                    خسرت: -{totalBet.toLocaleString("en-US")} 🪙
                   </span>
                 )}
               </div>
@@ -554,7 +554,7 @@ export default function RouletteGameSheet({
 
             {totalBet > 0 && (
               <div className="text-center text-xs text-yellow-400 font-bold">
-                إجمالي رهاناتك: {totalBet.toLocaleString()} 🪙
+                إجمالي رهاناتك: {totalBet.toLocaleString("en-US")} 🪙
               </div>
             )}
           </>

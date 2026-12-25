@@ -176,7 +176,7 @@ export default function SubAgentsTab({ sakiBal }: SubAgentsTabProps) {
           <div className="flex-1">
             <p className="text-white font-bold text-sm">{selectedAgent.name}</p>
             <CopySakiId sakiId={selectedAgent.sakiId} color="#9ca3af" fontSize={11} />
-            <p className="text-amber-300 text-xs">رصيده: {(selectedAgent.sakiBalance ?? 0).toLocaleString()} saki</p>
+            <p className="text-amber-300 text-xs">رصيده: {(selectedAgent.sakiBalance ?? 0).toLocaleString("en-US")} saki</p>
           </div>
         </div>
 
@@ -207,7 +207,7 @@ export default function SubAgentsTab({ sakiBal }: SubAgentsTabProps) {
                 <div className="flex items-center gap-1">
                   <SakiCoinIcon size={12} />
                   <span className={`font-black text-sm ${Number(transferAmount) > sakiBal ? "text-red-400" : "text-amber-400"}`}>
-                    {Number(transferAmount).toLocaleString()}
+                    {Number(transferAmount).toLocaleString("en-US")}
                   </span>
                   <span className="text-gray-400 text-xs">saki</span>
                 </div>
@@ -289,9 +289,9 @@ export default function SubAgentsTab({ sakiBal }: SubAgentsTabProps) {
                   <div className="flex items-center gap-3 mt-0.5">
                     <div className="flex items-center gap-1">
                       <SakiCoinIcon size={11} />
-                      <span className="text-amber-400 text-xs font-bold">{(agent.sakiBalance ?? 0).toLocaleString()}</span>
+                      <span className="text-amber-400 text-xs font-bold">{(agent.sakiBalance ?? 0).toLocaleString("en-US")}</span>
                     </div>
-                    <span className="text-gray-600 text-[10px]">استخدم: {(agent.totalSakiUsed ?? 0).toLocaleString()}</span>
+                    <span className="text-gray-600 text-[10px]">استخدم: {(agent.totalSakiUsed ?? 0).toLocaleString("en-US")}</span>
                   </div>
                 </div>
                 <div className="flex flex-col gap-1.5">

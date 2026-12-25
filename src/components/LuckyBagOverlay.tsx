@@ -23,7 +23,7 @@ function formatCoins(n: number) {
 }
 
 function formatCoinsFull(n: number) {
-  return n.toLocaleString("ar-EG");
+  return n.toLocaleString("en-US");
 }
 
 // ── Coin sound ──────────────────────────────────────────────────────────────

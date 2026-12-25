@@ -222,7 +222,7 @@ export default function LuckWinOverlay({ multiplier, giftName, giftPrice, onDone
               className="font-black text-2xl"
               style={{ color: "#ffd700", textShadow: "0 0 15px rgba(255,215,0,0.8)" }}
             >
-              +{winAmount.toLocaleString()}
+              +{winAmount.toLocaleString("en-US")}
             </span>
             <span className="text-white/60 text-sm">عملة ذهبية</span>
           </div>

@@ -219,7 +219,7 @@ export const purchaseVip = mutation({
     const vipAssets = await withVipAssetUrls(ctx, vipLevelConfig);
     const price = vipLevelConfig?.price ?? DEFAULT_VIP_PRICES[args.vipLevel] ?? 0;
     const coins = profile.goldCoins ?? 0;
-    if (coins < price) throw new Error(`رصيدك غير كافٍ. تحتاج ${price.toLocaleString()} عملة`);
+    if (coins < price) throw new Error(`رصيدك غير كافٍ. تحتاج ${price.toLocaleString("en-US")} عملة`);
     const now = Date.now();
     const expiresAt = now + args.durationDays * 24 * 60 * 60 * 1000;
     await ctx.db.patch(profile._id, {

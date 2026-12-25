@@ -19,7 +19,7 @@ const DURATION_OPTIONS = [
 function formatPrice(p: number) {
   if (p >= 1_000_000) return `${(p / 1_000_000).toFixed(1)}M`;
   if (p >= 1_000) return `${(p / 1_000).toFixed(0)}K`;
-  return p.toLocaleString();
+  return p.toLocaleString("en-US");
 }
 
 function getPrice(basePrice: number, days: number) {
@@ -165,7 +165,7 @@ function VipBuySheet({ cfg, selectedDuration, setSelectedDuration, myCoins, buyi
           <VipBadgeDisplay cfg={cfg} size={56} />
           <div>
             <VipName name={cfg.name} cfg={cfg} />
-            <p className="text-xs mt-1" style={{ color: "#888" }}>+{(cfg.dailyCoinsReward ?? 0).toLocaleString()} 🪙 يومياً</p>
+            <p className="text-xs mt-1" style={{ color: "#888" }}>+{(cfg.dailyCoinsReward ?? 0).toLocaleString("en-US")} 🪙 يومياً</p>
           </div>
         </div>
 
@@ -275,7 +275,7 @@ export default function VipPage({ onBack }: VipPageProps) {
     setClaiming(true);
     try {
       const result = await claimDaily();
-      toast.success(`🪙 تم استلام ${result.reward.toLocaleString()} عملة!`);
+      toast.success(`🪙 تم استلام ${result.reward.toLocaleString("en-US")} عملة!`);
     } catch (e: any) {
       toast.error(e.message);
     } finally {
@@ -403,7 +403,7 @@ export default function VipPage({ onBack }: VipPageProps) {
           {/* Daily reward badge */}
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold mb-3"
             style={{ background: `${color}20`, border: `1px solid ${color}40`, color }}>
-            <span>+{(selectedCfg?.dailyCoinsReward ?? 0).toLocaleString()} 🪙 يومياً</span>
+            <span>+{(selectedCfg?.dailyCoinsReward ?? 0).toLocaleString("en-US")} 🪙 يومياً</span>
           </div>
 
           {/* Active status */}
@@ -853,7 +853,7 @@ function VipAdminPanel({ onBack }: { onBack: () => void }) {
               </div>
               <div className="flex-1 min-w-0">
                 <p className="font-black text-sm" style={{ color: lvl.nameColor ?? "#fbbf24" }}>{lvl.name}</p>
-                <p className="text-xs text-gray-400">+{(lvl.dailyCoinsReward ?? 0).toLocaleString()} 🪙/يوم · {(lvl.price ?? 0).toLocaleString()} عملة</p>
+                <p className="text-xs text-gray-400">+{(lvl.dailyCoinsReward ?? 0).toLocaleString("en-US")} 🪙/يوم · {(lvl.price ?? 0).toLocaleString("en-US")} عملة</p>
                 <div className="flex gap-1 mt-1 flex-wrap">
                   {lvl.frameUrl && <span className="text-[9px] px-1.5 py-0.5 rounded-full" style={{ background: `${lvl.nameColor}20`, color: lvl.nameColor }}>إطار</span>}
                   {lvl.chatBubbleUrl && <span className="text-[9px] px-1.5 py-0.5 rounded-full" style={{ background: `${lvl.nameColor}20`, color: lvl.nameColor }}>فقاعة</span>}

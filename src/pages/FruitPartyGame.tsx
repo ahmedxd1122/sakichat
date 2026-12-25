@@ -177,7 +177,7 @@ export default function FruitPartyGame({ onBack }: Props) {
     setPlacing(true);
     try {
       await placeBetMut({ roundId: currentRound._id, fruitKey, amount: selectedAmount });
-      toast.success(`رهنت ${selectedAmount.toLocaleString()} على ${FRUIT_ITEMS.find(f => f.key === fruitKey)?.label}`);
+      toast.success(`رهنت ${selectedAmount.toLocaleString("en-US")} على ${FRUIT_ITEMS.find(f => f.key === fruitKey)?.label}`);
     } catch (e: any) {
       toast.error(e.message ?? "حدث خطأ");
     } finally {
@@ -260,7 +260,7 @@ export default function FruitPartyGame({ onBack }: Props) {
         <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full"
           style={{ background: "rgba(90,32,176,0.5)", border: "1px solid rgba(243,212,111,0.35)" }}>
           <span className="text-base">🏆</span>
-          <span className="text-yellow-300 font-black text-xs">{(todayWinnings ?? 0).toLocaleString()}</span>
+          <span className="text-yellow-300 font-black text-xs">{(todayWinnings ?? 0).toLocaleString("en-US")}</span>
         </div>
 
         {/* Timer */}
@@ -284,7 +284,7 @@ export default function FruitPartyGame({ onBack }: Props) {
         <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full"
           style={{ background: "rgba(243,212,111,0.12)", border: "1px solid rgba(243,212,111,0.3)" }}>
           <span className="text-base">🪙</span>
-          <span className="text-yellow-300 font-black text-sm">{(profile?.goldCoins ?? 0).toLocaleString()}</span>
+          <span className="text-yellow-300 font-black text-sm">{(profile?.goldCoins ?? 0).toLocaleString("en-US")}</span>
         </div>
       </div>
 
@@ -599,13 +599,13 @@ function ResultSheet({ winnerKey, myBets, topBettors, onClose }: any) {
             {didWin ? (
               <>
                 <p className="text-green-400 font-black text-lg">🎉 مبروك! ربحت</p>
-                <p className="text-white font-black text-3xl mt-1">+{totalWon.toLocaleString()}</p>
+                <p className="text-white font-black text-3xl mt-1">+{totalWon.toLocaleString("en-US")}</p>
                 <p className="text-gray-400 text-xs mt-1">عملة ذهبية</p>
               </>
             ) : (
               <>
                 <p className="text-red-400 font-black text-lg">😔 لم تربح هذه الجولة</p>
-                <p className="text-gray-400 text-sm mt-1">خسرت {totalBet.toLocaleString()} عملة</p>
+                <p className="text-gray-400 text-sm mt-1">خسرت {totalBet.toLocaleString("en-US")} عملة</p>
               </>
             )}
           </div>
@@ -623,7 +623,7 @@ function ResultSheet({ winnerKey, myBets, topBettors, onClose }: any) {
                     <span className="text-yellow-400 font-black text-sm w-5">{i + 1}</span>
                     <span className="text-white text-sm font-bold">{b.profile?.name ?? "مجهول"}</span>
                   </div>
-                  <span className="text-green-400 font-black text-sm">+{b.totalWon.toLocaleString()}</span>
+                  <span className="text-green-400 font-black text-sm">+{b.totalWon.toLocaleString("en-US")}</span>
                 </div>
               ))}
             </div>
@@ -661,7 +661,7 @@ function LeaderboardSheet({ leaderboard, todayWinnings, onClose }: any) {
       <div className="px-4 py-3">
         <div className="rounded-2xl p-3 flex items-center justify-between" style={{ background: "rgba(243,212,111,0.1)", border: "1px solid rgba(243,212,111,0.3)" }}>
           <span className="text-gray-300 text-sm">أرباحي اليوم</span>
-          <span className="text-yellow-300 font-black text-lg">{todayWinnings.toLocaleString()}</span>
+          <span className="text-yellow-300 font-black text-lg">{todayWinnings.toLocaleString("en-US")}</span>
         </div>
       </div>
       <div className="flex-1 overflow-y-auto px-4 pb-8">
@@ -684,7 +684,7 @@ function LeaderboardSheet({ leaderboard, todayWinnings, onClose }: any) {
               <p className="text-gray-500 text-xs">{entry.gamesPlayed} جولة</p>
             </div>
             <div className="text-right">
-              <p className="text-green-400 font-black text-sm">{entry.totalWon.toLocaleString()}</p>
+              <p className="text-green-400 font-black text-sm">{entry.totalWon.toLocaleString("en-US")}</p>
               <p className="text-gray-600 text-[10px]">ربح</p>
             </div>
           </div>

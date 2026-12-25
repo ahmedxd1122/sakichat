@@ -351,7 +351,7 @@ function AnnouncementCard({
           </div>
           <p className="text-white text-sm leading-relaxed">{ann.content}</p>
           <p className="text-gray-600 text-[10px] mt-1">
-            {new Date(ann.createdAt).toLocaleString("ar-SA", { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" })}
+            {new Date(ann.createdAt).toLocaleString("en-US", { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" })}
           </p>
         </div>
         {canManage && (

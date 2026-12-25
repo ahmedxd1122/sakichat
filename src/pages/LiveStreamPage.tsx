@@ -463,7 +463,7 @@ export default function LiveStreamPage({ onBack, onRoomSelect, myRoom }: LiveStr
           <div className="flex items-center gap-1.5">
             <span className="text-yellow-400 text-xs">🪙</span>
             <span className="text-yellow-300 text-xs font-bold">
-              {livestreams.reduce((s, l) => s + (l.totalCoins ?? 0), 0).toLocaleString()}
+              {livestreams.reduce((s, l) => s + (l.totalCoins ?? 0), 0).toLocaleString("en-US")}
             </span>
           </div>
         </div>

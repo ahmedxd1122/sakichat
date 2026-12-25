@@ -117,7 +117,7 @@ export const createProfile = mutation({
             userId: referrerProfile.userId,
             type: "ambassador",
             title: "🌟 مبروك! أصبحت سفير ساكي",
-            body: `وصلت إلى ${REFERRAL_MILESTONE} دعوات! حصلت على ${REFERRAL_BONUS_COINS.toLocaleString()} عملة ذهبية + لقب سفير ساكي + إطار حصري`,
+            body: `وصلت إلى ${REFERRAL_MILESTONE} دعوات! حصلت على ${REFERRAL_BONUS_COINS.toLocaleString("en-US")} عملة ذهبية + لقب سفير ساكي + إطار حصري`,
             isRead: false,
             createdAt: Date.now(),
           });
@@ -129,7 +129,7 @@ export const createProfile = mutation({
             userId,
             type: "referral_bonus",
             title: "🎁 مكافأة الدعوة",
-            body: `حصلت على ${REFERRAL_BONUS_COINS.toLocaleString()} عملة ذهبية كمكافأة دعوة!`,
+            body: `حصلت على ${REFERRAL_BONUS_COINS.toLocaleString("en-US")} عملة ذهبية كمكافأة دعوة!`,
             isRead: false,
             createdAt: Date.now(),
           });

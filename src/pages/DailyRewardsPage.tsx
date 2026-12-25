@@ -25,13 +25,13 @@ function getRewardDisplay(reward: any) {
   const type = reward.rewardType ?? "coins";
   const color = TYPE_COLORS[type] ?? "#fbbf24";
   switch (type) {
-    case "coins": return { icon: "🪙", label: `${(reward.coins ?? 0).toLocaleString()}`, img: null, sub: "عملة ذهبية", color };
+    case "coins": return { icon: "🪙", label: `${(reward.coins ?? 0).toLocaleString("en-US")}`, img: null, sub: "عملة ذهبية", color };
     case "gift": return { icon: "🎁", label: reward.giftName ?? "هدية", img: reward.giftImageUrl, sub: "هدية مجانية", color };
     case "frame": return { icon: "🖼️", label: reward.storeItemName ?? "إطار", img: reward.storeItemImageUrl, sub: "إطار حصري", color };
     case "entry": return { icon: "🚪", label: reward.storeItemName ?? "دخولية", img: reward.storeItemImageUrl, sub: "دخولية حصرية", color };
     case "vip": return { icon: "👑", label: `PRO ${reward.vipLevel ?? 1}`, img: null, sub: `${reward.vipDays ?? 0} يوم`, color };
     case "aristocracy": return { icon: "💎", label: `استقراطية ${reward.aristocracyLevel ?? 1}`, img: null, sub: `${reward.aristocracyDays ?? 0} يوم`, color };
-    default: return { icon: reward.icon ?? "🪙", label: `${(reward.coins ?? 0).toLocaleString()}`, img: null, sub: "عملة ذهبية", color };
+    default: return { icon: reward.icon ?? "🪙", label: `${(reward.coins ?? 0).toLocaleString("en-US")}`, img: null, sub: "عملة ذهبية", color };
   }
 }
 
@@ -82,7 +82,7 @@ export default function DailyRewardsPage({ onBack, initialTab = "checkin" }: Dai
       setTimeout(() => setShowRewardAnim(false), 3500);
       const r = result.reward;
       const type = r.rewardType ?? "coins";
-      if (type === "coins") toast.success(`🎉 +${(r.coins ?? 0).toLocaleString()} عملة ذهبية!`);
+      if (type === "coins") toast.success(`🎉 +${(r.coins ?? 0).toLocaleString("en-US")} عملة ذهبية!`);
       else if (type === "gift") toast.success(`🎁 حصلت على هدية: ${r.giftName}!`);
       else if (type === "frame") toast.success(`🖼️ حصلت على إطار: ${r.storeItemName}!`);
       else if (type === "entry") toast.success(`🚪 حصلت على دخولية: ${r.storeItemName}!`);
@@ -98,7 +98,7 @@ export default function DailyRewardsPage({ onBack, initialTab = "checkin" }: Dai
     setClaimingTask(taskId);
     try {
       const result = await claimTask({ taskId });
-      toast.success(`✅ +${result.reward.toLocaleString()} 🪙`);
+      toast.success(`✅ +${result.reward.toLocaleString("en-US")} 🪙`);
     } catch (e: any) {
       toast.error(e.message);
     } finally { setClaimingTask(null); }
@@ -322,7 +322,7 @@ function TasksTab({ tasks, onClaim, claimingTask, totalDone, total, countdown }:
         <div className="flex items-center justify-between mb-2">
           <p className="text-white font-bold text-sm">تقدم المهام اليومية</p>
           <div className="flex items-center gap-2">
-            {pendingReward > 0 && <span className="text-yellow-400 text-xs font-black">{pendingReward.toLocaleString()} 🪙</span>}
+            {pendingReward > 0 && <span className="text-yellow-400 text-xs font-black">{pendingReward.toLocaleString("en-US")} 🪙</span>}
             <p className="text-purple-400 font-black text-sm">{totalDone}/{total}</p>
           </div>
         </div>

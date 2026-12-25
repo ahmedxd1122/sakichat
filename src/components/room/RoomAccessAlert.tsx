@@ -28,7 +28,7 @@ export default function RoomAccessAlert({ access, onLeave }: { access: any; onLe
           </p>
           {expiresAt && (
             <p className="text-gray-500 text-[10px]">
-              ينتهي: {new Date(expiresAt).toLocaleString("ar-SA")}
+              ينتهي: {new Date(expiresAt).toLocaleString("en-US")}
             </p>
           )}
         </div>

@@ -24,12 +24,12 @@ export default function FamilyRevenue({ profitReport, onBack }: Props) {
         ) : (
           <>
             <div className="grid grid-cols-2 gap-3">
-              <div className="bg-gradient-to-br from-purple-900/40 to-pink-900/40 border border-purple-500/30 rounded-2xl p-4 text-center"><p className="text-3xl mb-1">💎</p><p className="text-white font-black text-xl">{(profitReport.totalFamilyDiamonds??0).toLocaleString()}</p><p className="text-gray-400 text-xs mt-0.5">إجمالي ماس العائلة</p></div>
-              <div className="bg-gradient-to-br from-yellow-900/40 to-orange-900/40 border border-yellow-500/30 rounded-2xl p-4 text-center"><p className="text-3xl mb-1">👑</p><p className="text-white font-black text-xl">{(profitReport.ownerTotalDiamonds??0).toLocaleString()}</p><p className="text-gray-400 text-xs mt-0.5">ماسك الكلي</p></div>
+              <div className="bg-gradient-to-br from-purple-900/40 to-pink-900/40 border border-purple-500/30 rounded-2xl p-4 text-center"><p className="text-3xl mb-1">💎</p><p className="text-white font-black text-xl">{(profitReport.totalFamilyDiamonds??0).toLocaleString("en-US")}</p><p className="text-gray-400 text-xs mt-0.5">إجمالي ماس العائلة</p></div>
+              <div className="bg-gradient-to-br from-yellow-900/40 to-orange-900/40 border border-yellow-500/30 rounded-2xl p-4 text-center"><p className="text-3xl mb-1">👑</p><p className="text-white font-black text-xl">{(profitReport.ownerTotalDiamonds??0).toLocaleString("en-US")}</p><p className="text-gray-400 text-xs mt-0.5">ماسك الكلي</p></div>
             </div>
             <div className="bg-green-500/10 border border-green-500/20 rounded-2xl p-4 flex items-center gap-3">
               <span className="text-2xl">💰</span>
-              <div><p className="text-green-400 font-bold text-base">{(profitReport.ownerDiamondsFromMembers??0).toLocaleString()} 💎</p><p className="text-gray-400 text-xs">أرباحك من الأعضاء (10%)</p></div>
+              <div><p className="text-green-400 font-bold text-base">{(profitReport.ownerDiamondsFromMembers??0).toLocaleString("en-US")} 💎</p><p className="text-gray-400 text-xs">أرباحك من الأعضاء (10%)</p></div>
             </div>
             <div className="bg-blue-500/10 border border-blue-500/20 rounded-2xl p-4">
               <p className="text-blue-400 font-bold text-sm mb-2">📊 سياسة السحب</p>
@@ -49,7 +49,7 @@ export default function FamilyRevenue({ profitReport, onBack }: Props) {
                 <div key={m.sakiId} className="bg-white/5 border border-white/10 rounded-2xl px-4 py-3 flex items-center gap-3">
                   <div className={`w-8 h-8 rounded-xl flex items-center justify-center font-black text-sm flex-shrink-0 ${i===0?"bg-yellow-500/20 text-yellow-400":i===1?"bg-gray-400/20 text-gray-300":i===2?"bg-orange-500/20 text-orange-400":"bg-white/5 text-gray-500"}`}>{i===0?"🥇":i===1?"🥈":i===2?"🥉":`#${i+1}`}</div>
                   <div className="flex-1 min-w-0"><p className="text-white text-sm font-bold truncate">{m.name}</p><p className="text-gray-500 text-xs font-mono">#{m.sakiId}</p></div>
-                  <div className="text-right"><p className="text-purple-400 text-sm font-bold">{m.diamonds.toLocaleString()} 💎</p><p className="text-green-400 text-xs">+{m.ownerShare.toLocaleString()} لك</p></div>
+                  <div className="text-right"><p className="text-purple-400 text-sm font-bold">{m.diamonds.toLocaleString("en-US")} 💎</p><p className="text-green-400 text-xs">+{m.ownerShare.toLocaleString("en-US")} لك</p></div>
                 </div>
               ))}
             </div>

@@ -161,7 +161,7 @@ export const adminAddCoins = mutation({
     await ctx.db.patch(target._id, { goldCoins: (target.goldCoins ?? 0) + args.amount });
     await ctx.db.insert("notifications", {
       userId: target.userId, type: "charge", title: "💰 تم إضافة رصيد",
-      body: `تم إضافة ${args.amount.toLocaleString()} عملة ذهبية لحسابك من قِبل الإدارة${args.note ? ` - ${args.note}` : ""}`,
+      body: `تم إضافة ${args.amount.toLocaleString("en-US")} عملة ذهبية لحسابك من قِبل الإدارة${args.note ? ` - ${args.note}` : ""}`,
       isRead: false, actorUserId: userId, createdAt: Date.now(),
     });
     return { success: true, targetName: target.name, newBalance: (target.goldCoins ?? 0) + args.amount };

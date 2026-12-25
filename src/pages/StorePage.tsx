@@ -120,7 +120,7 @@ export default function StorePage({ onBack }: StorePageProps) {
         <div className="px-4 pb-2">
           <div className="flex items-center gap-2 rounded-2xl px-4 py-2" style={{ background: "#fffbeb", border: "1px solid #fde68a" }}>
             <StoreTypeIcon type="coin" size={18} color="#f59e0b" />
-            <span className="font-bold text-sm" style={{ color: "#d97706" }}>{(profile?.goldCoins ?? 0).toLocaleString()}</span>
+            <span className="font-bold text-sm" style={{ color: "#d97706" }}>{(profile?.goldCoins ?? 0).toLocaleString("en-US")}</span>
             <span className="text-xs" style={{ color: "#92400e" }}>عملة ذهبية</span>
           </div>
         </div>
@@ -279,7 +279,7 @@ function StoreItemCard({
 
       {/* Price */}
       <div className="px-3 pb-2 flex items-center gap-1">
-        <span className="text-lg font-black" style={{ color: "#222" }}>{item.price.toLocaleString()}</span>
+        <span className="text-lg font-black" style={{ color: "#222" }}>{item.price.toLocaleString("en-US")}</span>
         <StoreTypeIcon type="coin" size={16} color="#f59e0b" />
       </div>
 

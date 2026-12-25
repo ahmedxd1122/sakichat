@@ -170,7 +170,7 @@ export const purchaseStoreItem = mutation({
       if (!profile.isVip || (profile.vipLevel ?? 0) < minLevel) throw new Error(`ستايل المقعد هذا حصري لـ VIP ${minLevel}+ ويُضاف تلقائياً`);
     }
     const coins = profile.goldCoins ?? 0;
-    if (coins < item.price) throw new Error(`رصيدك غير كافٍ. تحتاج ${item.price.toLocaleString()} عملة`);
+    if (coins < item.price) throw new Error(`رصيدك غير كافٍ. تحتاج ${item.price.toLocaleString("en-US")} عملة`);
     await ctx.db.patch(profile._id, { goldCoins: coins - item.price });
     const durationMs = item.durationDays ? item.durationDays * 24 * 60 * 60 * 1000 : undefined;
     const now = Date.now();
@@ -206,7 +206,7 @@ export const sendCpRing = mutation({
     const item = await ctx.db.get(args.storeItemId);
     if (!item || !item.isActive || item.type !== "cp") throw new Error("الخاتم غير متاح");
     const coins = profile.goldCoins ?? 0;
-    if (coins < item.price) throw new Error(`رصيدك غير كافٍ. تحتاج ${item.price.toLocaleString()} عملة`);
+    if (coins < item.price) throw new Error(`رصيدك غير كافٍ. تحتاج ${item.price.toLocaleString("en-US")} عملة`);
     await ctx.db.patch(profile._id, { goldCoins: coins - item.price });
     const expiresAt = item.durationDays ? Date.now() + item.durationDays * 24 * 60 * 60 * 1000 : undefined;
     await ctx.db.insert("userStoreItems", {

@@ -190,7 +190,7 @@ export default function SpinWheelGame({ onBack }: Props) {
           <div className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl"
             style={{ background: "rgba(251,191,36,0.1)", border: "1px solid rgba(251,191,36,0.25)" }}>
             <span className="text-sm">🪙</span>
-            <span className="text-yellow-400 font-black text-xs">{(profile?.goldCoins ?? 0).toLocaleString()}</span>
+            <span className="text-yellow-400 font-black text-xs">{(profile?.goldCoins ?? 0).toLocaleString("en-US")}</span>
           </div>
         </div>
       </div>
@@ -311,7 +311,7 @@ export default function SpinWheelGame({ onBack }: Props) {
                 <span className="text-2xl relative z-10">🎡</span>
                 <span className="text-white font-black text-sm relative z-10">دورة واحدة</span>
                 <div className="flex items-center gap-1 relative z-10">
-                  <span className="text-yellow-300 font-black text-xs">{SINGLE_COST.toLocaleString()}</span>
+                  <span className="text-yellow-300 font-black text-xs">{SINGLE_COST.toLocaleString("en-US")}</span>
                   <span className="text-sm">🪙</span>
                 </div>
               </button>
@@ -334,7 +334,7 @@ export default function SpinWheelGame({ onBack }: Props) {
                 </div>
                 <span className="text-white font-black text-sm relative z-10">عشر دورات</span>
                 <div className="flex items-center gap-1 relative z-10">
-                  <span className="text-yellow-300 font-black text-xs">{MULTI_COST.toLocaleString()}</span>
+                  <span className="text-yellow-300 font-black text-xs">{MULTI_COST.toLocaleString("en-US")}</span>
                   <span className="text-sm">🪙</span>
                 </div>
               </button>
@@ -367,7 +367,7 @@ export default function SpinWheelGame({ onBack }: Props) {
                     <span className="text-xl">{prize.emoji}</span>
                     <div>
                       <p className="font-black text-xs" style={{ color: prize.type === "jackpot" ? "#fca5a5" : prize.type === "vip" ? "#c4b5fd" : "#fcd34d" }}>
-                        {prize.type === "coins" ? `${prize.value.toLocaleString()} 🪙` : prize.label}
+                        {prize.type === "coins" ? `${prize.value.toLocaleString("en-US")} 🪙` : prize.label}
                       </p>
                       {prize.type === "jackpot" && <p className="text-red-400 text-[9px] font-bold">🔥 جائزة كبرى</p>}
                       {prize.type === "vip" && <p className="text-purple-400 text-[9px] font-bold">7 أيام</p>}
@@ -403,14 +403,14 @@ export default function SpinWheelGame({ onBack }: Props) {
                     </div>
                     <div>
                       <p className="text-white font-bold text-sm">{prize.label}</p>
-                      <p className="text-gray-500 text-[10px]">تكلفة: {spin.betAmount.toLocaleString()} 🪙</p>
+                      <p className="text-gray-500 text-[10px]">تكلفة: {spin.betAmount.toLocaleString("en-US")} 🪙</p>
                     </div>
                   </div>
                   <div className="text-left">
                     <p className={`font-black text-sm ${won ? "text-yellow-400" : "text-gray-500"}`}>
-                      {won ? `+${spin.payout.toLocaleString()} 🪙` : "حظ أوفر"}
+                      {won ? `+${spin.payout.toLocaleString("en-US")} 🪙` : "حظ أوفر"}
                     </p>
-                    <p className="text-gray-600 text-[10px]">{new Date(spin.createdAt).toLocaleTimeString("ar")}</p>
+                    <p className="text-gray-600 text-[10px]">{new Date(spin.createdAt).toLocaleTimeString("ar-u-nu-latn")}</p>
                   </div>
                 </div>
               );
@@ -446,7 +446,7 @@ export default function SpinWheelGame({ onBack }: Props) {
                   <p className="text-gray-500 text-[10px]">{entry.spinsCount} دورة</p>
                 </div>
                 <div className="text-left">
-                  <p className="text-yellow-400 font-black text-sm">{entry.totalWon.toLocaleString()} 🪙</p>
+                  <p className="text-yellow-400 font-black text-sm">{entry.totalWon.toLocaleString("en-US")} 🪙</p>
                 </div>
               </div>
             ))}
@@ -497,7 +497,7 @@ export default function SpinWheelGame({ onBack }: Props) {
                 <p className="text-yellow-300 font-black text-xs mb-1">🎉 مبروك! فزت بـ</p>
                 <p className="text-white font-black text-2xl mb-1">
                   {singleResult.prize.type === "coins" || singleResult.prize.type === "jackpot"
-                    ? `${singleResult.prize.value.toLocaleString()} 🪙`
+                    ? `${singleResult.prize.value.toLocaleString("en-US")} 🪙`
                     : singleResult.prize.label}
                 </p>
                 {singleResult.prize.type === "vip" && (
@@ -545,7 +545,7 @@ export default function SpinWheelGame({ onBack }: Props) {
                 </h2>
                 <p className="text-gray-500 text-[10px]">
                   إجمالي الكسب: <span className="text-yellow-400 font-black">
-                    {multiResults.reduce((s, r) => s + r.coinsGained, 0).toLocaleString()} 🪙
+                    {multiResults.reduce((s, r) => s + r.coinsGained, 0).toLocaleString("en-US")} 🪙
                   </span>
                 </p>
               </div>
@@ -572,7 +572,7 @@ export default function SpinWheelGame({ onBack }: Props) {
                       <div className="min-w-0">
                         <p className="text-white font-black text-xs truncate">{prize.label}</p>
                         {won && !r.vipGranted && (
-                          <p className="text-yellow-400 font-bold text-[10px]">+{r.coinsGained.toLocaleString()} 🪙</p>
+                          <p className="text-yellow-400 font-bold text-[10px]">+{r.coinsGained.toLocaleString("en-US")} 🪙</p>
                         )}
                         {r.vipGranted && <p className="text-purple-400 font-bold text-[10px]">VIP 11 👑</p>}
                         {!won && <p className="text-gray-600 text-[10px]">حظ أوفر</p>}
@@ -587,7 +587,7 @@ export default function SpinWheelGame({ onBack }: Props) {
                 style={{ background: "rgba(251,191,36,0.08)", border: "1px solid rgba(251,191,36,0.2)" }}>
                 <span className="text-gray-400 text-xs font-bold">إجمالي الكسب</span>
                 <span className="text-yellow-400 font-black text-base">
-                  {multiResults.reduce((s, r) => s + r.coinsGained, 0).toLocaleString()} 🪙
+                  {multiResults.reduce((s, r) => s + r.coinsGained, 0).toLocaleString("en-US")} 🪙
                 </span>
               </div>
             </div>

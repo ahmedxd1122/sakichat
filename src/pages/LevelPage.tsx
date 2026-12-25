@@ -37,7 +37,7 @@ function formatCoins(value: number) {
   if (value >= 1_000_000_000) return `${(value / 1_000_000_000).toFixed(value % 1_000_000_000 ? 1 : 0)}B`;
   if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(value % 1_000_000 ? 1 : 0)}M`;
   if (value >= 1_000) return `${(value / 1_000).toFixed(value % 1_000 ? 1 : 0)}K`;
-  return Math.max(0, value).toLocaleString();
+  return Math.max(0, value).toLocaleString("en-US");
 }
 function clampPercent(value: number) { return Math.max(0, Math.min(100, value)); }
 

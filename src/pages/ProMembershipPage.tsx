@@ -271,7 +271,7 @@ export default function ProMembershipPage({ onBack, onOpenSettings }: ProMembers
           <div className="flex flex-col">
             <span className="text-[10px] font-bold text-stone-500 uppercase tracking-widest">سعر التفعيل</span>
             <div className="text-xl font-black text-amber-400 flex items-center gap-2 mt-0.5">
-              <Coins size={22} className="text-amber-500" /> {currentLevel.price.toLocaleString()}
+              <Coins size={22} className="text-amber-500" /> {currentLevel.price.toLocaleString("en-US")}
             </div>
           </div>
           
@@ -314,7 +314,7 @@ export default function ProMembershipPage({ onBack, onOpenSettings }: ProMembers
               <div className="h-px bg-white/10"></div>
               <div className="flex justify-between items-center text-xs">
                 <span className="text-stone-500 font-bold">رصيدك الحالي</span>
-                <span className="font-black text-emerald-400">{(myProfile?.goldCoins ?? 0).toLocaleString()}</span>
+                <span className="font-black text-emerald-400">{(myProfile?.goldCoins ?? 0).toLocaleString("en-US")}</span>
               </div>
             </div>
 

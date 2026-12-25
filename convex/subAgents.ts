@@ -206,7 +206,7 @@ export const transferSakiToSubAgent = mutation({
       userId: args.subAgentUserId,
       type: "saki_credit",
       title: "تم استلام رصيد ساكي",
-      body: `حوّل إليك الوكيل ${me.name} مبلغ ${args.sakiAmount.toLocaleString()} ساكي`,
+      body: `حوّل إليك الوكيل ${me.name} مبلغ ${args.sakiAmount.toLocaleString("en-US")} ساكي`,
       isRead: false,
       createdAt: Date.now(),
     });

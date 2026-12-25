@@ -865,7 +865,7 @@ function ReelCommentsSheet({ reelId, onClose, myProfile }: {
   function formatTimeAgo(ts: number) {
     const d = Date.now() - ts, m = Math.floor(d / 60000), h = Math.floor(d / 3600000), dy = Math.floor(d / 86400000);
     if (m < 1) return "الآن"; if (m < 60) return `${m}د`; if (h < 24) return `${h}س`; if (dy < 7) return `${dy}ي`;
-    return new Date(ts).toLocaleDateString("ar-SA");
+    return new Date(ts).toLocaleDateString("ar-SA-u-nu-latn");
   }
 
   return (

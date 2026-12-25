@@ -21,7 +21,7 @@ export const initiateCall = mutation({
     if (!receiverProfile) throw new Error("المستخدم غير موجود");
 
     if ((callerProfile.goldCoins ?? 0) < COST_PER_MINUTE) {
-      throw new Error(`رصيدك غير كافٍ. تحتاج ${COST_PER_MINUTE.toLocaleString()} عملة على الأقل`);
+      throw new Error(`رصيدك غير كافٍ. تحتاج ${COST_PER_MINUTE.toLocaleString("en-US")} عملة على الأقل`);
     }
 
     // إلغاء أي مكالمة قديمة
@@ -117,7 +117,7 @@ export const endCall = mutation({
           userId: call.receiverId,
           type: "call_ended",
           title: "انتهت المكالمة",
-          body: `مكالمة مع ${call.callerName} · ${Math.floor(durationSeconds / 60)}:${String(durationSeconds % 60).padStart(2, "0")} · +${diamonds.toLocaleString()} 💎`,
+          body: `مكالمة مع ${call.callerName} · ${Math.floor(durationSeconds / 60)}:${String(durationSeconds % 60).padStart(2, "0")} · +${diamonds.toLocaleString("en-US")} 💎`,
           isRead: false,
           actorUserId: call.callerId,
           createdAt: Date.now(),

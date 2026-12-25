@@ -59,7 +59,7 @@ export const spinOnce = mutation({
     if (!profile) throw new Error("الملف الشخصي غير موجود");
 
     const coins = profile.goldCoins ?? 0;
-    if (coins < SINGLE_SPIN_COST) throw new Error(`تحتاج ${SINGLE_SPIN_COST.toLocaleString()} عملة ذهبية للدوران`);
+    if (coins < SINGLE_SPIN_COST) throw new Error(`تحتاج ${SINGLE_SPIN_COST.toLocaleString("en-US")} عملة ذهبية للدوران`);
 
     await ctx.db.patch(profile._id, { goldCoins: coins - SINGLE_SPIN_COST });
 
@@ -108,7 +108,7 @@ export const spinMulti = mutation({
     if (!profile) throw new Error("الملف الشخصي غير موجود");
 
     const coins = profile.goldCoins ?? 0;
-    if (coins < MULTI_SPIN_COST) throw new Error(`تحتاج ${MULTI_SPIN_COST.toLocaleString()} عملة ذهبية لـ 10 دورات`);
+    if (coins < MULTI_SPIN_COST) throw new Error(`تحتاج ${MULTI_SPIN_COST.toLocaleString("en-US")} عملة ذهبية لـ 10 دورات`);
 
     await ctx.db.patch(profile._id, { goldCoins: coins - MULTI_SPIN_COST });
 

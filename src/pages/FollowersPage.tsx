@@ -295,5 +295,5 @@ function timeAgo(ts: number): string {
   if (hrs < 24) return `منذ ${hrs} ساعة`;
   const days = Math.floor(hrs / 24);
   if (days < 7) return `منذ ${days} يوم`;
-  return new Date(ts).toLocaleDateString("ar");
+  return new Date(ts).toLocaleDateString("ar-u-nu-latn");
 }

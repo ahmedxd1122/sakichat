@@ -26,7 +26,7 @@ function formatMomentTime(timestamp?: number) {
   if (minutes < 60) return `${minutes}د`;
   if (hours < 24) return `${hours}س`;
   if (days < 7) return `${days}ي`;
-  return new Date(timestamp).toLocaleDateString("ar-SA");
+  return new Date(timestamp).toLocaleDateString("ar-SA-u-nu-latn");
 }
 
 function UserNameLuxury({ profile, className = "" }: { profile: any; className?: string }) {
@@ -323,7 +323,7 @@ export default function MomentsPage({ setCurrentPage, onUserSelect }: { setCurre
 
                   <PostImageGrid images={images} onImageClick={(index) => setActiveImages({ images, index })} />
 
-                  <div className="text-left text-[10px] text-gray-400 font-medium">{timestamp ? new Date(timestamp).toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" }) : ""}</div>
+                  <div className="text-left text-[10px] text-gray-400 font-medium">{timestamp ? new Date(timestamp).toLocaleTimeString("ar-SA-u-nu-latn", { hour: "2-digit", minute: "2-digit" }) : ""}</div>
 
                   <div className="flex items-center justify-between pt-2 border-t border-gray-50 text-gray-500 text-xs">
                     <div className="flex items-center gap-6">

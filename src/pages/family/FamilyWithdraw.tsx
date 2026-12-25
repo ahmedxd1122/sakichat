@@ -48,7 +48,7 @@ export default function FamilyWithdraw({ myDiamonds, onBack }: Props) {
           <div className="flex flex-col items-center justify-center py-12 gap-4">
             <div className="w-24 h-24 rounded-full bg-green-500/20 border-2 border-green-500/40 flex items-center justify-center"><span className="text-5xl">✅</span></div>
             <h3 className="text-white font-black text-xl">تم الإرسال بنجاح!</h3>
-            <p className="text-gray-400 text-sm text-center px-4">تم إرسال <span className="text-green-400 font-bold">{wAmt.toLocaleString()} ماسة</span> للوكيل <span className="text-purple-400 font-bold">{result?.agentName}</span></p>
+            <p className="text-gray-400 text-sm text-center px-4">تم إرسال <span className="text-green-400 font-bold">{wAmt.toLocaleString("en-US")} ماسة</span> للوكيل <span className="text-purple-400 font-bold">{result?.agentName}</span></p>
             <div className="bg-yellow-500/10 border border-yellow-500/20 rounded-2xl p-4 w-full">
               <p className="text-yellow-400 font-bold text-sm mb-2">⚠️ تنبيه مهم جداً</p>
               <div className="space-y-1.5">
@@ -65,7 +65,7 @@ export default function FamilyWithdraw({ myDiamonds, onBack }: Props) {
               <p className="text-orange-400 font-bold text-sm mb-3">⚠️ تأكيد العملية النهائي</p>
               <div className="space-y-2 mb-3">
                 <div className="flex justify-between items-center bg-white/5 rounded-xl px-3 py-2.5"><span className="text-gray-400 text-sm">الوكيل (SAKI ID)</span><span className="text-white font-bold text-sm font-mono">#{wAgent}</span></div>
-                <div className="flex justify-between items-center bg-white/5 rounded-xl px-3 py-2.5"><span className="text-gray-400 text-sm">الكمية</span><span className="text-purple-400 font-bold text-sm">{wAmt.toLocaleString()} 💎</span></div>
+                <div className="flex justify-between items-center bg-white/5 rounded-xl px-3 py-2.5"><span className="text-gray-400 text-sm">الكمية</span><span className="text-purple-400 font-bold text-sm">{wAmt.toLocaleString("en-US")} 💎</span></div>
                 <div className="flex justify-between items-center bg-white/5 rounded-xl px-3 py-2.5"><span className="text-gray-400 text-sm">القيمة</span><span className="text-green-400 font-bold text-sm">${(wAmt/120000*10).toFixed(0)}</span></div>
               </div>
               <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-3">
@@ -83,14 +83,14 @@ export default function FamilyWithdraw({ myDiamonds, onBack }: Props) {
             <div className="rounded-2xl p-4" style={{background:"linear-gradient(135deg,#4c1d95,#831843)"}}>
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center text-2xl">💎</div>
-                <div><p className="text-white/70 text-xs">ماسي المتاح للسحب</p><p className="text-white font-black text-2xl">{myDiamonds.toLocaleString()}</p></div>
+                <div><p className="text-white/70 text-xs">ماسي المتاح للسحب</p><p className="text-white font-black text-2xl">{myDiamonds.toLocaleString("en-US")}</p></div>
               </div>
             </div>
             {WITHDRAW_TIERS.filter(t => myDiamonds >= t).length === 0 ? (
               <div className="bg-white/5 border border-white/10 rounded-2xl p-5 text-center">
                 <span className="text-4xl">⏳</span>
                 <p className="text-gray-400 text-sm mt-2 font-bold">لا يمكنك السحب بعد</p>
-                <p className="text-gray-600 text-xs mt-1">تحتاج {(120000-myDiamonds).toLocaleString()} ماسة إضافية</p>
+                <p className="text-gray-600 text-xs mt-1">تحتاج {(120000-myDiamonds).toLocaleString("en-US")} ماسة إضافية</p>
               </div>
             ) : (
               <>
@@ -147,7 +147,7 @@ export default function FamilyWithdraw({ myDiamonds, onBack }: Props) {
                 {wdHistory.slice(0,5).map(w => (
                   <div key={w._id} className="bg-white/5 border border-white/8 rounded-2xl px-4 py-3 flex items-center gap-3">
                     <div className="w-8 h-8 rounded-xl bg-purple-500/20 flex items-center justify-center flex-shrink-0"><span className="text-sm">💎</span></div>
-                    <div className="flex-1 min-w-0"><p className="text-white text-xs font-bold">{w.diamonds.toLocaleString()} ماسة → {w.agentName}</p><p className="text-gray-500 text-[10px]">{new Date(w.createdAt).toLocaleDateString("ar")}</p></div>
+                    <div className="flex-1 min-w-0"><p className="text-white text-xs font-bold">{w.diamonds.toLocaleString("en-US")} ماسة → {w.agentName}</p><p className="text-gray-500 text-[10px]">{new Date(w.createdAt).toLocaleDateString("ar-u-nu-latn")}</p></div>
                     <p className="text-green-400 text-xs font-bold">${(w.diamonds/120000*10).toFixed(0)}</p>
                   </div>
                 ))}

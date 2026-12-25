@@ -331,7 +331,7 @@ function PKResultCard({ pk }: { pk: any }) {
     <div className="rounded-2xl p-3" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}>
       <div className="flex items-center justify-between mb-2">
         <span className="text-[10px] text-white/40">
-          {pk.finishedAt ? new Date(pk.finishedAt).toLocaleDateString("ar") : ""}
+          {pk.finishedAt ? new Date(pk.finishedAt).toLocaleDateString("ar-u-nu-latn") : ""}
         </span>
         <span className="text-[10px] font-black px-2 py-0.5 rounded-full"
           style={{ background: isDraw ? "rgba(255,255,255,0.1)" : "rgba(251,191,36,0.2)", color: isDraw ? "white" : "#fbbf24" }}>

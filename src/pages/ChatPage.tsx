@@ -243,7 +243,7 @@ export default function ChatPage({ otherUserId, onBack, onViewProfile, onStartVi
 
   const renderMessage = (msg: any) => {
     const isMe = msg.senderId === myProfile?.userId;
-    const timeStr = new Date(msg.createdAt).toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" });
+    const timeStr = new Date(msg.createdAt).toLocaleTimeString("ar-SA-u-nu-latn", { hour: "2-digit", minute: "2-digit" });
     const rawLevel = isMe ? (myProfile?.aristocracyLevel ?? 0) : (otherProfile?.aristocracyLevel ?? 0);
     const expiresAt = isMe ? (myProfile?.aristocracyExpiresAt ?? 0) : (otherProfile?.aristocracyExpiresAt ?? 0);
     const activeLevel = rawLevel > 0 && (!expiresAt || expiresAt > Date.now()) ? rawLevel : 0;
@@ -336,7 +336,7 @@ export default function ChatPage({ otherUserId, onBack, onViewProfile, onStartVi
               {showDate && (
                 <div className="flex justify-center my-6">
                   <span className="date-pill">
-                    {new Date(msg.createdAt).toLocaleDateString("ar-SA", { weekday: 'long', day: 'numeric', month: 'long' })}
+                    {new Date(msg.createdAt).toLocaleDateString("ar-SA-u-nu-latn", { weekday: 'long', day: 'numeric', month: 'long' })}
                   </span>
                 </div>
               )}

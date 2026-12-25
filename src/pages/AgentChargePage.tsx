@@ -64,7 +64,7 @@ export default function AgentChargePage({ onBack }: AgentChargePageProps) {
         dollars: dollars ? Number(dollars) : undefined,
         note: note || undefined,
       });
-      toast.success(`تم شحن ${result.coinsAdded.toLocaleString()} عملة لـ ${result.targetName}`);
+      toast.success(`تم شحن ${result.coinsAdded.toLocaleString("en-US")} عملة لـ ${result.targetName}`);
       setSakiId(""); setSakiAmount(""); setDollars(""); setNote("");
     } catch (e: any) {
       toast.error(e.message);
@@ -104,29 +104,29 @@ export default function AgentChargePage({ onBack }: AgentChargePageProps) {
               <p className="text-amber-200 text-xs font-bold mb-1">رصيد saki الخاص بك</p>
               <div className="flex items-center gap-2">
                 <SakiCoinIcon size={28} />
-                <span className="text-white font-black text-3xl">{sakiBal.toLocaleString()}</span>
+                <span className="text-white font-black text-3xl">{sakiBal.toLocaleString("en-US")}</span>
                 <span className="text-amber-300 text-sm font-bold">SAKI</span>
               </div>
               <p className="text-amber-200/70 text-xs mt-1">
-                = {(sakiBal * SAKI_TO_COINS).toLocaleString()} عملة ذهبية
+                = {(sakiBal * SAKI_TO_COINS).toLocaleString("en-US")} عملة ذهبية
               </p>
             </div>
             <div className="text-right">
               <div className="bg-black/20 rounded-xl px-3 py-2 text-center">
                 <p className="text-amber-300 text-[10px] font-bold">معدل التحويل</p>
                 <p className="text-white font-black text-sm">1 saki</p>
-                <p className="text-amber-200 text-[10px]">= {SAKI_TO_COINS.toLocaleString()} عملة</p>
+                <p className="text-amber-200 text-[10px]">= {SAKI_TO_COINS.toLocaleString("en-US")} عملة</p>
               </div>
             </div>
           </div>
           <div className="grid grid-cols-2 gap-2 mt-3">
             <div className="bg-black/20 rounded-xl px-3 py-2 text-center">
               <p className="text-amber-300 text-[10px] font-bold">اجمالي المضاف</p>
-              <p className="text-white font-bold text-sm">{(wallet?.totalSakiAdded ?? 0).toLocaleString()}</p>
+              <p className="text-white font-bold text-sm">{(wallet?.totalSakiAdded ?? 0).toLocaleString("en-US")}</p>
             </div>
             <div className="bg-black/20 rounded-xl px-3 py-2 text-center">
               <p className="text-amber-300 text-[10px] font-bold">اجمالي المستخدم</p>
-              <p className="text-white font-bold text-sm">{(wallet?.totalSakiUsed ?? 0).toLocaleString()}</p>
+              <p className="text-white font-bold text-sm">{(wallet?.totalSakiUsed ?? 0).toLocaleString("en-US")}</p>
             </div>
           </div>
         </div>
@@ -183,7 +183,7 @@ export default function AgentChargePage({ onBack }: AgentChargePageProps) {
                         />
                         <div className="flex items-center gap-1 mt-0.5">
                           <span className="text-xs">🪙</span>
-                          <span className="text-yellow-400 text-xs font-bold">{(searchUser.goldCoins ?? 0).toLocaleString()}</span>
+                          <span className="text-yellow-400 text-xs font-bold">{(searchUser.goldCoins ?? 0).toLocaleString("en-US")}</span>
                         </div>
                       </div>
                       <span className="text-green-400 text-xs font-bold bg-green-500/20 px-2 py-1 rounded-lg">موجود</span>
@@ -220,7 +220,7 @@ export default function AgentChargePage({ onBack }: AgentChargePageProps) {
                     <span className="text-gray-400 text-xs">ستضاف للمستخدم:</span>
                     <div className="flex items-center gap-1">
                       <span className="text-xs">🪙</span>
-                      <span className="text-amber-400 font-black text-sm">{coinsPreview.toLocaleString()}</span>
+                      <span className="text-amber-400 font-black text-sm">{coinsPreview.toLocaleString("en-US")}</span>
                       <span className="text-gray-400 text-xs">عملة</span>
                     </div>
                   </div>
@@ -228,7 +228,7 @@ export default function AgentChargePage({ onBack }: AgentChargePageProps) {
                     <span className="text-gray-400 text-xs">سيخصم من رصيدك:</span>
                     <div className="flex items-center gap-1">
                       <SakiCoinIcon size={12} />
-                      <span className="text-red-400 font-black text-sm">{Number(sakiAmount).toLocaleString()}</span>
+                      <span className="text-red-400 font-black text-sm">{Number(sakiAmount).toLocaleString("en-US")}</span>
                       <span className="text-gray-400 text-xs">saki</span>
                     </div>
                   </div>
@@ -258,7 +258,7 @@ export default function AgentChargePage({ onBack }: AgentChargePageProps) {
               {loading
                 ? <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
                 : <SakiCoinIcon size={20} />}
-              <span>{loading ? "جارٍ الشحن..." : `شحن ${sakiAmount ? Number(sakiAmount).toLocaleString() : "0"} saki`}</span>
+              <span>{loading ? "جارٍ الشحن..." : `شحن ${sakiAmount ? Number(sakiAmount).toLocaleString("en-US") : "0"} saki`}</span>
             </button>
           </>
         )}
@@ -293,7 +293,7 @@ export default function AgentChargePage({ onBack }: AgentChargePageProps) {
                         <div>
                           <p className="text-white text-sm font-bold">{label}</p>
                           {tx.targetName && <p className="text-gray-400 text-xs">{tx.targetName} #{tx.targetSakiId}</p>}
-                          <p className="text-gray-500 text-[10px]">{new Date(tx.createdAt).toLocaleString("ar")}</p>
+                          <p className="text-gray-500 text-[10px]">{new Date(tx.createdAt).toLocaleString("en-US")}</p>
                           {tx.note && <p className="text-gray-400 text-[10px] mt-0.5">{tx.note}</p>}
                         </div>
                       </div>
@@ -301,12 +301,12 @@ export default function AgentChargePage({ onBack }: AgentChargePageProps) {
                         <div className="flex items-center gap-1 justify-end">
                           <SakiCoinIcon size={14} />
                           <span className="font-black text-sm" style={{ color }}>
-                            {isCharge ? "-" : "+"}{tx.sakiAmount.toLocaleString()}
+                            {isCharge ? "-" : "+"}{tx.sakiAmount.toLocaleString("en-US")}
                           </span>
                         </div>
                         {tx.coinsAmount && (
                           <p className="text-gray-500 text-[10px] text-right">
-                            {tx.coinsAmount.toLocaleString()} 🪙
+                            {tx.coinsAmount.toLocaleString("en-US")} 🪙
                           </p>
                         )}
                       </div>
@@ -360,9 +360,9 @@ export default function AgentChargePage({ onBack }: AgentChargePageProps) {
                     <div className="text-left">
                       <div className="flex items-center gap-1 justify-end">
                         <SakiCoinIcon size={14} />
-                        <span className="text-amber-400 font-black text-sm">{(agent.totalSakiUsed ?? 0).toLocaleString()}</span>
+                        <span className="text-amber-400 font-black text-sm">{(agent.totalSakiUsed ?? 0).toLocaleString("en-US")}</span>
                       </div>
-                      <p className="text-gray-500 text-[10px] text-right">رصيد: {(agent.sakiBalance ?? 0).toLocaleString()}</p>
+                      <p className="text-gray-500 text-[10px] text-right">رصيد: {(agent.sakiBalance ?? 0).toLocaleString("en-US")}</p>
                     </div>
                   </div>
                 ))}

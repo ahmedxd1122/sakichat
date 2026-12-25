@@ -276,7 +276,7 @@ export default function CouplesPage({ onBack, onViewProfile }: CouplesPageProps)
                   <div className="mt-3 flex items-center justify-center gap-2 text-pink-300 text-xs">
                     <span>💕</span>
                     <span>
-                      معاً منذ {new Date(myCouple.startedAt).toLocaleDateString("ar-SA")}
+                      معاً منذ {new Date(myCouple.startedAt).toLocaleDateString("ar-SA-u-nu-latn")}
                     </span>
                   </div>
                 )}

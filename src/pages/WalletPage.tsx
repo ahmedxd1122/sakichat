@@ -117,7 +117,7 @@ export default function WalletPage({ onBack, onOpenAgent, onMessage, onViewProfi
           purchaseToken: transaction.purchaseToken,
           transactionId: transaction.transactionId,
         });
-        toast.success(`🎉 تم شحن ${pkg.coins.toLocaleString()} عملة بنجاح عبر Google Play!`);
+        toast.success(`🎉 تم شحن ${pkg.coins.toLocaleString("en-US")} عملة بنجاح عبر Google Play!`);
       } else {
         throw new Error("لم يتم إرجاع رمز الشراء من Google Play");
       }
@@ -143,7 +143,7 @@ export default function WalletPage({ onBack, onOpenAgent, onMessage, onViewProfi
     if (!agent?.userId) return;
     const pkgInfo = pkg || selectedPackage;
     const msgText = pkgInfo
-      ? `مرحبا ${agent.name}، أريد شراء عملات ذهبية ${pkgInfo.coins.toLocaleString()} عملة (${pkgInfo.productId}) بسعر ${pkgInfo.dollars}$`
+      ? `مرحبا ${agent.name}، أريد شراء عملات ذهبية ${pkgInfo.coins.toLocaleString("en-US")} عملة (${pkgInfo.productId}) بسعر ${pkgInfo.dollars}$`
       : `مرحبا ${agent.name}، أريد شراء عملات ذهبية`;
     setSendingMsg(agent._id);
     try {
@@ -170,7 +170,7 @@ export default function WalletPage({ onBack, onOpenAgent, onMessage, onViewProfi
     setConverting(true);
     try {
       const result = await convertDiamonds({ diamonds: diamondAmount });
-      toast.success(`تم تحويل ${diamondAmount.toLocaleString()} ماسة وحصلت على ${result.coinsReceived.toLocaleString()} عملة ذهبية`);
+      toast.success(`تم تحويل ${diamondAmount.toLocaleString("en-US")} ماسة وحصلت على ${result.coinsReceived.toLocaleString("en-US")} عملة ذهبية`);
       setDiamondAmount(0);
     } catch (e: any) {
       toast.error(e.message || "فشل التحويل");
@@ -182,7 +182,7 @@ export default function WalletPage({ onBack, onOpenAgent, onMessage, onViewProfi
   const handleAgencyConvert = async () => {
     const amount = parseInt(agencyConvertAmount);
     if (!amount || amount <= 0) { toast.error("أدخل كمية صحيحة"); return; }
-    if (amount > agencyPending) { toast.error(`ماس الوكالة غير كافٍ. لديك ${agencyPending.toLocaleString()} ماسة`); return; }
+    if (amount > agencyPending) { toast.error(`ماس الوكالة غير كافٍ. لديك ${agencyPending.toLocaleString("en-US")} ماسة`); return; }
     await confirmAgencyConvert(amount);
   };
 
@@ -192,7 +192,7 @@ export default function WalletPage({ onBack, onOpenAgent, onMessage, onViewProfi
     const amount = requestedAmount ?? parseInt(agencyConvertAmount);
     try {
       const result = await convertAgencyDiamonds({ diamonds: amount });
-      toast.success(`✅ تم تحويل ${amount.toLocaleString()} ماسة وكالة → ${result.coins.toLocaleString()} عملة ذهبية`);
+      toast.success(`✅ تم تحويل ${amount.toLocaleString("en-US")} ماسة وكالة → ${result.coins.toLocaleString("en-US")} عملة ذهبية`);
       setAgencyConvertAmount("");
     } catch (e: any) {
       toast.error(e.message || "فشل التحويل");
@@ -264,7 +264,7 @@ export default function WalletPage({ onBack, onOpenAgent, onMessage, onViewProfi
                 <p className="text-amber-700/70 text-xs font-medium mb-3">رصيدك الحالي</p>
                 <div className="flex items-end gap-3">
                   <GoldCoinIcon size={42} />
-                  <span className="text-amber-800 font-black text-4xl leading-none">{coins.toLocaleString()}</span>
+                  <span className="text-amber-800 font-black text-4xl leading-none">{coins.toLocaleString("en-US")}</span>
                 </div>
                 <p className="text-yellow-700/70 text-xs mt-2">عملات ذهبية</p>
               </div>
@@ -301,7 +301,7 @@ export default function WalletPage({ onBack, onOpenAgent, onMessage, onViewProfi
                   >
                     <div className="w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0" style={{ background: "#fffbeb", border: "1px solid #fde68a" }}><GoldCoinIcon size={30} /></div>
                     <div className="flex-1 text-right">
-                      <p className="text-gray-800 font-black text-base">{pkg.coins.toLocaleString()} عملة</p>
+                      <p className="text-gray-800 font-black text-base">{pkg.coins.toLocaleString("en-US")} عملة</p>
                       <p className="text-yellow-500 text-xs font-bold mt-0.5">{pkg.dollars} $ ({pkg.productId})</p>
                     </div>
                     <div className="px-3.5 py-2 rounded-xl flex-shrink-0" style={{ background: "linear-gradient(135deg, #3b82f6, #1d4ed8)", boxShadow: "0 2px 10px rgba(59,130,246,0.3)" }}>
@@ -357,7 +357,7 @@ export default function WalletPage({ onBack, onOpenAgent, onMessage, onViewProfi
                   <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
                     <path d="M12 2L2 9l10 13L22 9z" fill="#60a5fa" stroke="#3b82f6" strokeWidth="1.2" />
                   </svg>
-                  <span className="text-white font-black text-4xl leading-none">{diamonds.toLocaleString()}</span>
+                  <span className="text-white font-black text-4xl leading-none">{diamonds.toLocaleString("en-US")}</span>
                 </div>
                 <p className="text-blue-200/50 text-xs mt-2">ماسة</p>
               </div>
@@ -383,8 +383,8 @@ export default function WalletPage({ onBack, onOpenAgent, onMessage, onViewProfi
 
               {diamondAmount > 0 && (
                 <div className="flex items-center justify-between rounded-2xl px-4 py-3" style={{ background: "rgba(251,191,36,0.07)", border: "1px solid rgba(251,191,36,0.15)" }}>
-                  <span className="text-blue-400 text-sm font-bold">💎 {diamondAmount.toLocaleString()}</span>
-                  <span className="text-yellow-400 text-sm font-bold">🪙 {coinsFromDiamonds.toLocaleString()} عملة</span>
+                  <span className="text-blue-400 text-sm font-bold">💎 {diamondAmount.toLocaleString("en-US")}</span>
+                  <span className="text-yellow-400 text-sm font-bold">🪙 {coinsFromDiamonds.toLocaleString("en-US")} عملة</span>
                 </div>
               )}
 
@@ -407,7 +407,7 @@ export default function WalletPage({ onBack, onOpenAgent, onMessage, onViewProfi
               <DiamondIcon size={34} />
               <div>
                 <p className="text-pink-400 text-xs font-bold">الماس</p>
-                <p className="text-gray-500 text-[11px]">الرصيد القابل للتحويل: 💎 {agencyPending.toLocaleString()}</p>
+                <p className="text-gray-500 text-[11px]">الرصيد القابل للتحويل: 💎 {agencyPending.toLocaleString("en-US")}</p>
               </div>
             </div>
 
@@ -450,7 +450,7 @@ export default function WalletPage({ onBack, onOpenAgent, onMessage, onViewProfi
               <div className="rounded-2xl p-3 flex items-center justify-between" style={{ background: "rgba(251,191,36,0.1)", border: "1px solid rgba(251,191,36,0.25)" }}>
                 <div>
                   <p className="text-yellow-400 text-xs font-bold">الباقة المحددة</p>
-                  <p className="text-white font-black text-sm">{selectedPackage.coins.toLocaleString()} عملة</p>
+                  <p className="text-white font-black text-sm">{selectedPackage.coins.toLocaleString("en-US")} عملة</p>
                 </div>
                 <span className="text-yellow-400 font-bold text-sm">{selectedPackage.dollars} $</span>
               </div>
@@ -492,7 +492,7 @@ export default function WalletPage({ onBack, onOpenAgent, onMessage, onViewProfi
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-4">
           <div className="w-full max-w-xs rounded-3xl p-5 space-y-4 text-center" style={{ background: "#ffffff", border: "1px solid #bfdbfe", boxShadow: "0 14px 40px rgba(15,23,42,.16)" }}>
             <h3 className="text-gray-800 font-black text-base">تأكيد تحويل الماس</h3>
-            <p className="text-gray-600 text-xs">هل تريد تحويل {diamondAmount.toLocaleString()} ماسة والحصول على {coinsFromDiamonds.toLocaleString()} عملة ذهبية؟</p>
+            <p className="text-gray-600 text-xs">هل تريد تحويل {diamondAmount.toLocaleString("en-US")} ماسة والحصول على {coinsFromDiamonds.toLocaleString("en-US")} عملة ذهبية؟</p>
             <div className="flex gap-2 pt-2">
               <button onClick={() => setShowConfirm(false)} className="flex-1 py-3 rounded-2xl bg-white/10 text-white font-bold text-xs">إلغاء</button>
               <button onClick={confirmConvert} className="flex-1 py-3 rounded-2xl bg-blue-600 text-white font-bold text-xs">تأكيد التحويل</button>

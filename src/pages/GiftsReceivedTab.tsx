@@ -42,7 +42,7 @@ export default function GiftsReceivedTab({ gifts, canViewFull, accentColor }: Pr
     <div className="px-4 py-4">
       <p className="text-xs font-bold mb-3" style={{ color: "#aaa" }}>
         إجمالي الهدايا المستقبَلة:{" "}
-        <span style={{ color: accentColor }}>{total.toLocaleString()}</span>
+        <span style={{ color: accentColor }}>{total.toLocaleString("en-US")}</span>
       </p>
       <div className="grid grid-cols-3 gap-3">
         {gifts.map((gift, i) => (
@@ -57,7 +57,7 @@ export default function GiftsReceivedTab({ gifts, canViewFull, accentColor }: Pr
               <div
                 className="absolute -top-1.5 -left-1.5 min-w-[22px] h-[22px] rounded-full flex items-center justify-center px-1"
                 style={{ background: `linear-gradient(135deg,${accentColor},#ec4899)` }}>
-                <span className="text-white text-[10px] font-black">×{gift.count.toLocaleString()}</span>
+                <span className="text-white text-[10px] font-black">×{gift.count.toLocaleString("en-US")}</span>
               </div>
             </div>
             <p className="text-xs font-bold text-center leading-tight line-clamp-2" style={{ color: "#333" }}>

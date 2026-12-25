@@ -139,7 +139,7 @@ const GiftBubble = memo(function GiftBubble({ m, onAvatarClick }: { m: any; onAv
                 <div className="flex items-center gap-0.5 mt-0.5">
                   <span className="text-[8px]">🪙</span>
                   <span className="text-[8px] font-black" style={{ color: isMaxLuck ? "#ffd700" : isBigLuck ? "#cc00ff" : "#00ff88" }}>
-                    +{winAmount.toLocaleString()}
+                    +{winAmount.toLocaleString("en-US")}
                   </span>
                 </div>
               )}

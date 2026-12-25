@@ -331,7 +331,7 @@ export default function AdminSuperAdminsTab() {
                       <UserAvatar userId={u.userId as Id<"users">} avatarUrl={u.avatarUrl} name={u.name} size={40} />
                       <div className="flex-1 min-w-0">
                         <p className="text-white font-bold text-sm truncate">{u.name}</p>
-                        <p className="text-gray-500 text-xs font-mono">#{u.sakiId} · {(u.goldCoins ?? 0).toLocaleString()} 🪙</p>
+                        <p className="text-gray-500 text-xs font-mono">#{u.sakiId} · {(u.goldCoins ?? 0).toLocaleString("en-US")} 🪙</p>
                         {u.isVip && <span className="text-[9px] text-yellow-400">PRO{u.proLevel ?? u.vipLevel}</span>}
                       </div>
                       <button onClick={() => handleToggle(u.userId, false)} disabled={loading === u.userId}

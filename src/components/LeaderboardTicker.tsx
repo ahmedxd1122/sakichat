@@ -82,7 +82,7 @@ export default function LeaderboardTicker({ onOpen, onUserSelect, onRoomSelect }
             const rank = index + 1;
             const name = mode.key === "rooms" ? item.name : item.name;
             const image = mode.key === "rooms" ? item.coverUrl : item.avatarUrl;
-            const value = item.total != null ? `${Number(item.total).toLocaleString("ar-EG")} ذهبية` : "";
+            const value = item.total != null ? `${Number(item.total).toLocaleString("en-US")} ذهبية` : "";
             return <button key={`${mode.key}-${item.userId ?? item.roomId ?? rank}`} type="button" className="leaderboard-ticker-card" onClick={() => activate(item)} aria-label={`${name} المركز ${rank}`}><Avatar src={image} name={name} rank={rank} /><span className="leader-name">{name || "مجهول"}</span><span className="leader-value">{value}</span></button>;
           })}
         </div>

@@ -52,7 +52,7 @@ export const purchasePro = mutation({
     const cost = PRO_PRICES[args.level] ?? 2000000;
     const currentCoins = profile.goldCoins ?? 0;
     if (currentCoins < cost) {
-      throw new Error(`رصيد العملات غير كافٍ. التكلفة المطلوبة: ${cost.toLocaleString()} عملة`);
+      throw new Error(`رصيد العملات غير كافٍ. التكلفة المطلوبة: ${cost.toLocaleString("en-US")} عملة`);
     }
 
     const expiresAt = Date.now() + 30 * 24 * 60 * 60 * 1000; // 30 days

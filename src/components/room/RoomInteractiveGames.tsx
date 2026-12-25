@@ -197,7 +197,7 @@ export default function RoomInteractiveGames({
                       : { background: "rgba(255,255,255,0.06)", color: "#9ca3af", border: "1px solid rgba(255,255,255,0.08)" }
                     }
                   >
-                    {amt === 0 ? "بدون رهان" : `${amt.toLocaleString()}🪙`}
+                    {amt === 0 ? "بدون رهان" : `${amt.toLocaleString("en-US")}🪙`}
                   </button>
                 ))}
               </div>

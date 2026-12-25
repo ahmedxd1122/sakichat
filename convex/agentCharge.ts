@@ -37,7 +37,7 @@ export const agentChargeUser = mutation({
     if (args.amount <= 0) throw new Error("المبلغ يجب أن يكون أكبر من صفر");
     const myCoins = me.goldCoins ?? 0;
     if (myCoins < args.amount)
-      throw new Error(`رصيدك غير كافٍ. لديك ${myCoins.toLocaleString()} عملة`);
+      throw new Error(`رصيدك غير كافٍ. لديك ${myCoins.toLocaleString("en-US")} عملة`);
     let target = await ctx.db
       .query("profiles")
       .withIndex("by_sakiId", (q) => q.eq("sakiId", args.targetSakiId))
@@ -83,7 +83,7 @@ export const agentChargeUser = mutation({
       userId: target.userId,
       type: "charge",
       title: "تم شحن حسابك",
-      body: `قام الوكيل ${me.name} بشحن ${args.amount.toLocaleString()} عملة ذهبية لحسابك`,
+      body: `قام الوكيل ${me.name} بشحن ${args.amount.toLocaleString("en-US")} عملة ذهبية لحسابك`,
       isRead: false,
       createdAt: Date.now(),
     });

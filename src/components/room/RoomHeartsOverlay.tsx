@@ -102,7 +102,7 @@ const RoomHeartsOverlay = forwardRef<RoomHeartsOverlayRef, { roomId: any; myUser
                 color: "#ff6b9d", fontWeight: 700, fontSize: 12,
                 textShadow: "0 0 8px rgba(255,107,157,0.8)",
               }}>
-                {(heartsCount ?? 0).toLocaleString()}
+                {(heartsCount ?? 0).toLocaleString("en-US")}
               </span>
             </div>
           </div>

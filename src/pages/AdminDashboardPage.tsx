@@ -8,6 +8,7 @@ import UserAvatar from "../components/UserAvatar";
 import AdminExtraTabs from "./AdminExtraTabs";
 import AdminLockModal from "../components/AdminLockModal";
 import { PremiumSakiIdTab } from "./AdminBombSakiIdTabs";
+import AdminWeeklyStarTab from "./AdminWeeklyStarTab";
 import AdminHostAgenciesTab from "./AdminHostAgenciesTab";
 import AdminSuperAdminsTab from "./AdminSuperAdminsTab";
 import AdminDashboardExtra from "./AdminDashboardExtra";
@@ -33,7 +34,7 @@ type Section =
   | "overview" | "users" | "rooms" | "reports" | "coins"
   | "notify" | "agents" | "content" | "ban" | "banners"
   | "sakiid" | "hostAgencies" | "superadmins"
-  | "transfers" | "aristocracy"
+  | "transfers" | "aristocracy" | "weeklyStar" | "families" | "vip" | "games"
   | "security" | "support" | "leaderboard" | "store" | "gifts" | "splashAd" | "contentCreator" | "dailyCheckin" | "sakiWallet" | "sakiIdStyle" | "customBadges" | "appVersion" | "uploadGifts" | "uploadEmoji" | "roles";
 
 const MENU_SECTIONS = [
@@ -44,6 +45,7 @@ const MENU_SECTIONS = [
       { id: "security", label: "سجل الأمان", icon: "🔐", color: "#f97316" },
       { id: "reports", label: "البلاغات", icon: "🚨", color: "#f43f5e" },
       { id: "superadmins", label: "إدارة السوبر أدمن", icon: "🔴", color: "#dc2626" },
+      { id: "contentCreator", label: "صانع محتوى", icon: "🎬", color: "#3b82f6" },
       { id: "dailyCheckin", label: "الدخول اليومي", icon: "📅", color: "#16a34a" },
     ],
   },
@@ -54,7 +56,8 @@ const MENU_SECTIONS = [
     ],
   },
   {
-    title: "العمليات والتحويلات", items: [
+    title: "المالية والتحويلات", items: [
+      { id: "coins", label: "العملات وVIP", icon: "💰", color: "#10b981" },
       { id: "transfers", label: "التحويلات", icon: "💸", color: "#06b6d4" },
       { id: "agents", label: "الوكلاء", icon: "⚡", color: "#84cc16" },
       { id: "sakiWallet", label: "محافظ saki", icon: "💼", color: "#0f766e" },
@@ -67,13 +70,28 @@ const MENU_SECTIONS = [
       { id: "gifts", label: "الهدايا", icon: "🎁", color: "#e879f9" },
       { id: "uploadGifts", label: "رفع هدايا", icon: "🎀", color: "#f43f5e" },
       { id: "uploadEmoji", label: "رفع إيموجي", icon: "😄", color: "#facc15" },
-      { id: "customBadges", label: "الأوسمة المميزة", icon: "🏅", color: "#be185d" },
       { id: "banners", label: "البنرات", icon: "🖼️", color: "#14b8a6" },
       { id: "splashAd", label: "إعلان الشاشة", icon: "📢", color: "#a855f7" },
     ],
   },
   {
+    title: "الألقاب والمستويات", items: [
+      { id: "vip", label: "إدارة VIP", icon: "👑", color: "#fbbf24" },
+      { id: "aristocracy", label: "الاستقراطية", icon: "🏅", color: "#c084fc" },
+      { id: "sakiid", label: "معرف Saki مميز", icon: "🆔", color: "#7c3aed" },
+      { id: "sakiIdStyle", label: "ستايل Saki ID", icon: "🎨", color: "#a855f7" },
+      { id: "customBadges", label: "الأوسمة المخصصة", icon: "🏅", color: "#be185d" },
+    ],
+  },
+  {
+    title: "الفعاليات والألعاب", items: [
+      { id: "games", label: "إدارة الألعاب", icon: "🎮", color: "#22d3ee" },
+      { id: "weeklyStar", label: "نجمة الأسبوع", icon: "⭐", color: "#fbbf24" },
+    ],
+  },
+  {
     title: "المجتمع", items: [
+      { id: "families", label: "العائلات", icon: "👨‍👩‍👧", color: "#f472b6" },
       { id: "hostAgencies", label: "وكالات المضيفين", icon: "🏢", color: "#60a5fa" },
       { id: "support", label: "الدعم الفني", icon: "🎧", color: "#34d399" },
       { id: "notify", label: "الإشعارات", icon: "📢", color: "#fb923c" },
@@ -82,6 +100,7 @@ const MENU_SECTIONS = [
   {
     title: "النظام", items: [
       { id: "appVersion", label: "إدارة التحديثات", icon: "🔄", color: "#a855f7" },
+      { id: "roles", label: "صلاحيات المشرفين", icon: "🛡️", color: "#0ea5e9" },
     ],
   },
 ];
@@ -334,10 +353,14 @@ export default function AdminDashboardPage({ onBack, onOpenBan }: AdminDashboard
         {section === "ban" && hasPermission("ban") && <AdminExtraTabs.BanTab />}
         {section === "banners" && hasPermission("banners") && <AdminExtraTabs.BannersTab />}
         {section === "sakiid" && hasPermission("sakiid") && <PremiumSakiIdTab />}
+        {section === "weeklyStar" && hasPermission("weeklyStar") && <AdminWeeklyStarTab />}
         {section === "hostAgencies" && hasPermission("hostAgencies") && <AdminHostAgenciesTab />}
         {section === "superadmins" && hasPermission("superadmins") && <AdminSuperAdminsTab />}
+        {section === "families" && hasPermission("families") && <AdminDashboardExtra.FamiliesTab />}
         {section === "transfers" && hasPermission("transfers") && <AdminDashboardExtra.TransfersTab />}
+        {section === "vip" && hasPermission("vip") && <AdminDashboardExtra.VipManagementTab />}
         {section === "aristocracy" && hasPermission("aristocracy") && <AdminAristocracyPage onBack={() => setSection("overview")} />}
+        {section === "games" && hasPermission("games") && <AdminDashboardExtra.GamesTab />}
         {section === "security" && hasPermission("security") && <AdminDashboardExtra.SecurityTab />}
         {section === "support" && hasPermission("support") && <AdminDashboardExtra.SupportTab />}
         {section === "leaderboard" && hasPermission("leaderboard") && <AdminDashboardExtra.LeaderboardTab />}
@@ -362,13 +385,13 @@ function OverviewTab({ onOpenBan, onNavigate, hasPermission }: { onOpenBan: () =
   const stats = useQuery(api.admin.getDashboardStats);
   if (!stats) return <LoadingSpinner />;
   const statCards = [
-    { label: "إجمالي المستخدمين", value: stats.totalUsers.toLocaleString(), icon: "👥", color: "#6366f1", sub: `+${stats.newUsersToday} اليوم` },
-    { label: "أعضاء PRO", value: (stats.proUsers ?? 0).toLocaleString(), icon: "✦", color: "#f59e0b", sub: "نشطون" },
-    { label: "إجمالي الغرف", value: stats.totalRooms.toLocaleString(), icon: "🏠", color: "#8b5cf6", sub: `${stats.activeRooms} نشطة` },
-    { label: "هدايا اليوم", value: stats.giftsToday.toLocaleString(), icon: "🎁", color: "#ec4899", sub: `${stats.totalGifts} إجمالي` },
-    { label: "محظورون", value: stats.bannedUsers.toLocaleString(), icon: "🚫", color: "#ef4444", sub: "حظر نشط" },
-    { label: "مستخدمون جدد", value: stats.newUsersWeek.toLocaleString(), icon: "🆕", color: "#10b981", sub: "هذا الأسبوع" },
-    { label: "غرف نشطة", value: stats.activeRooms.toLocaleString(), icon: "🔴", color: "#f87171", sub: "الآن" },
+    { label: "إجمالي المستخدمين", value: stats.totalUsers.toLocaleString("en-US"), icon: "👥", color: "#6366f1", sub: `+${stats.newUsersToday} اليوم` },
+    { label: "أعضاء PRO", value: (stats.proUsers ?? 0).toLocaleString("en-US"), icon: "✦", color: "#f59e0b", sub: "نشطون" },
+    { label: "إجمالي الغرف", value: stats.totalRooms.toLocaleString("en-US"), icon: "🏠", color: "#8b5cf6", sub: `${stats.activeRooms} نشطة` },
+    { label: "هدايا اليوم", value: stats.giftsToday.toLocaleString("en-US"), icon: "🎁", color: "#ec4899", sub: `${stats.totalGifts} إجمالي` },
+    { label: "محظورون", value: stats.bannedUsers.toLocaleString("en-US"), icon: "🚫", color: "#ef4444", sub: "حظر نشط" },
+    { label: "مستخدمون جدد", value: stats.newUsersWeek.toLocaleString("en-US"), icon: "🆕", color: "#10b981", sub: "هذا الأسبوع" },
+    { label: "غرف نشطة", value: stats.activeRooms.toLocaleString("en-US"), icon: "🔴", color: "#f87171", sub: "الآن" },
   ];
   const quickActions = [
     { label: "إدارة المستخدمين", icon: "👥", color: "#6366f1", id: "users", sub: "بحث وتعديل وحظر" },
@@ -386,7 +409,7 @@ function OverviewTab({ onOpenBan, onNavigate, hasPermission }: { onOpenBan: () =
         style={{ background: "rgba(16,185,129,0.08)", border: "1px solid rgba(16,185,129,0.2)" }}>
         <div className="w-2 h-2 rounded-full animate-pulse" style={{ background: "#10b981" }} />
         <span className="text-xs font-bold" style={{ color: "#10b981" }}>مباشر — يتحدث تلقائياً</span>
-        <span className="text-gray-500 text-xs mr-auto">{new Date().toLocaleTimeString("ar")}</span>
+        <span className="text-gray-500 text-xs mr-auto">{new Date().toLocaleTimeString("ar-u-nu-latn")}</span>
       </div>
       <div className="grid grid-cols-2 gap-3">
         {statCards.map(c => <StatCard key={c.label} {...c} />)}
@@ -467,7 +490,7 @@ function UsersTab() {
                   </div>
                   <p className="text-gray-500 text-xs font-mono mt-0.5">
                     <SakiIdDisplay sakiId={u.sakiId} profile={u} fontSize={11} iconSize={13} showCopy={false} />
-                    {" · "}{(u.goldCoins ?? 0).toLocaleString()} 🪙
+                    {" · "}{(u.goldCoins ?? 0).toLocaleString("en-US")} 🪙
                   </p>
                   <p className="text-gray-600 text-[10px]">{u.country} · {u.gender === "male" ? "ذكر" : "أنثى"}</p>
                 </div>
@@ -705,8 +728,8 @@ function CoinsTab() {
     if (!searchProfile) return;
     setLoading(true);
     try {
-      if (mode === "add") { const res = await addCoins({ targetSakiId: sakiId, amount: Number(amount), note: note || undefined }); toast.success(`✅ تم إضافة ${Number(amount).toLocaleString()} عملة لـ ${res.targetName}`); }
-      else if (mode === "deduct") { const res = await deductCoins({ targetSakiId: sakiId, amount: Number(amount), note: note || undefined }); toast.success(`✅ تم خصم ${Number(amount).toLocaleString()} عملة من ${res.targetName}`); }
+      if (mode === "add") { const res = await addCoins({ targetSakiId: sakiId, amount: Number(amount), note: note || undefined }); toast.success(`✅ تم إضافة ${Number(amount).toLocaleString("en-US")} عملة لـ ${res.targetName}`); }
+      else if (mode === "deduct") { const res = await deductCoins({ targetSakiId: sakiId, amount: Number(amount), note: note || undefined }); toast.success(`✅ تم خصم ${Number(amount).toLocaleString("en-US")} عملة من ${res.targetName}`); }
       else { const res = await setVip({ targetSakiId: sakiId, isVip: true, vipLevel: Number(vipLevel), durationDays: Number(vipDays) }); toast.success(`✅ تم تفعيل VIP${vipLevel} لـ ${res.targetName}`); }
       setSakiId(""); setAmount(""); setNote("");
     } catch (e: any) { toast.error(e.message); }
@@ -736,7 +759,7 @@ function CoinsTab() {
           <div>
             <p className="text-white font-bold text-sm">{searchProfile.name}</p>
             <p className="text-gray-400 text-xs">#{searchProfile.sakiId}</p>
-            <p className="text-xs mt-0.5" style={{ color: "#10b981" }}>{(searchProfile.goldCoins ?? 0).toLocaleString()} 🪙 · {(searchProfile.diamonds ?? 0).toLocaleString()} 💎</p>
+            <p className="text-xs mt-0.5" style={{ color: "#10b981" }}>{(searchProfile.goldCoins ?? 0).toLocaleString("en-US")} 🪙 · {(searchProfile.diamonds ?? 0).toLocaleString("en-US")} 💎</p>
           </div>
         </div>
       )}
@@ -863,8 +886,8 @@ function AgentsTab() {
               <UserAvatar userId={a.userId as Id<"users">} avatarUrl={a.avatarUrl} name={a.name} size={44} />
               <div className="flex-1 min-w-0">
                 <p className="text-white font-bold text-sm truncate">{a.name}</p>
-                <p className="text-gray-500 text-xs">#{a.sakiId} · {(a.goldCoins ?? 0).toLocaleString()} 🪙</p>
-                <p className="text-xs mt-0.5" style={{ color: "#84cc16" }}>{a.totalCharges ?? 0} عملية · {(a.totalCoinsCharged ?? 0).toLocaleString()} عملة</p>
+                <p className="text-gray-500 text-xs">#{a.sakiId} · {(a.goldCoins ?? 0).toLocaleString("en-US")} 🪙</p>
+                <p className="text-xs mt-0.5" style={{ color: "#84cc16" }}>{a.totalCharges ?? 0} عملية · {(a.totalCoinsCharged ?? 0).toLocaleString("en-US")} عملة</p>
               </div>
               {!a.isSuperAdmin && (
                 <button onClick={async () => { if (!confirm(`إزالة صلاحية الوكيل من ${a.name}؟`)) return; try { await setAgent({ targetUserId: a.userId as Id<"users">, isAgent: false }); toast.success("تم الإزالة"); } catch (e: any) { toast.error(e.message); } }}

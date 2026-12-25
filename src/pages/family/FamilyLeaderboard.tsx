@@ -38,7 +38,7 @@ export default function FamilyLeaderboard({ allFamilies, myFamily, onBack }: Pro
                   </div>
                   <div className="w-full rounded-t-2xl py-3 text-center" style={{background:"linear-gradient(180deg,rgba(192,192,192,0.2),rgba(192,192,192,0.05))",minHeight:64}}>
                     <p className="text-gray-300 text-[10px] font-bold truncate px-1">{top3[1].name}</p>
-                    <p className="text-gray-400 text-[9px] mt-0.5">{(top3[1].totalDiamonds??0).toLocaleString()} 💎</p>
+                    <p className="text-gray-400 text-[9px] mt-0.5">{(top3[1].totalDiamonds??0).toLocaleString("en-US")} 💎</p>
                     <span className="text-[9px] font-bold" style={{color:getLvl(top3[1].totalDiamonds??0).color}}>{getLvl(top3[1].totalDiamonds??0).emoji} {getLvl(top3[1].totalDiamonds??0).name}</span>
                   </div>
                 </div>
@@ -53,7 +53,7 @@ export default function FamilyLeaderboard({ allFamilies, myFamily, onBack }: Pro
                   </div>
                   <div className="w-full rounded-t-2xl py-3 text-center" style={{background:"linear-gradient(180deg,rgba(251,191,36,0.25),rgba(251,191,36,0.05))",minHeight:80}}>
                     <p className="text-yellow-300 text-[11px] font-black truncate px-1">{top3[0].name}</p>
-                    <p className="text-yellow-400 text-[10px] mt-0.5 font-bold">{(top3[0].totalDiamonds??0).toLocaleString()} 💎</p>
+                    <p className="text-yellow-400 text-[10px] mt-0.5 font-bold">{(top3[0].totalDiamonds??0).toLocaleString("en-US")} 💎</p>
                     <p className="text-yellow-600 text-[9px]">👥 {top3[0].memberCount}</p>
                     <span className="text-[9px] font-bold" style={{color:getLvl(top3[0].totalDiamonds??0).color}}>{getLvl(top3[0].totalDiamonds??0).emoji} {getLvl(top3[0].totalDiamonds??0).name}</span>
                   </div>
@@ -69,7 +69,7 @@ export default function FamilyLeaderboard({ allFamilies, myFamily, onBack }: Pro
                   </div>
                   <div className="w-full rounded-t-2xl py-3 text-center" style={{background:"linear-gradient(180deg,rgba(205,127,50,0.2),rgba(205,127,50,0.05))",minHeight:64}}>
                     <p className="text-orange-300 text-[10px] font-bold truncate px-1">{top3[2].name}</p>
-                    <p className="text-orange-400 text-[9px] mt-0.5">{(top3[2].totalDiamonds??0).toLocaleString()} 💎</p>
+                    <p className="text-orange-400 text-[9px] mt-0.5">{(top3[2].totalDiamonds??0).toLocaleString("en-US")} 💎</p>
                     <span className="text-[9px] font-bold" style={{color:getLvl(top3[2].totalDiamonds??0).color}}>{getLvl(top3[2].totalDiamonds??0).emoji} {getLvl(top3[2].totalDiamonds??0).name}</span>
                   </div>
                 </div>
@@ -94,7 +94,7 @@ export default function FamilyLeaderboard({ allFamilies, myFamily, onBack }: Pro
                     <span className="text-gray-500 text-[10px]">👥 {f.memberCount}</span>
                   </div>
                 </div>
-                <p className="text-purple-400 text-xs font-bold flex-shrink-0">{(f.totalDiamonds??0).toLocaleString()} 💎</p>
+                <p className="text-purple-400 text-xs font-bold flex-shrink-0">{(f.totalDiamonds??0).toLocaleString("en-US")} 💎</p>
               </div>
             );
           })}

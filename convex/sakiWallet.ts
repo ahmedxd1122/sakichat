@@ -87,7 +87,7 @@ export const chargeUserWithSaki = mutation({
 
     const wallet = await getOrCreateWallet(ctx, userId);
     if (wallet.sakiBalance < args.sakiAmount) {
-      throw new Error(`رصيد ساكي غير كافٍ. لديك ${wallet.sakiBalance.toLocaleString()} ساكي`);
+      throw new Error(`رصيد ساكي غير كافٍ. لديك ${wallet.sakiBalance.toLocaleString("en-US")} ساكي`);
     }
 
     let target = await ctx.db
@@ -170,7 +170,7 @@ export const chargeUserWithSaki = mutation({
       userId: target.userId,
       type: "charge",
       title: "تم شحن حسابك",
-      body: `قام الوكيل ${me.name} بشحن ${coinsToAdd.toLocaleString()} عملة ذهبية (${args.sakiAmount} ساكي) لحسابك${args.dollars ? ` بقيمة $${args.dollars}` : ""}`,
+      body: `قام الوكيل ${me.name} بشحن ${coinsToAdd.toLocaleString("en-US")} عملة ذهبية (${args.sakiAmount} ساكي) لحسابك${args.dollars ? ` بقيمة $${args.dollars}` : ""}`,
       isRead: false,
       createdAt: Date.now(),
     });
@@ -285,7 +285,7 @@ export const adminAddSakiBalance = mutation({
       userId: args.targetUserId,
       type: "saki_credit",
       title: "تم اضافة رصيد ساكي",
-      body: `تم اضافة ${args.amount.toLocaleString()} ساكي لمحفظتك من قبل الادارة`,
+      body: `تم اضافة ${args.amount.toLocaleString("en-US")} ساكي لمحفظتك من قبل الادارة`,
       isRead: false,
       createdAt: Date.now(),
     });

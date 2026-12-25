@@ -102,7 +102,7 @@ export const createGame = mutation({
     await ctx.db.insert("roomMessages", {
       roomId: args.roomId,
       userId,
-      content: `🎯 ${typeLabel} جديدة: ${args.question}${args.prize ? ` — الجائزة: ${args.prize.toLocaleString()} عملة 🪙` : ""}`,
+      content: `🎯 ${typeLabel} جديدة: ${args.question}${args.prize ? ` — الجائزة: ${args.prize.toLocaleString("en-US")} عملة 🪙` : ""}`,
       type: "system",
       createdAt: Date.now(),
     });
@@ -192,7 +192,7 @@ export const submitAnswer = mutation({
       await ctx.db.insert("roomMessages", {
         roomId: game.roomId,
         userId,
-        content: `🏆 ${winnerName} أجاب بشكل صحيح!${game.prize ? ` وفاز بـ ${game.prize.toLocaleString()} عملة 🪙` : ""}`,
+        content: `🏆 ${winnerName} أجاب بشكل صحيح!${game.prize ? ` وفاز بـ ${game.prize.toLocaleString("en-US")} عملة 🪙` : ""}`,
         type: "system",
         createdAt: Date.now(),
       });
@@ -309,7 +309,7 @@ export const rollDice = mutation({
     if (args.targetUserId && args.betAmount && args.betAmount > 0) {
       const coins = profile.goldCoins ?? 0;
       if (coins < args.betAmount)
-        throw new Error(`رصيدك غير كافٍ. تحتاج ${args.betAmount.toLocaleString()} عملة`);
+        throw new Error(`رصيدك غير كافٍ. تحتاج ${args.betAmount.toLocaleString("en-US")} عملة`);
 
       const opponentProfile = await ctx.db
         .query("profiles")
@@ -342,7 +342,7 @@ export const rollDice = mutation({
         outcome = "🤝 تعادل!";
       }
 
-      content = `🎲 ${profile.name} (${myRoll}) ضد ${opponentProfile.name} (${opponentRoll}) — ${outcome} — الرهان: ${args.betAmount.toLocaleString()} عملة`;
+      content = `🎲 ${profile.name} (${myRoll}) ضد ${opponentProfile.name} (${opponentRoll}) — ${outcome} — الرهان: ${args.betAmount.toLocaleString("en-US")} عملة`;
     }
 
     await ctx.db.insert("roomMessages", {
@@ -398,7 +398,7 @@ export const playRPS = mutation({
     if (args.targetUserId && args.betAmount && args.betAmount > 0) {
       const coins = profile.goldCoins ?? 0;
       if (coins < args.betAmount)
-        throw new Error(`رصيدك غير كافٍ. تحتاج ${args.betAmount.toLocaleString()} عملة`);
+        throw new Error(`رصيدك غير كافٍ. تحتاج ${args.betAmount.toLocaleString("en-US")} عملة`);
 
       const opponentProfile = await ctx.db
         .query("profiles")
@@ -430,7 +430,7 @@ export const playRPS = mutation({
         outcome = "🤝 تعادل!";
       }
 
-      content = `✊ ${profile.name} (${choiceEmoji[myChoice]}) ضد ${opponentProfile.name} (${choiceEmoji[opponentChoice]}) — ${outcome} — الرهان: ${args.betAmount.toLocaleString()} عملة`;
+      content = `✊ ${profile.name} (${choiceEmoji[myChoice]}) ضد ${opponentProfile.name} (${choiceEmoji[opponentChoice]}) — ${outcome} — الرهان: ${args.betAmount.toLocaleString("en-US")} عملة`;
     } else {
       // ضد الكمبيوتر
       if (wins[myChoice] === cpuChoice) {

@@ -38,7 +38,7 @@ export default function FamilyMyInfo({ myMemInfo, canWithdraw, onBack, onWithdra
               <div className="w-16 h-16 rounded-2xl bg-white/10 backdrop-blur-sm flex items-center justify-center text-4xl border border-white/20">💎</div>
               <div>
                 <p className="text-white/70 text-sm">ماسي الكلي</p>
-                <p className="text-white font-black text-3xl">{myD.toLocaleString()}</p>
+                <p className="text-white font-black text-3xl">{myD.toLocaleString("en-US")}</p>
                 <span className="text-[10px] bg-white/15 text-white/80 px-2 py-0.5 rounded-full font-bold mt-1 inline-block">
                   {role==="owner"?"👑 مالك":role==="admin"?"🛡️ مشرف":"👤 عضو"}
                 </span>
@@ -46,8 +46,8 @@ export default function FamilyMyInfo({ myMemInfo, canWithdraw, onBack, onWithdra
             </div>
             {(role==="owner"||role==="admin") && (
               <div className="grid grid-cols-3 gap-2">
-                <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-3 text-center border border-white/10"><p className="text-xl mb-1">⏱️</p><p className="text-white font-black text-base">{seatH.toLocaleString()}</p><p className="text-white/60 text-[10px]">ساعات المقعد</p></div>
-                <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-3 text-center border border-white/10"><p className="text-xl mb-1">📅</p><p className="text-white font-black text-base">{actD.toLocaleString()}</p><p className="text-white/60 text-[10px]">أيام الفعالية</p></div>
+                <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-3 text-center border border-white/10"><p className="text-xl mb-1">⏱️</p><p className="text-white font-black text-base">{seatH.toLocaleString("en-US")}</p><p className="text-white/60 text-[10px]">ساعات المقعد</p></div>
+                <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-3 text-center border border-white/10"><p className="text-xl mb-1">📅</p><p className="text-white font-black text-base">{actD.toLocaleString("en-US")}</p><p className="text-white/60 text-[10px]">أيام الفعالية</p></div>
                 <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-3 text-center border border-white/10"><p className="text-xl mb-1">🗓️</p><p className="text-white font-black text-base">{daysIn}</p><p className="text-white/60 text-[10px]">يوم في العائلة</p></div>
               </div>
             )}
@@ -82,7 +82,7 @@ export default function FamilyMyInfo({ myMemInfo, canWithdraw, onBack, onWithdra
             {curTVal > 0 ? (
               <div className="mt-3 bg-green-500/15 border border-green-500/25 rounded-xl p-3 flex items-center gap-3"><span className="text-2xl">✅</span><div><p className="text-green-400 font-black text-base">يمكنك سحب ${curTVal}</p><p className="text-gray-500 text-xs">اضغط زر السحب أدناه</p></div></div>
             ) : (
-              <div className="mt-3 bg-white/5 border border-white/10 rounded-xl p-3 flex items-center gap-3"><span className="text-2xl">⏳</span><div><p className="text-gray-400 text-sm font-bold">تحتاج {Math.max(0,120000-myD).toLocaleString()} ماسة إضافية</p><p className="text-gray-600 text-xs">للوصول لأول مستوى سحب (120k)</p></div></div>
+              <div className="mt-3 bg-white/5 border border-white/10 rounded-xl p-3 flex items-center gap-3"><span className="text-2xl">⏳</span><div><p className="text-gray-400 text-sm font-bold">تحتاج {Math.max(0,120000-myD).toLocaleString("en-US")} ماسة إضافية</p><p className="text-gray-600 text-xs">للوصول لأول مستوى سحب (120k)</p></div></div>
             )}
           </div>
         </div>

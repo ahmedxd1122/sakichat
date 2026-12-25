@@ -18,7 +18,7 @@ const durationOptions = [
 function formatCoins(value: number) {
   if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(value % 1_000_000 ? 2 : 0)}M`;
   if (value >= 1_000) return `${(value / 1_000).toFixed(value % 1_000 ? 1 : 0)}K`;
-  return value.toLocaleString();
+  return value.toLocaleString("en-US");
 }
 function rankPrice(rank: any, days: number) { return days === 30 ? rank.price30 : days === 90 ? rank.price90 : rank.price365; }
 
@@ -106,7 +106,7 @@ export default function AristocracyPage({ onBack, onAdminAristocracy }: Aristocr
   const handleClaim = async () => {
     if (busy || !status?.isActive) return;
     setBusy("claim");
-    try { const result = await claimDaily({}); toast.success(`تم استلام ${Number(result.coinsEarned).toLocaleString()} عملة ذهبية`); }
+    try { const result = await claimDaily({}); toast.success(`تم استلام ${Number(result.coinsEarned).toLocaleString("en-US")} عملة ذهبية`); }
     catch (error: any) { toast.error(error?.message || "المكافأة اليومية غير متاحة الآن"); }
     finally { setBusy(null); }
   };

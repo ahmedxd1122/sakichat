@@ -441,7 +441,7 @@ export default function CardBattleGame({ onBack }: Props) {
     try {
       await placeBet({ roundId: currentRound._id, teamKey: tk, amount: selAmt });
       const labels: Record<string, string> = { joker: "الجوكر", batman: "باتمان", draw: "تعادل" };
-      toast.success(`✅ رهنت ${selAmt.toLocaleString()} 🪙 على ${labels[tk]}`);
+      toast.success(`✅ رهنت ${selAmt.toLocaleString("en-US")} 🪙 على ${labels[tk]}`);
     } catch (e: any) {
       toast.error(e.message);
     } finally {

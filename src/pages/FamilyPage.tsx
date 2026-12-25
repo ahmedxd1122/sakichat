@@ -281,8 +281,8 @@ export default function FamilyPage({ onBack }: FamilyPageProps) {
             <div className="grid grid-cols-3 gap-2">
               {[
                 { label: "الأعضاء", value: myFamily.members.length, icon: "👥" },
-                { label: "ماس العائلة", value: (myFamily.totalDiamonds ?? 0).toLocaleString(), icon: "💎" },
-                { label: "أرباحي", value: (myFamily.ownerDiamonds ?? 0).toLocaleString(), icon: "👑" },
+                { label: "ماس العائلة", value: (myFamily.totalDiamonds ?? 0).toLocaleString("en-US"), icon: "💎" },
+                { label: "أرباحي", value: (myFamily.ownerDiamonds ?? 0).toLocaleString("en-US"), icon: "👑" },
               ].map((s) => (
                 <div key={s.label} className="bg-white/5 rounded-2xl p-3 text-center">
                   <p className="text-lg">{s.icon}</p>
@@ -295,11 +295,11 @@ export default function FamilyPage({ onBack }: FamilyPageProps) {
           <div className="bg-purple-500/10 border border-purple-500/20 rounded-2xl px-4 py-3 flex items-center gap-3">
             <span className="text-2xl">💎</span>
             <div className="flex-1">
-              <p className="text-purple-300 font-black text-lg">{(myMemberInfo?.diamonds ?? 0).toLocaleString()}</p>
+              <p className="text-purple-300 font-black text-lg">{(myMemberInfo?.diamonds ?? 0).toLocaleString("en-US")}</p>
               <p className="text-gray-500 text-xs">ماسي الكلي</p>
             </div>
             <div className="text-right">
-              <p className="text-green-400 text-sm font-bold">+{(myFamily.ownerDiamonds ?? 0).toLocaleString()}</p>
+              <p className="text-green-400 text-sm font-bold">+{(myFamily.ownerDiamonds ?? 0).toLocaleString("en-US")}</p>
               <p className="text-gray-600 text-[10px]">من الأعضاء (10%)</p>
             </div>
           </div>
@@ -323,7 +323,7 @@ export default function FamilyPage({ onBack }: FamilyPageProps) {
                   </div>
                   <p className="text-gray-500 text-xs font-mono">#{m.profile?.sakiId}</p>
                 </div>
-                <p className="text-purple-400 text-xs font-bold flex-shrink-0">{(m.diamonds ?? 0).toLocaleString()} 💎</p>
+                <p className="text-purple-400 text-xs font-bold flex-shrink-0">{(m.diamonds ?? 0).toLocaleString("en-US")} 💎</p>
               </div>
             ))}
           </div>
@@ -355,7 +355,7 @@ export default function FamilyPage({ onBack }: FamilyPageProps) {
                 <div>
                   <p className="text-white font-bold">{selectedMember.profile?.name ?? "مجهول"}</p>
                   <p className="text-gray-500 text-xs font-mono">#{selectedMember.profile?.sakiId}</p>
-                  <p className="text-purple-400 text-xs mt-0.5">{(selectedMember.diamonds ?? 0).toLocaleString()} 💎</p>
+                  <p className="text-purple-400 text-xs mt-0.5">{(selectedMember.diamonds ?? 0).toLocaleString("en-US")} 💎</p>
                 </div>
               </div>
               <div className="space-y-2">
@@ -436,19 +436,19 @@ export default function FamilyPage({ onBack }: FamilyPageProps) {
               <div className="grid grid-cols-2 gap-3">
                 <div className="bg-gradient-to-br from-purple-900/40 to-pink-900/40 border border-purple-500/30 rounded-2xl p-4 text-center">
                   <p className="text-3xl mb-1">💎</p>
-                  <p className="text-white font-black text-xl">{(profitReport.totalFamilyDiamonds ?? 0).toLocaleString()}</p>
+                  <p className="text-white font-black text-xl">{(profitReport.totalFamilyDiamonds ?? 0).toLocaleString("en-US")}</p>
                   <p className="text-gray-400 text-xs mt-0.5">إجمالي ماس العائلة</p>
                 </div>
                 <div className="bg-gradient-to-br from-yellow-900/40 to-orange-900/40 border border-yellow-500/30 rounded-2xl p-4 text-center">
                   <p className="text-3xl mb-1">👑</p>
-                  <p className="text-white font-black text-xl">{(profitReport.ownerTotalDiamonds ?? 0).toLocaleString()}</p>
+                  <p className="text-white font-black text-xl">{(profitReport.ownerTotalDiamonds ?? 0).toLocaleString("en-US")}</p>
                   <p className="text-gray-400 text-xs mt-0.5">ماسك الكلي</p>
                 </div>
               </div>
               <div className="bg-green-500/10 border border-green-500/20 rounded-2xl p-4 flex items-center gap-3">
                 <span className="text-2xl">💰</span>
                 <div>
-                  <p className="text-green-400 font-bold text-base">{(profitReport.ownerDiamondsFromMembers ?? 0).toLocaleString()} 💎</p>
+                  <p className="text-green-400 font-bold text-base">{(profitReport.ownerDiamondsFromMembers ?? 0).toLocaleString("en-US")} 💎</p>
                   <p className="text-gray-400 text-xs">أرباحك من الأعضاء (10%)</p>
                 </div>
               </div>
@@ -476,8 +476,8 @@ export default function FamilyPage({ onBack }: FamilyPageProps) {
                       <p className="text-gray-500 text-xs font-mono">#{m.sakiId}</p>
                     </div>
                     <div className="text-right">
-                      <p className="text-purple-400 text-sm font-bold">{m.diamonds.toLocaleString()} 💎</p>
-                      <p className="text-green-400 text-xs">+{m.ownerShare.toLocaleString()} لك</p>
+                      <p className="text-purple-400 text-sm font-bold">{m.diamonds.toLocaleString("en-US")} 💎</p>
+                      <p className="text-green-400 text-xs">+{m.ownerShare.toLocaleString("en-US")} لك</p>
                     </div>
                   </div>
                 ))}
@@ -543,7 +543,7 @@ export default function FamilyPage({ onBack }: FamilyPageProps) {
                 <div className="w-16 h-16 rounded-2xl bg-white/10 backdrop-blur-sm flex items-center justify-center text-4xl border border-white/20">💎</div>
                 <div>
                   <p className="text-white/70 text-sm">ماسي الكلي</p>
-                  <p className="text-white font-black text-3xl">{myDiamonds.toLocaleString()}</p>
+                  <p className="text-white font-black text-3xl">{myDiamonds.toLocaleString("en-US")}</p>
                   <span className="text-[10px] bg-white/15 text-white/80 px-2 py-0.5 rounded-full font-bold mt-1 inline-block">
                     {role === "owner" ? "👑 مالك" : role === "admin" ? "🛡️ مشرف" : "👤 عضو"}
                   </span>
@@ -552,12 +552,12 @@ export default function FamilyPage({ onBack }: FamilyPageProps) {
               <div className="grid grid-cols-3 gap-2">
                 <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-3 text-center border border-white/10">
                   <p className="text-xl mb-1">⏱️</p>
-                  <p className="text-white font-black text-base">{seatHours.toLocaleString()}</p>
+                  <p className="text-white font-black text-base">{seatHours.toLocaleString("en-US")}</p>
                   <p className="text-white/60 text-[10px]">ساعات المقعد</p>
                 </div>
                 <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-3 text-center border border-white/10">
                   <p className="text-xl mb-1">📅</p>
-                  <p className="text-white font-black text-base">{activeDays.toLocaleString()}</p>
+                  <p className="text-white font-black text-base">{activeDays.toLocaleString("en-US")}</p>
                   <p className="text-white/60 text-[10px]">أيام الفعالية</p>
                 </div>
                 <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-3 text-center border border-white/10">
@@ -616,7 +616,7 @@ export default function FamilyPage({ onBack }: FamilyPageProps) {
               ) : (
                 <div className="mt-3 bg-white/5 border border-white/10 rounded-xl p-3 flex items-center gap-3">
                   <span className="text-2xl">⏳</span>
-                  <div><p className="text-gray-400 text-sm font-bold">تحتاج {Math.max(0, 120000 - myDiamonds).toLocaleString()} ماسة إضافية</p><p className="text-gray-600 text-xs">للوصول لأول مستوى سحب (120k)</p></div>
+                  <div><p className="text-gray-400 text-sm font-bold">تحتاج {Math.max(0, 120000 - myDiamonds).toLocaleString("en-US")} ماسة إضافية</p><p className="text-gray-600 text-xs">للوصول لأول مستوى سحب (120k)</p></div>
                 </div>
               )}
             </div>
@@ -696,8 +696,8 @@ export default function FamilyPage({ onBack }: FamilyPageProps) {
               <div className="grid grid-cols-3 gap-2 mt-4">
                 {[
                   { label: "الأعضاء", value: myFamily.members.length, icon: "👥" },
-                  { label: "ماس العائلة", value: (myFamily.totalDiamonds ?? 0).toLocaleString(), icon: "💎" },
-                  { label: "ماسي", value: (myFamily.myDiamonds ?? 0).toLocaleString(), icon: "✨" },
+                  { label: "ماس العائلة", value: (myFamily.totalDiamonds ?? 0).toLocaleString("en-US"), icon: "💎" },
+                  { label: "ماسي", value: (myFamily.myDiamonds ?? 0).toLocaleString("en-US"), icon: "✨" },
                 ].map((s) => (
                   <div key={s.label} className="bg-white/15 backdrop-blur-sm rounded-2xl p-2.5 text-center">
                     <p className="text-base">{s.icon}</p>
@@ -764,7 +764,7 @@ export default function FamilyPage({ onBack }: FamilyPageProps) {
                       </div>
                     </div>
                     <p className="text-white text-[10px] font-bold truncate max-w-[56px] text-center">{m.profile?.name ?? "؟"}</p>
-                    <p className="text-purple-400 text-[10px] font-bold">{(m.diamonds??0).toLocaleString()} 💎</p>
+                    <p className="text-purple-400 text-[10px] font-bold">{(m.diamonds??0).toLocaleString("en-US")} 💎</p>
                   </div>
                 ))}
                 {topReceivers.length === 0 && <p className="text-gray-500 text-xs py-4">لا توجد بيانات بعد</p>}
@@ -794,7 +794,7 @@ export default function FamilyPage({ onBack }: FamilyPageProps) {
                       <p className="text-gray-500 text-xs font-mono">#{member.profile?.sakiId}</p>
                     </div>
                     <div className="text-left flex-shrink-0">
-                      <p className="text-purple-400 text-xs font-bold">{(member.diamonds??0).toLocaleString()}</p>
+                      <p className="text-purple-400 text-xs font-bold">{(member.diamonds??0).toLocaleString("en-US")}</p>
                       <p className="text-gray-600 text-[10px]">💎</p>
                     </div>
                   </div>
@@ -825,7 +825,7 @@ export default function FamilyPage({ onBack }: FamilyPageProps) {
                 <div>
                   <p className="text-white font-bold">{selectedMember.profile?.name ?? "مجهول"}</p>
                   <p className="text-gray-500 text-xs font-mono">#{selectedMember.profile?.sakiId}</p>
-                  <p className="text-purple-400 text-xs mt-0.5">{(selectedMember.diamonds??0).toLocaleString()} 💎</p>
+                  <p className="text-purple-400 text-xs mt-0.5">{(selectedMember.diamonds??0).toLocaleString("en-US")} 💎</p>
                 </div>
               </div>
               <div className="space-y-2">
@@ -938,7 +938,7 @@ export default function FamilyPage({ onBack }: FamilyPageProps) {
                     <div className="flex items-center gap-2 mt-0.5 flex-wrap">
                       <span className="text-gray-500 text-xs font-mono">#{family.aginsId}</span>
                       <span className="text-gray-500 text-xs">👥 {family.memberCount}</span>
-                      <span className="text-gray-500 text-xs">💎 {(family.totalDiamonds??0).toLocaleString()}</span>
+                      <span className="text-gray-500 text-xs">💎 {(family.totalDiamonds??0).toLocaleString("en-US")}</span>
                     </div>
                   </div>
                   {!myFamily && (

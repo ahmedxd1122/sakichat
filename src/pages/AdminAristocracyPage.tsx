@@ -643,10 +643,10 @@ export default function AdminAristocracyPage({ onBack }: AdminAristocracyPagePro
             {[
               { label: "الاسم", val: name || rank.nameAr },
               { label: "المستوى", val: `${rank.level}` },
-              { label: "سعر 30 يوم", val: `${Number(price30 || rank.price30).toLocaleString()} 🪙` },
-              { label: "سعر 90 يوم", val: `${Number(price90 || rank.price90).toLocaleString()} 🪙` },
-              { label: "سعر 365 يوم", val: `${Number(price365 || rank.price365).toLocaleString()} 🪙` },
-              { label: "مكافأة يومية", val: `${Number(dailyCoins || rank.dailyCoins).toLocaleString()} 🪙` },
+              { label: "سعر 30 يوم", val: `${Number(price30 || rank.price30).toLocaleString("en-US")} 🪙` },
+              { label: "سعر 90 يوم", val: `${Number(price90 || rank.price90).toLocaleString("en-US")} 🪙` },
+              { label: "سعر 365 يوم", val: `${Number(price365 || rank.price365).toLocaleString("en-US")} 🪙` },
+              { label: "مكافأة يومية", val: `${Number(dailyCoins || rank.dailyCoins).toLocaleString("en-US")} 🪙` },
               { label: "عدد المميزات", val: `${features.length} ميزة` },
               { label: "نوع التأثير", val: entryEffectType.toUpperCase() },
             ].map((item) => (

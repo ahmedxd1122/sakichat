@@ -127,7 +127,7 @@ export const claimAmbassadorReward = mutation({
       userId,
       type: "ambassador",
       title: "🌟 مبروك! أصبحت سفير ساكي",
-      body: `حصلت على ${REFERRAL_BONUS_COINS.toLocaleString()} عملة ذهبية + لقب سفير ساكي + إطار حصري`,
+      body: `حصلت على ${REFERRAL_BONUS_COINS.toLocaleString("en-US")} عملة ذهبية + لقب سفير ساكي + إطار حصري`,
       isRead: false,
       createdAt: Date.now(),
     });
@@ -254,7 +254,7 @@ export const addReferralChargeEarning = mutation({
       userId: referredProfile.referredByUserId!,
       type: "referral_earning",
       title: "💰 أرباح دعوة",
-      body: `حصلت على ${earning.toLocaleString()} عملة ذهبية (30%) من شحن ${referredProfile.name}`,
+      body: `حصلت على ${earning.toLocaleString("en-US")} عملة ذهبية (30%) من شحن ${referredProfile.name}`,
       isRead: false,
       createdAt: Date.now(),
     });

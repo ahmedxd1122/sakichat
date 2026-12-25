@@ -113,7 +113,7 @@ function CSUsersTab() {
                   </div>
                   <p className="text-gray-500 text-xs font-mono mt-0.5">
                     <SakiIdDisplay sakiId={u.sakiId} profile={u} fontSize={11} iconSize={13} showCopy={false} />
-                    {" · "}{(u.goldCoins ?? 0).toLocaleString()} 🪙
+                    {" · "}{(u.goldCoins ?? 0).toLocaleString("en-US")} 🪙
                   </p>
                   <p className="text-gray-600 text-[10px]">{u.country} · {u.gender === "male" ? "ذكر" : "أنثى"}</p>
                 </div>
@@ -124,7 +124,7 @@ function CSUsersTab() {
                   </div>
                   <div className="text-[10px] px-2 py-1 rounded-lg font-bold"
                     style={{ background: "rgba(255,255,255,0.05)", color: "#9ca3af" }}>
-                    💎 {(u.diamonds ?? 0).toLocaleString()}
+                    💎 {(u.diamonds ?? 0).toLocaleString("en-US")}
                   </div>
                 </div>
               </div>

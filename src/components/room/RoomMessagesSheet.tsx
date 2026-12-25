@@ -21,7 +21,7 @@ function formatTime(timestamp: number): string {
   if (minutes < 60) return `${minutes}د`;
   if (hours < 24) return `${hours}س`;
   if (days < 7) return `${days}ي`;
-  return new Date(timestamp).toLocaleDateString("ar-SA", { month: "short", day: "numeric" });
+  return new Date(timestamp).toLocaleDateString("ar-SA-u-nu-latn", { month: "short", day: "numeric" });
 }
 
 export default function RoomMessagesSheet({ onClose, onOpenChat }: RoomMessagesSheetProps) {
