@@ -1,12 +1,18 @@
 import { useAuthActions } from "@convex-dev/auth/react";
 import { Capacitor } from "@capacitor/core";
-import { useState, useRef, useEffect } from "react";
+import { GoogleSignIn } from "@capawesome/capacitor-google-sign-in";
+import { useState, useRef } from "react";
 import { toast } from "../lib/toast";
 import { useMutation } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import { ARAB_COUNTRIES } from "../data/countries";
 import { useR2Upload } from "../lib/r2Upload";
 import { useDeviceFingerprint } from "../hooks/useDeviceFingerprint";
+
+// Public OAuth Web client ID; the matching Android OAuth client must use
+// applicationId co.sakilive2 and the SHA-1 of the APK signing certificate.
+const GOOGLE_WEB_CLIENT_ID = "350633444251-rqjf6t8hc06cgt18ttjd6meejmsa2epu.apps.googleusercontent.com";
+let googleNativeInitialized = false;
 
 // ── Privacy Policy Page ──
 function PolicyPage({ type, onClose }: { type: "privacy" | "terms"; onClose: () => void }) {
@@ -388,14 +394,32 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [policyPage, setPolicyPage] = useState<"privacy" | "terms" | null>(null);
+  const googleLoginInProgressRef = useRef(false);
 
   const handleGoogleLogin = async () => {
+    // React state updates are asynchronous. This synchronous ref prevents two
+    // fast taps from starting two independent Google browser flows.
+    if (googleLoginInProgressRef.current) return;
+    googleLoginInProgressRef.current = true;
     setSubmitting(true);
     try {
-      // Use Convex Auth's supported OAuth client flow. On Android the
-      // callback opens the app through the co.sakilive2 deep link.
-      const redirectTo = "co.sakilive2://callback";
-      await signIn("google", { redirectTo });
+      if (Capacitor.getPlatform() === "android") {
+        // Credential Manager displays Google's account chooser over the app;
+        // no Chrome tab or OAuth deep-link round-trip is started.
+        if (!googleNativeInitialized) {
+          await GoogleSignIn.initialize({ clientId: GOOGLE_WEB_CLIENT_ID });
+          googleNativeInitialized = true;
+        }
+        const result = await GoogleSignIn.signIn();
+        if (!result.idToken) throw new Error("Google Native did not return an ID token");
+        const credentials = new FormData();
+        credentials.set("idToken", result.idToken);
+        await signIn("googleNative", credentials);
+      } else {
+        // Keep the web flow on the current GitHub Pages subpath.
+        const redirectTo = `${window.location.origin}${window.location.pathname}${window.location.search}`;
+        await signIn("google", { redirectTo });
+      }
     } catch (err: any) {
       const message = String(err?.message ?? "");
       const errorCode = String(err?.code ?? err?.errorCode ?? "").trim();
@@ -416,8 +440,17 @@ export default function LoginPage() {
               ? "لم تكتمل تهيئة Google Play Services."
               : "تعذّر تسجيل الدخول عبر Google.";
         const diagnostic = message && !message.includes("Google Sign-In failed") ? ` ${message.slice(0, 120)}` : "";
+        if (Capacitor.getPlatform() === "android") {
+          const rawDetails = message || errorCode || String(err?.name ?? "Unknown native Google Sign-In error");
+          const safeDetails = rawDetails
+            .replace(/(access_token|id_token|refresh_token|client_secret|authorization_code)=([^&\s]+)/gi, "$1=[REDACTED]")
+            .replace(/Bearer\s+[A-Za-z0-9._~+/=-]+/gi, "Bearer [REDACTED]")
+            .slice(0, 1200);
+          window.alert(`تفاصيل خطأ تسجيل Google:\n\n${safeDetails}`);
+        }
         toast.error(`${nativeHint} [${providerCode}]${diagnostic}`);
       }
+      googleLoginInProgressRef.current = false;
       setSubmitting(false);
     }
   };

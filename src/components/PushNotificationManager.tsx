@@ -28,6 +28,13 @@ export default function PushNotificationManager() {
 
   useEffect(() => {
     if (!myProfile) return;
+    // Native FCM requires android/app/google-services.json so FirebaseApp is
+    // initialized by the Google Services Gradle plugin. Without it, the
+    // native plugin throws an uncaught RuntimeException and can terminate the app.
+    if (Capacitor.isNativePlatform() && import.meta.env.VITE_NATIVE_FCM_CONFIGURED !== "true") {
+      console.warn("Native push registration skipped: Firebase Android config is not installed.");
+      return;
+    }
     if (!notificationsEnabled) {
       const token = localStorage.getItem("saki:fcm-token");
       if (token) void removeFcmToken({ token }).catch(() => {}).finally(() => localStorage.removeItem("saki:fcm-token"));
