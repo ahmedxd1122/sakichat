@@ -168,7 +168,7 @@ export default function NewUserWelcomePopup({ onClose }: NewUserWelcomePopupProp
           <div className="mb-3 flex items-center justify-between">
             <div>
               <p className="text-[10px] font-black tracking-[.18em] text-cyan-600">SAKI WELCOME</p>
-              <h2 className="mt-1 text-xl font-black text-slate-900">مرحباً بك في ملتقانا</h2>
+              <h2 className="mt-1 text-xl font-black text-slate-900">مرحباً بك في saki</h2>
             </div>
             <button onClick={handleClose} className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-500" aria-label="إغلاق">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="m7 7 10 10M17 7 7 17" strokeLinecap="round" /></svg>

@@ -78,7 +78,7 @@ export default function ForceUpdateScreen({
           >
             <img
               src="https://j.top4top.io/p_37559m1p51.jpg"
-              alt="ملتقانا"
+              alt="saki"
               className="w-20 h-20 rounded-2xl object-cover"
             />
           </div>

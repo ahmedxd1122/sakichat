@@ -222,10 +222,10 @@ export default function MomentsPage({ setCurrentPage, onUserSelect }: { setCurre
   };
 
   const shareMoment = async (moment: any) => {
-    const shareText = moment.content?.trim() || "لحظة جميلة من ملتقانا";
+    const shareText = moment.content?.trim() || "لحظة جميلة من saki";
     try {
       if (navigator.share) {
-        await navigator.share({ title: "لحظة من ملتقانا", text: shareText });
+        await navigator.share({ title: "لحظة من saki", text: shareText });
       } else if (navigator.clipboard) {
         await navigator.clipboard.writeText(shareText);
         toast.success("تم نسخ نص المنشور");

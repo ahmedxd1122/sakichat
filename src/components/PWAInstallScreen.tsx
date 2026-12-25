@@ -116,7 +116,7 @@ export default function PWAInstallScreen() {
           />
           <img
             src={APP_ICON}
-            alt="ملتقانا"
+            alt="saki"
             style={{
               width: "110px",
               height: "110px",
@@ -139,7 +139,7 @@ export default function PWAInstallScreen() {
               lineHeight: 1,
             }}
           >
-            ملتقانا
+            saki
           </h1>
           <div className="flex items-center gap-2" style={{ color: "rgba(196,148,255,0.8)" }}>
             <span className="text-xs font-semibold tracking-widest">تواصل</span>

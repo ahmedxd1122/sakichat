@@ -127,7 +127,7 @@ export default function SplashScreen({ onDone }: SplashScreenProps) {
           {/* Icon image */}
           <img
             src={APP_ICON}
-            alt="ملتقانا"
+            alt="saki"
             className="relative shadow-2xl"
             style={{
               width: "100px",
@@ -159,7 +159,7 @@ export default function SplashScreen({ onDone }: SplashScreenProps) {
               lineHeight: 1,
             }}
           >
-            ملتقانا
+            saki
           </h1>
           <div
             className="flex items-center gap-2"

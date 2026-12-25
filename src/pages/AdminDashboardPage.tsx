@@ -57,7 +57,7 @@ const MENU_SECTIONS = [
     title: "العمليات والتحويلات", items: [
       { id: "transfers", label: "التحويلات", icon: "💸", color: "#06b6d4" },
       { id: "agents", label: "الوكلاء", icon: "⚡", color: "#84cc16" },
-      { id: "sakiWallet", label: "محافظ ملتقانا", icon: "💼", color: "#0f766e" },
+      { id: "sakiWallet", label: "محافظ saki", icon: "💼", color: "#0f766e" },
     ],
   },
   {

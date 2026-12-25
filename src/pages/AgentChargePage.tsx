@@ -53,9 +53,9 @@ export default function AgentChargePage({ onBack }: AgentChargePageProps) {
 
   const handleCharge = async () => {
     if (!sakiId.trim()) { toast.error("ادخل SAKI ID"); return; }
-    if (!sakiAmount || Number(sakiAmount) <= 0) { toast.error("ادخل كمية ملتقانا صحيحة"); return; }
+    if (!sakiAmount || Number(sakiAmount) <= 0) { toast.error("ادخل كمية saki صحيحة"); return; }
     if (!searchUser) { toast.error("المستخدم غير موجود"); return; }
-    if (Number(sakiAmount) > sakiBal) { toast.error(`رصيد ملتقانا غير كافٍ. لديك ${sakiBal} ملتقانا`); return; }
+    if (Number(sakiAmount) > sakiBal) { toast.error(`رصيد saki غير كافٍ. لديك ${sakiBal} saki`); return; }
     setLoading(true);
     try {
       const result = await chargeUser({
@@ -86,7 +86,7 @@ export default function AgentChargePage({ onBack }: AgentChargePageProps) {
           </button>
           <div className="flex items-center gap-2">
             <SakiCoinIcon size={22} />
-            <h2 className="text-white font-black text-lg">محفظة ملتقانا</h2>
+            <h2 className="text-white font-black text-lg">محفظة saki</h2>
             <AgentChargeBadge size="xs" showLabel={false} />
           </div>
           <div className="w-9" />
@@ -101,7 +101,7 @@ export default function AgentChargePage({ onBack }: AgentChargePageProps) {
             style={{ background: "#fde68a" }} />
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-amber-200 text-xs font-bold mb-1">رصيد ملتقانا الخاص بك</p>
+              <p className="text-amber-200 text-xs font-bold mb-1">رصيد saki الخاص بك</p>
               <div className="flex items-center gap-2">
                 <SakiCoinIcon size={28} />
                 <span className="text-white font-black text-3xl">{sakiBal.toLocaleString()}</span>
@@ -114,7 +114,7 @@ export default function AgentChargePage({ onBack }: AgentChargePageProps) {
             <div className="text-right">
               <div className="bg-black/20 rounded-xl px-3 py-2 text-center">
                 <p className="text-amber-300 text-[10px] font-bold">معدل التحويل</p>
-                <p className="text-white font-black text-sm">1 ملتقانا</p>
+                <p className="text-white font-black text-sm">1 saki</p>
                 <p className="text-amber-200 text-[10px]">= {SAKI_TO_COINS.toLocaleString()} عملة</p>
               </div>
             </div>
@@ -197,20 +197,20 @@ export default function AgentChargePage({ onBack }: AgentChargePageProps) {
 
             <div className="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-3">
               <h3 className="text-white font-bold text-sm flex items-center gap-2">
-                <SakiCoinIcon size={16} /> كمية ملتقانا للشحن
+                <SakiCoinIcon size={16} /> كمية saki للشحن
               </h3>
               <input
                 type="number"
                 value={sakiAmount}
                 onChange={(e) => setSakiAmount(e.target.value)}
-                placeholder="عدد وحدات ملتقانا..."
+                placeholder="عدد وحدات saki..."
                 className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-amber-500"
               />
               <div className="grid grid-cols-4 gap-2">
                 {[1, 5, 10, 50].map((v) => (
                   <button key={v} onClick={() => setSakiAmount(String(v))}
                     className={`py-2 rounded-xl text-xs font-bold border transition-all ${sakiAmount === String(v) ? "bg-amber-500/20 border-amber-500/50 text-amber-300" : "bg-white/5 border-white/10 text-gray-400"}`}>
-                    {v} ملتقانا
+                    {v} saki
                   </button>
                 ))}
               </div>
@@ -229,11 +229,11 @@ export default function AgentChargePage({ onBack }: AgentChargePageProps) {
                     <div className="flex items-center gap-1">
                       <SakiCoinIcon size={12} />
                       <span className="text-red-400 font-black text-sm">{Number(sakiAmount).toLocaleString()}</span>
-                      <span className="text-gray-400 text-xs">ملتقانا</span>
+                      <span className="text-gray-400 text-xs">saki</span>
                     </div>
                   </div>
                   {Number(sakiAmount) > sakiBal && (
-                    <p className="text-red-400 text-xs mt-1 font-bold">رصيد ملتقانا غير كافٍ!</p>
+                    <p className="text-red-400 text-xs mt-1 font-bold">رصيد saki غير كافٍ!</p>
                   )}
                 </div>
               )}
@@ -258,7 +258,7 @@ export default function AgentChargePage({ onBack }: AgentChargePageProps) {
               {loading
                 ? <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
                 : <SakiCoinIcon size={20} />}
-              <span>{loading ? "جارٍ الشحن..." : `شحن ${sakiAmount ? Number(sakiAmount).toLocaleString() : "0"} ملتقانا`}</span>
+              <span>{loading ? "جارٍ الشحن..." : `شحن ${sakiAmount ? Number(sakiAmount).toLocaleString() : "0"} saki`}</span>
             </button>
           </>
         )}

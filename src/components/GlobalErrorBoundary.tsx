@@ -30,7 +30,7 @@ export default class GlobalErrorBoundary extends React.Component<Props, State> {
   private copyDiagnostics = async () => {
     const error = this.state.error;
     const report = JSON.stringify({
-      app: "ملتقانا",
+      app: "saki",
       at: new Date().toISOString(),
       message: error?.message,
       stack: error?.stack,

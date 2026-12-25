@@ -232,7 +232,7 @@ export default function MePage({
           </button>
           <h2 className="profile-name"><ProfileName profile={profile} proLevel={proLevel} isPro={isPro} vipLevel={vipLevel} isVip={isVip} myVipInfo={myVipInfo} aristocracyActive={aristocracyActive} aristocracyLevel={aristocracyLevel} aristocracyDbName={aristocracyDbLevel?.name} /></h2>
           {(isVip || isPro) && <div className="mt-1 flex items-center justify-center gap-1.5">{isVip && <VipTitle level={vipLevel} vipConfig={myVipInfo?.config} size="sm" />}{isPro && <ProTitle level={proLevel} size="sm" />}</div>}
-          <button type="button" onClick={copySakiId} className="id-pill item-press" aria-label="نسخ معرف ملتقانا">
+          <button type="button" onClick={copySakiId} className="id-pill item-press" aria-label="نسخ معرف saki">
             <LineIcon name="copy" className="w-3.5 h-3.5" />
             <span>ID: {profile.sakiId ?? "—"}</span>
             <span className="id-flag">{profile.country === "PS" ? "🇵🇸" : "🌐"}</span>

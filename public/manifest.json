@@ -1,6 +1,6 @@
 {
-  "name": "ملتقانا - غرف الدردشة الصوتية",
-  "short_name": "ملتقانا",
+  "name": "saki - غرف الدردشة الصوتية",
+  "short_name": "saki",
   "description": "تواصل وترفيه ومجتمع في غرف الدردشة الصوتية العربية",
   "start_url": "/?source=pwa",
   "scope": "/",
@@ -52,7 +52,7 @@
       "sizes": "1200x630",
       "type": "image/png",
       "form_factor": "wide",
-      "label": "ملتقانا - الشاشة الرئيسية"
+      "label": "saki - الشاشة الرئيسية"
     }
   ],
   "shortcuts": [

@@ -20,7 +20,7 @@ export const ALL_PERMISSIONS = [
   { id: "coins", label: "العملات والـ VIP", icon: "💰", color: "#10b981" },
   { id: "transfers", label: "التحويلات", icon: "💸", color: "#06b6d4" },
   { id: "agents", label: "الوكلاء", icon: "⚡", color: "#84cc16" },
-  { id: "sakiWallet", label: "محافظ ملتقانا", icon: "🪙", color: "#f59e0b" },
+  { id: "sakiWallet", label: "محافظ saki", icon: "🪙", color: "#f59e0b" },
   { id: "content", label: "المحتوى", icon: "🎬", color: "#ec4899" },
   { id: "store", label: "المتجر", icon: "🛍️", color: "#f59e0b" },
   { id: "gifts", label: "الهدايا", icon: "🎁", color: "#e879f9" },

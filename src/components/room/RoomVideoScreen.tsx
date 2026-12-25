@@ -37,7 +37,7 @@ function registerMediaSession(title: string) {
     if ("mediaSession" in navigator) {
       navigator.mediaSession.metadata = new MediaMetadata({
         title,
-        artist: "ملتـقانا",
+        artist: "saki",
         album: "غرفة مباشرة",
       });
       // Override pause/stop actions to prevent OS from killing audio
