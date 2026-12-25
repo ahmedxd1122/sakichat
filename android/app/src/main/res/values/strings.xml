@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Saki</string>
-    <string name="title_activity_main">Saki</string>
+    <string name="app_name">saki</string>
+    <string name="title_activity_main">saki</string>
     <string name="package_name">co.sakilive2</string>
     <string name="custom_url_scheme">co.sakilive2</string>
 </resources>

@@ -1,9 +1,9 @@
 {
   "appId": "co.sakilive2",
-  "appName": "Saki",
+  "appName": "saki",
   "webDir": "dist",
   "bundledWebRuntime": false,
   "android": {
-    "webContentsDebuggingEnabled": true
+    "webContentsDebugEnabled": true
   }
 }
