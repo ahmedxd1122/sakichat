@@ -5,6 +5,8 @@ import { Capacitor } from "@capacitor/core";
 import { App as CapacitorApp } from "@capacitor/app";
 import { useState, useCallback, useEffect } from "react";
 import { toast } from "../lib/toast";
+import { useLang } from "../hooks/useLang";
+import LanguagePage from "./LanguagePage";
 
 interface SettingsPageProps {
   onBack: () => void;
@@ -77,6 +79,7 @@ function SettingsGroup({ children }: { children: React.ReactNode }) {
 export default function SettingsPage({ onBack }: SettingsPageProps) {
   const loggedInUser = useQuery(api.auth.loggedInUser);
   const profile = useQuery(api.profiles.getMyProfile);
+  const { lang } = useLang();
   // لا نستدعي الدالة الجديدة قبل نشرها على Convex حتى لا يحوّل غيابها خطأ إعدادات إلى ErrorBoundary.
   // ستُفعّل تلقائيًا بعد نشر chatBlocks:listMyBlockedUsers في بيئة الإنتاج.
   const blockedUsers = useQuery(api.chatBlocks.listMyBlockedUsers, "skip");
@@ -101,6 +104,7 @@ export default function SettingsPage({ onBack }: SettingsPageProps) {
   const [updateStatus, setUpdateStatus] = useState<UpdateStatus>("idle");
   const [waitingWorker, setWaitingWorker] = useState<ServiceWorker | null>(null);
   const [showBlocked, setShowBlocked] = useState(false);
+  const [showLanguagePage, setShowLanguagePage] = useState(false);
   const [batterySaver, setBatterySaver] = useState(() => localStorage.getItem("saki:batterySaver") === "1");
   const [notificationsEnabled, setNotificationsEnabled] = useState(() => localStorage.getItem("saki:notifications") !== "0");
   const [networkStatus, setNetworkStatus] = useState("لم يتم الفحص");
@@ -288,8 +292,12 @@ export default function SettingsPage({ onBack }: SettingsPageProps) {
     : updateStatus === "checking"
       ? "جارٍ الفحص..."
       : updateStatus === "updating"
-        ? "جارٍ التحديث..."
-        : "البحث عن تحديث";
+      ? "جارٍ التحديث..."
+      : "البحث عن تحديث";
+
+  if (showLanguagePage) {
+    return <LanguagePage onBack={() => setShowLanguagePage(false)} />;
+  }
 
   return (
     <div className="settings-page min-h-full w-full overflow-y-auto" dir="rtl">
@@ -303,6 +311,11 @@ export default function SettingsPage({ onBack }: SettingsPageProps) {
 
         <main className="settings-content">
           <SettingsGroup>
+            <SettingsRow
+              label={lang === "en" ? "Language" : "اللغة"}
+              value={lang === "en" ? "English" : "العربية"}
+              onClick={() => setShowLanguagePage(true)}
+            />
             <SettingsRow label="حسابي" onClick={() => setShowAccount((value) => !value)}>
               <ArrowIcon direction={showAccount ? "left" : "right"} />
             </SettingsRow>

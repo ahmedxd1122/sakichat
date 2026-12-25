@@ -15,7 +15,7 @@ import { toast } from "../lib/toast";
 
 type IconName =
   | "wallet" | "tasks" | "heart" | "store" | "level" | "vip" | "gem" | "badge"
-  | "invite" | "charge" | "host" | "dashboard" | "globe" | "settings";
+  | "invite" | "charge" | "host" | "dashboard" | "settings";
 
 interface MePageProps {
   setCurrentPage: (p: Page) => void;
@@ -52,7 +52,6 @@ function LineIcon({ name, className = "w-5 h-5" }: { name: IconName | "copy" | "
     charge: <><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M2 10h20M6 15h4" /></>,
     host: <><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V10Z" /><path d="M9 21v-7h6v7" /><circle cx="12" cy="9" r="2" /></>,
     dashboard: <><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /></>,
-    globe: <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></>,
     settings: <><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5v.2h-4v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1-2.8-2.8.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3v-4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1 2.8-2.8.1.1a1.7 1.7 0 0 0 1.8.3 1.7 1.7 0 0 0 1-1.5V3h4v.2a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1 2.8 2.8-.1.1a1.7 1.7 0 0 0-.3 1.8 1.7 1.7 0 0 0 1.5 1h.2v4h-.2a1.7 1.7 0 0 0-1.5 1Z" /></>,
     copy: <><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M15 9V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h4" /></>,
     check: <path d="m5 12 4 4L19 6" />,
@@ -133,11 +132,10 @@ export default function MePage({
   const cpHome = useQuery(api.cpHome.getCpHome, profile ? { userId: profile.userId } : "skip");
   const superAdminAssets = useQuery(api.superAdmin.getSuperAdminAssets);
   const myVipInfo = useQuery(api.vip.getMyVipInfo);
-  const { lang, isRtl, changeLang } = useLang();
+  const { lang, isRtl } = useLang();
   const [showBadges, setShowBadges] = useState(false);
   const [showInvite, setShowInvite] = useState(false);
   const [showFollowers, setShowFollowers] = useState<"followers" | "following" | "visitors" | null>(null);
-  const [showLanguageModal, setShowLanguageModal] = useState(false);
   const [toastText, setToastText] = useState<string | null>(null);
 
   const isPro = Boolean(profile?.isPro && (profile.proExpiresAt ?? 0) > Date.now());
@@ -190,13 +188,6 @@ export default function MePage({
     window.setTimeout(() => setToastText(null), 2000);
   };
 
-  const selectLanguage = (next: "ar" | "en") => {
-    changeLang(next);
-    setShowLanguageModal(false);
-    setToastText(next === "ar" ? "تم تغيير اللغة إلى العربية" : "Language changed to English");
-    window.setTimeout(() => setToastText(null), 2000);
-  };
-
   if (showBadges) return <BadgePage badges={badges} onBack={() => setShowBadges(false)} />;
   if (showInvite) return <InvitePage onBack={() => setShowInvite(false)} />;
   if (showFollowers) return <FollowersPage initialTab={showFollowers} onBack={() => setShowFollowers(null)} onViewProfile={() => { setShowFollowers(null); onOpenProfile(); }} />;
@@ -212,7 +203,6 @@ export default function MePage({
   if (isAgent || isSuperAdmin) menuItems.push({ icon: "charge", label: lang === "en" ? "Charge Agency" : "وكالة شحن", action: onOpenAgent, iconClass: "menu-teal" });
   menuItems.push({ icon: "host", label: lang === "en" ? "Host Agency" : "وكالة مضيفين", action: onOpenFamily, iconClass: "menu-blue" });
   if (isSuperAdmin || isCustomerService) menuItems.push({ icon: "dashboard", label: lang === "en" ? "Control Panel" : "لوحة التحكم", action: () => onOpenAdminDashboard?.(), iconClass: "menu-orange" });
-  menuItems.push({ icon: "globe", label: lang === "en" ? "Language" : "اللغة", action: () => setShowLanguageModal(true), iconClass: "menu-teal", value: lang === "en" ? "English" : "العربية" });
   menuItems.push({ icon: "settings", label: lang === "en" ? "Settings" : "الإعدادات", action: onOpenSettings, iconClass: "menu-slate" });
 
   return (
@@ -288,16 +278,6 @@ export default function MePage({
 
         <p className="me-version">{lang === "en" ? "Version 2.0.0" : "الإصدار 2.0.0"}</p>
       </main>
-
-      {showLanguageModal && (
-        <div className="language-overlay" onClick={() => setShowLanguageModal(false)}>
-          <div className="language-sheet" onClick={(event) => event.stopPropagation()}>
-            <div className="language-heading"><h3>{lang === "en" ? "Choose language" : "اختر اللغة"}</h3><button type="button" onClick={() => setShowLanguageModal(false)}><LineIcon name="x" className="w-5 h-5" /></button></div>
-            <button type="button" className={`language-option ${lang === "ar" ? "language-active" : ""}`} onClick={() => selectLanguage("ar")}><span>العربية</span>{lang === "ar" && <LineIcon name="check" className="w-5 h-5 text-teal-600" />}</button>
-            <button type="button" className={`language-option ${lang === "en" ? "language-active" : ""}`} onClick={() => selectLanguage("en")}><span>English</span>{lang === "en" && <LineIcon name="check" className="w-5 h-5 text-teal-600" />}</button>
-          </div>
-        </div>
-      )}
 
       {toastText && <div className="me-toast"><LineIcon name="check" className="w-4 h-4 text-teal-400" /><span>{toastText}</span></div>}
 
@@ -390,13 +370,6 @@ export default function MePage({
         .me-version { margin: 0; color: #cbd5e1; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; text-align: center; }
         .me-loading { display: flex; min-height: 100%; align-items: center; justify-content: center; background: linear-gradient(180deg,#d3f9f2,#f8fafc); }
         .loading-ring { width: 34px; height: 34px; border: 3px solid rgba(20,184,166,.18); border-top-color: #14b8a6; border-radius: 999px; animation: me-spin .8s linear infinite; }
-        .language-overlay { position: fixed; inset: 0; z-index: 80; display: flex; align-items: flex-end; justify-content: center; background: rgba(15,23,42,.4); backdrop-filter: blur(3px); }
-        .language-sheet { width: 100%; max-width: 430px; display: flex; flex-direction: column; gap: 8px; padding: 24px; border-radius: 24px 24px 0 0; background: #fff; box-shadow: 0 -8px 24px rgba(15,23,42,.12); }
-        .language-heading { display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid #f1f5f9; color: #1e293b; }
-        .language-heading h3 { font-size: 15px; font-weight: 700; }
-        .language-heading button { border: 0; background: transparent; color: #94a3b8; }
-        .language-option { display: flex; align-items: center; justify-content: space-between; padding: 12px; border: 1px solid #f1f5f9; border-radius: 12px; background: #fff; color: #475569; font-family: inherit; font-size: 13px; font-weight: 600; }
-        .language-active { border-color: #99f6e4; background: #f0fdfa; color: #115e59; }
         .me-toast { position: fixed; top: 72px; left: 50%; z-index: 100; display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; background: rgba(15,23,42,.92); color: #fff; font-size: 11px; box-shadow: 0 8px 20px rgba(15,23,42,.18); transform: translateX(-50%); }
         @keyframes me-spin { to { transform: rotate(360deg); } }
         @media (prefers-reduced-motion: reduce) { .item-press, .menu-item { transition: none; } }
