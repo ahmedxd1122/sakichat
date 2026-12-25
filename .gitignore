@@ -29,6 +29,7 @@ package-lock.json
 # Local secrets and sensitive delivery artifacts
 .env
 .env.*
+!.env.production
 !.env.example
 *.pem
 *.key
