@@ -34,4 +34,5 @@ package-lock.json
 *.key
 *.jks
 *.keystore
+**/key.properties
 src/components/2026-08-14_05-49-49_213046_774.txt
