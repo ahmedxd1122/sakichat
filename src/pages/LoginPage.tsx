@@ -13,6 +13,27 @@ import { useDeviceFingerprint } from "../hooks/useDeviceFingerprint";
 // applicationId co.sakilive2 and the SHA-1 of the APK signing certificate.
 const GOOGLE_WEB_CLIENT_ID = "350633444251-rqjf6t8hc06cgt18ttjd6meejmsa2epu.apps.googleusercontent.com";
 let googleNativeInitialized = false;
+const GOOGLE_DIAGNOSTICS_ENABLED = import.meta.env.DEV || import.meta.env.VITE_GOOGLE_AUTH_DIAGNOSTICS === "true";
+
+type GoogleDiagnostic = {
+  kind: "progress" | "error" | "cancelled" | "success";
+  stage: string;
+  code?: string;
+  message?: string;
+};
+
+function getSafeGoogleError(error: any): { code: string; message: string } {
+  const code = String(error?.code ?? error?.errorCode ?? error?.cause?.code ?? "UNKNOWN").trim().slice(0, 100);
+  const rawMessage = typeof error === "string"
+    ? error
+    : String(error?.message ?? error?.cause?.message ?? error?.error?.message ?? "لم يعِد مزود تسجيل الدخول رسالة خطأ.");
+  const message = rawMessage
+    .replace(/(\b(?:access_token|id_token|refresh_token|client_secret|authorization_code)\b\s*[=:]\s*)("[^"]*"|'[^']*'|[^\s,&}]+)/gi, "$1[REDACTED]")
+    .replace(/Bearer\s+[A-Za-z0-9._~+/=-]+/gi, "Bearer [REDACTED]")
+    .replace(/\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, "[JWT REDACTED]")
+    .slice(0, 700);
+  return { code: code || "UNKNOWN", message };
+}
 
 // ── Privacy Policy Page ──
 function PolicyPage({ type, onClose }: { type: "privacy" | "terms"; onClose: () => void }) {
@@ -326,10 +347,12 @@ function AndroidOnlyLogin({
   submitting,
   onGoogleLogin,
   onPolicy,
+  diagnostic,
 }: {
   submitting: boolean;
   onGoogleLogin: () => void;
   onPolicy: (type: "privacy" | "terms") => void;
+  diagnostic: GoogleDiagnostic | null;
 }) {
   const loginBackground = "https://i.top4top.io/p_3881bvk7t0.png";
   const appIcon = `${import.meta.env.BASE_URL}saki-icon.png`;
@@ -375,6 +398,30 @@ function AndroidOnlyLogin({
           {submitting ? "جارٍ فتح Google..." : "تسجيل الدخول عبر Google"}
         </button>
 
+        {diagnostic && (
+          <div
+            role={diagnostic.kind === "error" ? "alert" : "status"}
+            className="mt-4 w-full rounded-xl p-3 text-right"
+            dir="rtl"
+            style={{
+              color: "#fff",
+              background: diagnostic.kind === "error" ? "rgba(127,29,29,0.94)" : "rgba(15,23,42,0.88)",
+              border: `1px solid ${diagnostic.kind === "error" ? "rgba(248,113,113,0.85)" : "rgba(255,255,255,0.24)"}`,
+              fontSize: 12,
+              lineHeight: 1.55,
+            }}
+          >
+            <div className="font-black mb-1">تشخيص تسجيل Google</div>
+            <div>المرحلة: {diagnostic.stage}</div>
+            {diagnostic.code && <div dir="ltr" className="text-left break-all">Code: {diagnostic.code}</div>}
+            {diagnostic.message && (
+              <div dir="ltr" className="mt-1 text-left break-words select-text" style={{ userSelect: "text" }}>
+                {diagnostic.message}
+              </div>
+            )}
+          </div>
+        )}
+
         <p className="mt-8 text-[11px] leading-relaxed" style={{ color: "rgba(255,255,255,0.68)" }}>
           بمتابعة الدخول، فإنك توافق على{" "}
           <button type="button" onClick={() => onPolicy("terms")} className="underline" style={{ color: "#ffe07a" }}>شروط الاستخدام</button>
@@ -394,6 +441,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [policyPage, setPolicyPage] = useState<"privacy" | "terms" | null>(null);
+  const [googleDiagnostic, setGoogleDiagnostic] = useState<GoogleDiagnostic | null>(null);
   const googleLoginInProgressRef = useRef(false);
 
   const handleGoogleLogin = async () => {
@@ -402,54 +450,66 @@ export default function LoginPage() {
     if (googleLoginInProgressRef.current) return;
     googleLoginInProgressRef.current = true;
     setSubmitting(true);
+    setGoogleDiagnostic({ kind: "progress", stage: "بدء تسجيل الدخول" });
     try {
       if (Capacitor.getPlatform() === "android") {
         // Credential Manager displays Google's account chooser over the app;
         // no Chrome tab or OAuth deep-link round-trip is started.
         if (!googleNativeInitialized) {
+          setGoogleDiagnostic({ kind: "progress", stage: "تهيئة Google Sign-In" });
           await GoogleSignIn.initialize({ clientId: GOOGLE_WEB_CLIENT_ID });
           googleNativeInitialized = true;
         }
+        setGoogleDiagnostic({ kind: "progress", stage: "بانتظار اختيار الحساب من Google" });
         const result = await GoogleSignIn.signIn();
         if (!result.idToken) throw new Error("Google Native did not return an ID token");
+        setGoogleDiagnostic({ kind: "progress", stage: "تم اختيار الحساب؛ يجري إرسال رمز الهوية للتحقق في Convex" });
         const credentials = new FormData();
         credentials.set("idToken", result.idToken);
         await signIn("googleNative", credentials);
+        setGoogleDiagnostic({ kind: "success", stage: "اكتمل طلب تسجيل الدخول؛ بانتظار تحديث الجلسة" });
       } else {
         // Keep the web flow on the current GitHub Pages subpath.
         const redirectTo = `${window.location.origin}${window.location.pathname}${window.location.search}`;
         await signIn("google", { redirectTo });
       }
     } catch (err: any) {
-      const message = String(err?.message ?? "");
-      const errorCode = String(err?.code ?? err?.errorCode ?? "").trim();
+      const safeError = getSafeGoogleError(err);
+      const message = safeError.message;
+      const errorCode = safeError.code;
       const lowerMessage = message.toLowerCase();
       const cancelled = lowerMessage.includes("cancel") || errorCode === "SIGN_IN_CANCELED";
+      if (Capacitor.getPlatform() === "android") {
+        setGoogleDiagnostic({
+          kind: cancelled ? "cancelled" : "error",
+          stage: cancelled ? "أُلغي اختيار حساب Google" : "فشل تسجيل الدخول",
+          code: errorCode,
+          message,
+        });
+      }
       if (!cancelled) {
-        // Never log tokens or credentials; only log the provider code and safe message.
+        // Never log tokens or credentials; only log a sanitized error code/message.
         console.error("Google OAuth failed", {
           code: errorCode || "UNKNOWN",
           message: message.slice(0, 240),
         });
         const providerCode = errorCode || (lowerMessage.includes("developer") ? "DEVELOPER_ERROR" : "UNKNOWN");
-        const nativeHint = message.includes("ID token")
-          ? "لم يُرجع Google Play رمز هوية صالحًا."
-          : message.includes("ID token verification") || message.includes("server client ID")
-            ? "تعذر التحقق من رمز Google على خادم Convex."
-            : message.includes("not ready")
-              ? "لم تكتمل تهيئة Google Play Services."
-              : "تعذّر تسجيل الدخول عبر Google.";
-        const diagnostic = message && !message.includes("Google Sign-In failed") ? ` ${message.slice(0, 120)}` : "";
+        const nativeHint = lowerMessage.includes("verification") || lowerMessage.includes("claims are invalid")
+          ? "رفض خادم Convex التحقق من رمز Google."
+          : lowerMessage.includes("server client id")
+            ? "معرّف عميل Google غير مضبوط على الخادم."
+            : lowerMessage.includes("did not return an id token")
+              ? "لم يُرجع Google رمز هوية."
+              : lowerMessage.includes("not ready")
+                ? "لم تكتمل تهيئة Google Play Services."
+                : "تعذّر تسجيل الدخول عبر Google.";
+        const diagnostic = message && !message.includes("Google Sign-In failed") ? ` ${message.slice(0, 180)}` : "";
         if (Capacitor.getPlatform() === "android") {
-          const rawDetails = message || errorCode || String(err?.name ?? "Unknown native Google Sign-In error");
-          const safeDetails = rawDetails
-            .replace(/(access_token|id_token|refresh_token|client_secret|authorization_code)=([^&\s]+)/gi, "$1=[REDACTED]")
-            .replace(/Bearer\s+[A-Za-z0-9._~+/=-]+/gi, "Bearer [REDACTED]")
-            .slice(0, 1200);
-          window.alert(`تفاصيل خطأ تسجيل Google:\n\n${safeDetails}`);
+          window.alert(`تفاصيل خطأ تسجيل Google:\n\nالرمز: ${errorCode}\nالرسالة: ${message || "لا توجد رسالة مفصلة"}`);
         }
         toast.error(`${nativeHint} [${providerCode}]${diagnostic}`);
       }
+    } finally {
       googleLoginInProgressRef.current = false;
       setSubmitting(false);
     }
@@ -482,7 +542,7 @@ export default function LoginPage() {
   }
 
   if (Capacitor.getPlatform() === "android") {
-    return <AndroidOnlyLogin submitting={submitting} onGoogleLogin={handleGoogleLogin} onPolicy={setPolicyPage} />;
+    return <AndroidOnlyLogin submitting={submitting} onGoogleLogin={handleGoogleLogin} onPolicy={setPolicyPage} diagnostic={GOOGLE_DIAGNOSTICS_ENABLED ? googleDiagnostic : null} />;
   }
 
   return (
