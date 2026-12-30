@@ -2,7 +2,7 @@
 import { useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import { AristocracyName } from "../components/AristocracyBadge";
-import { VipName, VipTitle, ProTitle } from "../components/VipBadge";
+import { ProTitle } from "../components/VipBadge";
 import UserAvatar from "../components/UserAvatar";
 import { Page } from "../App";
 import { useState } from "react";
@@ -14,7 +14,7 @@ import { useLang } from "../hooks/useLang";
 import { toast } from "../lib/toast";
 
 type IconName =
-  | "wallet" | "tasks" | "heart" | "store" | "level" | "vip" | "gem" | "badge"
+  | "wallet" | "tasks" | "heart" | "store" | "level" | "gem" | "badge"
   | "invite" | "charge" | "host" | "dashboard" | "settings";
 
 interface MePageProps {
@@ -45,7 +45,6 @@ function LineIcon({ name, className = "w-5 h-5" }: { name: IconName | "copy" | "
     heart: <><path d="M20.8 8.8c0 5.2-8.8 10.2-8.8 10.2S3.2 14 3.2 8.8A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z" /><path d="M7.5 10.5h2l1-2 1.5 4 1-2h2" /></>,
     store: <><path d="M4 8h16l-1 13H5L4 8Z" /><path d="M6 8 7 3h10l1 5" /><path d="M9 12a3 3 0 0 0 6 0" /></>,
     level: <><circle cx="12" cy="8" r="5" /><path d="m8 12-2 9 6-3 6 3-2-9" /><path d="m12 5 .8 1.6 1.8.3-1.3 1.2.3 1.8-1.6-.8-1.6.8.3-1.8-1.3-1.2 1.8-.3L12 5Z" /></>,
-    vip: <><path d="m3 7 4 10 5-12 5 12 4-10" /><path d="M5 21h14" /></>,
     gem: <><path d="m12 2 9 8-9 12L3 10l9-8Z" /><path d="m3 10 9 3 9-3M12 2v11" /></>,
     badge: <><path d="M12 3 15 6l4-.2-.2 4 3 3-3 3 .2 4-4-.2-3 3-3-3-4 .2.2-4-3-3 3-3L5 6l4 .2 3-3Z" /><path d="m9 13 2 2 4-4" /></>,
     invite: <><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M19 8v6M22 11h-6" /></>,
@@ -62,33 +61,30 @@ function LineIcon({ name, className = "w-5 h-5" }: { name: IconName | "copy" | "
   return <svg {...common}>{icons[name]}</svg>;
 }
 
-function ProfileName({ profile, proLevel, isPro, vipLevel, isVip, myVipInfo, aristocracyActive, aristocracyLevel, aristocracyDbName }: any) {
+function ProfileName({ profile, aristocracyActive, aristocracyLevel, aristocracyDbName }: any) {
   if (aristocracyActive) return <AristocracyName level={aristocracyLevel} className="text-xl" dbName={aristocracyDbName}>{profile.name}</AristocracyName>;
-  if (isPro) return <VipName name={profile.name} level={proLevel} membership="pro" />;
-  if (isVip) return <VipName name={profile.name} level={vipLevel} vipConfig={myVipInfo?.config} />;
-  return <span style={{ color: "#1a1a2e" }}>{profile.name || "مستخدم"}</span>;
+  return <span>{profile.name || "مستخدم"}</span>;
 }
 
-function StatsRow({ followingCount, followersCount, isVip, vipLevel, isSuperAdmin, onFollowing, onFollowers, onVisitors, lang }: any) {
-  const canSeeVisitors = isSuperAdmin || (isVip && vipLevel >= 4);
-  const visitorsCount = useQuery(api.socialLists.getMyVisitorsCount, canSeeVisitors ? {} : "skip") ?? 0;
+function StatsRow({ followingCount, followersCount, isAdmin, onFollowing, onFollowers, onVisitors, lang }: any) {
+  const visitorsCount = useQuery(api.socialLists.getMyVisitorsCount, isAdmin ? {} : "skip") ?? 0;
   const items = [
-    { label: lang === "en" ? "Visitors" : "من زارني", value: canSeeVisitors ? formatNumber(visitorsCount) : "VIP4", onClick: onVisitors, locked: !canSeeVisitors },
-    { label: lang === "en" ? "Following" : "متابعة", value: formatNumber(followingCount), onClick: onFollowing },
-    { label: lang === "en" ? "Fans" : "متابعين", value: formatNumber(followersCount), onClick: onFollowers },
+    { label: lang === "en" ? "Following" : "أتابع", value: formatNumber(followingCount), onClick: onFollowing },
+    { label: lang === "en" ? "Followers" : "المتابعون", value: formatNumber(followersCount), onClick: onFollowers },
+    ...(isAdmin ? [{ label: lang === "en" ? "Visitors" : "الزوار", value: formatNumber(visitorsCount), onClick: onVisitors }] : []),
   ];
   return (
-    <div className="profile-stats">
+    <section className="profile-stats" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }} aria-label={lang === "en" ? "Social statistics" : "الإحصائيات الاجتماعية"}>
       {items.map((item, index) => (
-        <div key={item.label} className="contents">
-          {index > 0 && <div className="stats-divider" />}
+        <div key={item.label} className="stats-cell">
+          {index > 0 && <span className="stats-divider" aria-hidden="true" />}
           <button type="button" className="stat-button item-press" onClick={item.onClick}>
-            <span className={item.locked ? "visitor-lock" : "stat-number"}>{item.value}</span>
+            <span className="stat-number">{item.value}</span>
             <span className="stat-label">{item.label}</span>
           </button>
         </div>
       ))}
-    </div>
+    </section>
   );
 }
 
@@ -97,7 +93,7 @@ function BadgePage({ badges, onBack }: { badges: any[]; onBack: () => void }) {
     <div className="fixed inset-0 z-[250] flex flex-col bg-soft-gradient" dir="rtl">
       <header className="glass-header h-14 flex items-center gap-3 px-4 border-b border-slate-200/50">
         <button type="button" onClick={onBack} className="p-2 text-slate-600 item-press" aria-label="رجوع"><LineIcon name="chevron-right" /></button>
-        <div><h2 className="font-bold text-slate-800">الشارة</h2><p className="text-[10px] text-slate-400">{badges.length} وسام مكتسب</p></div>
+        <div><h2 className="font-bold text-slate-800">الشارات</h2><p className="text-[10px] text-slate-400">{badges.length} وسام مكتسب</p></div>
       </header>
       <div className="flex-1 overflow-y-auto p-4">
         {badges.length === 0 ? <div className="text-center py-20 text-slate-500 font-bold">لا توجد أوسمة بعد</div> : <div className="grid grid-cols-3 gap-3">{badges.map((badge: any) => <BadgeCard key={badge.id} badge={badge} size="md" />)}</div>}
@@ -122,16 +118,14 @@ function MenuItem({ icon, label, action, iconClass, value, badge, isNew }: { ico
 }
 
 export default function MePage({
-  setCurrentPage, onOpenProfile, onOpenWallet, onOpenStore, onOpenPro, onOpenVip,
+  setCurrentPage, onOpenProfile, onOpenWallet, onOpenStore, onOpenPro,
   onOpenFamily, onOpenAgent, onOpenSettings, onOpenEdit, onOpenLevel,
-  onOpenVipFeatures, onOpenProSettings, onOpenBan, onOpenAdminDashboard, onOpenAristocracy, onOpenCpHome,
+  onOpenAdminDashboard, onOpenAristocracy, onOpenCpHome,
 }: MePageProps) {
   const profile = useQuery(api.profiles.getMyProfile);
   const myRoom = useQuery(api.rooms.getMyRoom);
   const familyInfo = useQuery(api.families.getFamilyByUserId, profile ? { userId: profile.userId } : "skip");
   const cpHome = useQuery(api.cpHome.getCpHome, profile ? { userId: profile.userId } : "skip");
-  const superAdminAssets = useQuery(api.superAdmin.getSuperAdminAssets);
-  const myVipInfo = useQuery(api.vip.getMyVipInfo);
   const { lang, isRtl } = useLang();
   const [showBadges, setShowBadges] = useState(false);
   const [showInvite, setShowInvite] = useState(false);
@@ -140,23 +134,18 @@ export default function MePage({
 
   const isPro = Boolean(profile?.isPro && (profile.proExpiresAt ?? 0) > Date.now());
   const proLevel = profile?.proLevel ?? (isPro ? 1 : 0);
-  const isVip = Boolean(profile?.isVip && (!profile.vipExpiresAt || profile.vipExpiresAt > Date.now()));
-  const vipLevel = profile?.vipLevel ?? (isVip ? 1 : 0);
   const isSuperAdmin = Boolean(profile?.isSuperAdmin);
   const isAgent = Boolean(profile?.isAgent);
+  const isCustomerService = Boolean(profile?.isCustomerService);
   const wealthLevel = profile?.wealthLevel ?? 0;
   const charismaLevel = profile?.charismaLevel ?? 0;
   const aristocracyLevel = profile?.aristocracyLevel ?? 0;
   const aristocracyActive = aristocracyLevel > 0 && (profile?.aristocracyExpiresAt ?? 0) > Date.now();
   const aristocracyDbLevel = useQuery(api.aristocracyAdmin.getAristocracyConfigForUser, profile && aristocracyActive ? { level: aristocracyLevel } : "skip");
-  const displayLevel = Math.max(wealthLevel, charismaLevel, 1);
 
-  if (!profile) {
-    return <div className="me-loading"><div className="loading-ring" /></div>;
-  }
+  if (!profile) return <div className="me-loading"><div className="loading-ring" /></div>;
 
-  const isCustomerService = Boolean(profile.isCustomerService);
-  // بيت الحب مدخل عام في صفحة «أنا»؛ تُعرض بيانات CP عند توفرها وتبقى البطاقة قابلة للفتح للجميع.
+  // بيت الحب مدخل عام في صفحة «أنا»؛ تُعرض بياناته عند توفرها وتبقى البطاقة متاحة للجميع.
   const hasActiveCp = true;
   const cpTotalGifts = Math.max(0, Number(cpHome?.totalGiftsReceived ?? 0));
   const cpLevel = Math.min(5, Math.max(1, Number(cpHome?.level ?? 1)));
@@ -166,9 +155,10 @@ export default function MePage({
     ? 100
     : Math.min(100, Math.max(0, ((cpTotalGifts - cpCurrentThreshold) / Math.max(1, cpNextThreshold - cpCurrentThreshold)) * 100));
   const cpRemaining = cpNextThreshold == null ? 0 : Math.max(0, cpNextThreshold - cpTotalGifts);
-
   const badges = buildBadges({
-    isVip, vipLevel, vipConfig: myVipInfo?.config, isPro, proLevel, isSuperAdmin, isAgent, isActive: profile.isActive,
+    // إخفاء شارات VIP في صفحة «أنا» فقط مع الإبقاء على بيانات النظام كما هي.
+    isVip: false, vipLevel: 0, vipConfig: undefined,
+    isPro, proLevel, isSuperAdmin, isAgent, isActive: profile.isActive,
     wealthLevel, charismaLevel,
     familyInfo: familyInfo ? { name: familyInfo.name, role: familyInfo.role } : null,
     isRoomOwner: Boolean(myRoom),
@@ -181,9 +171,9 @@ export default function MePage({
     const value = String(profile.sakiId ?? "");
     try {
       await navigator.clipboard.writeText(value);
-      setToastText("تم نسخ المعرف بنجاح!");
+      setToastText(lang === "en" ? "ID copied successfully" : "تم نسخ المعرف بنجاح!");
     } catch {
-      toast.success("تم نسخ المعرف بنجاح!");
+      toast.success(lang === "en" ? "ID copied successfully" : "تم نسخ المعرف بنجاح!");
     }
     window.setTimeout(() => setToastText(null), 2000);
   };
@@ -193,81 +183,104 @@ export default function MePage({
   if (showFollowers) return <FollowersPage initialTab={showFollowers} onBack={() => setShowFollowers(null)} onViewProfile={() => { setShowFollowers(null); onOpenProfile(); }} />;
 
   const menuItems: Array<{ icon: IconName; label: string; action: () => void; iconClass: string; value?: string; badge?: string; isNew?: boolean }> = [
-    { icon: "vip", label: "PRO SAKI", action: onOpenPro, iconClass: "menu-amber", value: isPro ? `PRO ${proLevel}` : "ترقية الآن" },
-    { icon: "vip", label: lang === "en" ? "VIP Membership" : "عضوية VIP", action: () => (onOpenVip ?? onOpenVipFeatures ?? (() => {}))(), iconClass: "menu-amber", value: isVip ? `VIP ${profile.vipLevel ?? 1}` : (lang === "en" ? "Explore" : "استكشف المزايا") },
-    { icon: "gem", label: lang === "en" ? "Aristocracy" : "الأرستقراطية", action: () => onOpenAristocracy?.(), iconClass: "menu-indigo" },
-    { icon: "badge", label: lang === "en" ? "Badge" : "الشارة", action: () => setShowBadges(true), iconClass: "menu-purple" },
-    { icon: "invite", label: lang === "en" ? "Invite Friend" : "دعوة صديق", action: () => setShowInvite(true), iconClass: "menu-rose", isNew: true },
+    { icon: "invite", label: lang === "en" ? "Invite a friend" : "دعوة صديق", action: () => setShowInvite(true), iconClass: "menu-sky", isNew: true },
+    { icon: "level", label: lang === "en" ? "PRO membership" : "عضوية PRO", action: onOpenPro, iconClass: "menu-amber", value: isPro ? `PRO ${proLevel}` : (lang === "en" ? "Explore" : "استكشف") },
+    { icon: "gem", label: lang === "en" ? "Aristocracy" : "الأرستقراطية", action: () => onOpenAristocracy?.(), iconClass: "menu-orange" },
+    { icon: "badge", label: lang === "en" ? "Badges" : "الشارات", action: () => setShowBadges(true), iconClass: "menu-purple" },
   ];
-
-  if (isAgent || isSuperAdmin) menuItems.push({ icon: "charge", label: lang === "en" ? "Charge Agency" : "وكالة شحن", action: onOpenAgent, iconClass: "menu-teal" });
-  menuItems.push({ icon: "host", label: lang === "en" ? "Host Agency" : "وكالة مضيفين", action: onOpenFamily, iconClass: "menu-blue" });
-  if (isSuperAdmin || isCustomerService) menuItems.push({ icon: "dashboard", label: lang === "en" ? "Control Panel" : "لوحة التحكم", action: () => onOpenAdminDashboard?.(), iconClass: "menu-orange" });
+  if (isAgent || isSuperAdmin) menuItems.push({ icon: "charge", label: lang === "en" ? "Charge agency" : "وكالة شحن", action: onOpenAgent, iconClass: "menu-teal" });
+  if (isSuperAdmin || isCustomerService) menuItems.push({ icon: "dashboard", label: lang === "en" ? "Control panel" : "لوحة التحكم", action: () => onOpenAdminDashboard?.(), iconClass: "menu-orange" });
   menuItems.push({ icon: "settings", label: lang === "en" ? "Settings" : "الإعدادات", action: onOpenSettings, iconClass: "menu-slate" });
 
   return (
     <div className="me-page" dir={isRtl ? "rtl" : "ltr"}>
       <header className="me-topbar">
         <div className="me-topbar-inner">
-          <button type="button" onClick={() => setCurrentPage("home")} className="topbar-button item-press" aria-label="رجوع"><LineIcon name={isRtl ? "chevron-right" : "chevron-left"} /></button>
-          <h1 className="topbar-title">{lang === "en" ? "Profile" : "الملف الشخصي"}</h1>
-          <button type="button" onClick={onOpenEdit} className="topbar-button item-press text-teal-700" aria-label="تعديل الملف الشخصي"><LineIcon name="settings" className="w-5 h-5" /></button>
+          <div className="topbar-heading">
+            <button type="button" onClick={() => setCurrentPage("home")} className="topbar-back item-press" aria-label={lang === "en" ? "Back to home" : "العودة للرئيسية"}>
+              <LineIcon name={isRtl ? "chevron-right" : "chevron-left"} />
+            </button>
+            <h1 className="topbar-title">{lang === "en" ? "Profile" : "الملف الشخصي"}</h1>
+          </div>
+          <button type="button" onClick={onOpenEdit} className="edit-profile-button item-press">
+            <LineIcon name="settings" className="w-4 h-4" />
+            <span>{lang === "en" ? "Edit profile" : "تعديل الملف الشخصي"}</span>
+          </button>
         </div>
       </header>
 
       <main className="me-shell">
         <section className="profile-hero">
-          <button type="button" onClick={onOpenProfile} className="avatar-button item-press" aria-label="فتح الملف الشخصي">
-            <div className="avatar-ring"><UserAvatar userId={profile.userId} avatarUrl={profile.avatarUrl} name={profile.name} size={92} showFrame isSuperAdmin={isSuperAdmin} isVip={isVip} vipLevel={vipLevel} /></div>
+          <button type="button" onClick={onOpenProfile} className="avatar-button item-press" aria-label={lang === "en" ? "Open profile" : "فتح الملف الشخصي"}>
+            <UserAvatar userId={profile.userId} avatarUrl={profile.avatarUrl} name={profile.name} size={82} showFrame isVip={false} vipLevel={0} />
           </button>
-          <h2 className="profile-name"><ProfileName profile={profile} proLevel={proLevel} isPro={isPro} vipLevel={vipLevel} isVip={isVip} myVipInfo={myVipInfo} aristocracyActive={aristocracyActive} aristocracyLevel={aristocracyLevel} aristocracyDbName={aristocracyDbLevel?.name} /></h2>
-          {(isVip || isPro) && <div className="mt-1 flex items-center justify-center gap-1.5">{isVip && <VipTitle level={vipLevel} vipConfig={myVipInfo?.config} size="sm" />}{isPro && <ProTitle level={proLevel} size="sm" />}</div>}
-          <button type="button" onClick={copySakiId} className="id-pill item-press" aria-label="نسخ معرف saki">
-            <LineIcon name="copy" className="w-3.5 h-3.5" />
-            <span>ID: {profile.sakiId ?? "—"}</span>
-            <span className="id-flag">{profile.country === "PS" ? "🇵🇸" : "🌐"}</span>
-          </button>
-          <div className="profile-levels" aria-label="مستويات المستخدم">
-            <span className="level-pill level-wealth"><LineIcon name="wallet" className="w-3.5 h-3.5" />ثروة <b>{wealthLevel}</b></span>
-            <span className="level-pill level-charisma"><LineIcon name="heart" className="w-3.5 h-3.5" />كاريزما <b>{charismaLevel}</b></span>
+          <div className="profile-info">
+            <div className="profile-heading-row">
+              <h2 className="profile-name"><ProfileName profile={profile} aristocracyActive={aristocracyActive} aristocracyLevel={aristocracyLevel} aristocracyDbName={aristocracyDbLevel?.name} /></h2>
+              {isPro && <ProTitle level={proLevel} size="sm" />}
+            </div>
+            <div className="profile-levels" aria-label={lang === "en" ? "User levels" : "مستويات المستخدم"}>
+              <span className="level-pill level-wealth"><LineIcon name="wallet" className="w-3.5 h-3.5" />{lang === "en" ? "Wealth" : "ثروة"} <b>{wealthLevel}</b></span>
+              <span className="level-pill level-charisma"><LineIcon name="heart" className="w-3.5 h-3.5" />{lang === "en" ? "Charisma" : "كاريزما"} <b>{charismaLevel}</b></span>
+            </div>
+            <button type="button" onClick={copySakiId} className="id-pill item-press" aria-label={lang === "en" ? "Copy Saki ID" : "نسخ معرف Saki"}>
+              <span>ID: {profile.sakiId ?? "—"}</span>
+              <LineIcon name="copy" className="w-3.5 h-3.5" />
+              <span className="id-flag">{profile.country === "PS" ? "🇵🇸" : "🌐"}</span>
+            </button>
           </div>
-          <StatsRow followingCount={profile.followingCount ?? 0} followersCount={profile.followersCount ?? 0} isVip={isVip} vipLevel={vipLevel} isSuperAdmin={isSuperAdmin} onFollowing={() => setShowFollowers("following")} onFollowers={() => setShowFollowers("followers")} onVisitors={() => setShowFollowers("visitors")} lang={lang} />
         </section>
 
-        <section className="vip-banner">
-          <div className="vip-banner-art">♛</div>
-          <div className="vip-banner-copy"><strong>VIP</strong><span>كن VIP مميزاً</span></div>
-          <button type="button" onClick={() => { if (onOpenVipFeatures) onOpenVipFeatures(); else onOpenPro(); }} className="vip-banner-button item-press">التفاصيل</button>
+        <StatsRow
+          followingCount={profile.followingCount ?? 0}
+          followersCount={profile.followersCount ?? 0}
+          isAdmin={isSuperAdmin}
+          onFollowing={() => setShowFollowers("following")}
+          onFollowers={() => setShowFollowers("followers")}
+          onVisitors={() => setShowFollowers("visitors")}
+          lang={lang}
+        />
+
+        <section className="wallet-cards" aria-label={lang === "en" ? "Wallet balances" : "أرصدة المحفظة"}>
+          <button type="button" className="wallet-card wallet-diamonds item-press" onClick={onOpenWallet}>
+            <span className="wallet-card-copy"><small>{lang === "en" ? "Diamonds" : "ألماس"}</small><b>{formatNumber(profile.diamonds ?? 0)}</b></span>
+            <span className="wallet-card-action"><span className="wallet-symbol">💎</span><LineIcon name="chevron-left" className="w-4 h-4" /></span>
+            <span className="wallet-watermark">◇</span>
+          </button>
+          <button type="button" className="wallet-card wallet-coins item-press" onClick={onOpenWallet}>
+            <span className="wallet-card-copy"><small>{lang === "en" ? "Wallet" : "المحفظة"}</small><b>{formatNumber(profile.goldCoins ?? 0)}</b></span>
+            <span className="wallet-card-action"><span className="wallet-symbol">🪙</span><LineIcon name="chevron-left" className="w-4 h-4" /></span>
+            <span className="wallet-watermark">◉</span>
+          </button>
         </section>
 
-        <section className="wallet-cards">
-          <button type="button" className="wallet-card wallet-coins item-press" onClick={onOpenWallet}><span><small>المحفظة</small><b>{formatNumber(profile.goldCoins ?? 0)}</b></span><span className="wallet-symbol">🪙</span></button>
-          <button type="button" className="wallet-card wallet-diamonds item-press" onClick={onOpenWallet}><span><small>الماس</small><b>{formatNumber(profile.diamonds ?? 0)}</b></span><span className="wallet-symbol">💎</span></button>
-        </section>
-
-        <section className="quick-grid">
-          <button type="button" className="quick-card item-press" onClick={onOpenWallet}><span className="quick-icon quick-amber"><LineIcon name="wallet" /></span><span>المحفظة</span></button>
-          {hasActiveCp && <button type="button" className="quick-card item-press" onClick={() => onOpenCpHome?.()}><span className="quick-icon quick-heart"><LineIcon name="heart" /></span><span>بيت الحب</span></button>}
-          <button type="button" className="quick-card item-press" onClick={onOpenStore}><span className="quick-icon quick-rose"><LineIcon name="store" /></span><span>المتجر</span></button>
-          <button type="button" className="quick-card item-press" onClick={onOpenLevel}><span className="quick-icon quick-emerald"><LineIcon name="level" /></span><span>المستوى</span></button>
+        <section className="quick-grid" aria-label={lang === "en" ? "Quick actions" : "اختصارات"}>
+          <button type="button" className="quick-card item-press" onClick={onOpenLevel}><span className="quick-icon quick-orange"><LineIcon name="level" /></span><span>{lang === "en" ? "Level" : "المستوى"}</span></button>
+          <button type="button" className="quick-card item-press" onClick={onOpenFamily}><span className="quick-icon quick-sky"><LineIcon name="host" /></span><span>{lang === "en" ? "Host agency" : "وكالة المضيفين"}</span></button>
+          <button type="button" className="quick-card item-press" onClick={() => onOpenCpHome?.()}><span className="quick-icon quick-heart"><LineIcon name="heart" /></span><span>{lang === "en" ? "Love house" : "بيت الحب"}</span></button>
+          <button type="button" className="quick-card item-press" onClick={onOpenStore}><span className="quick-icon quick-store"><LineIcon name="store" /></span><span>{lang === "en" ? "Store" : "المتجر"}</span></button>
         </section>
 
         {hasActiveCp && (
-          <section className="cp-home-entry mb-4">
-            <button type="button" onClick={() => onOpenCpHome?.()} className="cp-home-button item-press" aria-label="فتح بيت الحب">
+          <section className="cp-home-entry">
+            <button type="button" onClick={() => onOpenCpHome?.()} className="cp-home-button item-press" aria-label={lang === "en" ? "Open Love House" : "فتح بيت الحب"}>
               <span className="cp-home-icon"><span>⌂</span><i>♥</i></span>
-              <span className="cp-home-pair" aria-label="صورة المستخدم والشريك"><span className="cp-mini-avatar">{cpHome?.ownerAvatarUrl ? <img src={cpHome.ownerAvatarUrl} alt="" /> : <span>{profile?.name?.[0] ?? "♥"}</span>}</span><img className="cp-mini-ring" src="/assets/cp-love-ring.svg" alt="خاتم الحب" /><span className="cp-mini-avatar">{cpHome?.partnerAvatarUrl ? <img src={cpHome.partnerAvatarUrl} alt="" /> : <span>{cpHome?.partnerName?.[0] ?? "♥"}</span>}</span></span>
+              <span className="cp-home-pair" aria-label={lang === "en" ? "Couple avatars" : "صورة المستخدم والشريك"}>
+                <span className="cp-mini-avatar">{cpHome?.ownerAvatarUrl ? <img src={cpHome.ownerAvatarUrl} alt="" /> : <span>{profile?.name?.[0] ?? "♥"}</span>}</span>
+                <img className="cp-mini-ring" src="/assets/cp-love-ring.svg" alt="" />
+                <span className="cp-mini-avatar">{cpHome?.partnerAvatarUrl ? <img src={cpHome.partnerAvatarUrl} alt="" /> : <span>{cpHome?.partnerName?.[0] ?? "♥"}</span>}</span>
+              </span>
               <span className="cp-home-copy">
-                <span className="cp-home-title">بيت الحب <b>LV.{cpLevel}</b></span>
-                <span className="cp-home-subtitle">المهام والتقدم في بيت الحب</span>
+                <span className="cp-home-title">{lang === "en" ? "Love House" : "بيت الحب"} <b>LV.{cpLevel}</b></span>
+                <span className="cp-home-subtitle">{lang === "en" ? "Tasks and progress" : "المهام والتقدم في بيت الحب"}</span>
                 <span className="cp-progress-track"><span className="cp-progress-fill" style={{ width: `${cpProgress}%` }} /></span>
-                <span className="cp-progress-label">{cpNextThreshold == null ? "اكتمل المستوى الخامس" : `باقي ${formatNumber(cpRemaining)} هدية للمستوى التالي`}</span>
+                <span className="cp-progress-label">{cpNextThreshold == null ? (lang === "en" ? "Level 5 completed" : "اكتمل المستوى الخامس") : (lang === "en" ? `${formatNumber(cpRemaining)} gifts to next level` : `باقي ${formatNumber(cpRemaining)} هدية للمستوى التالي`)}</span>
               </span>
               <span className="cp-home-arrow">‹</span>
             </button>
             <div className="cp-task-row">
-              <span><LineIcon name="heart" className="w-4 h-4" /> إجمالي الهدايا {formatNumber(cpTotalGifts)}</span>
-              <span>{cpHome?.levelName ?? "بيت الحب"}</span>
+              <span><LineIcon name="heart" className="w-4 h-4" /> {lang === "en" ? "Total gifts" : "إجمالي الهدايا"} {formatNumber(cpTotalGifts)}</span>
+              <span>{cpHome?.levelName ?? (lang === "en" ? "Love House" : "بيت الحب")}</span>
             </div>
           </section>
         )}
@@ -275,104 +288,102 @@ export default function MePage({
         <section className="menu-card">
           {menuItems.map((item, index) => <div key={`${item.label}-${index}`}><MenuItem {...item} />{index < menuItems.length - 1 && <div className="menu-divider" />}</div>)}
         </section>
-
         <p className="me-version">{lang === "en" ? "Version 2.0.0" : "الإصدار 2.0.0"}</p>
       </main>
 
       {toastText && <div className="me-toast"><LineIcon name="check" className="w-4 h-4 text-teal-400" /><span>{toastText}</span></div>}
 
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap');
-        .me-page { position: relative; display: flex; flex: 1 1 auto; flex-direction: column; width: 100%; height: 100%; min-height: 0; max-height: 100%; overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding-bottom: calc(96px + env(safe-area-inset-bottom)); color: #334155; background: linear-gradient(180deg, #f8e7bd 0%, #fff8e9 24%, #fff 58%, #f7f7f7 100%); font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
-        .me-topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 40; display: flex; justify-content: center; }
-        .me-topbar-inner { width: 100%; max-width: 430px; height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; border-bottom: 1px solid rgba(203,213,225,.5); background: rgba(255,255,255,.85); box-shadow: 0 1px 5px rgba(15,23,42,.04); backdrop-filter: blur(12px); }
-        .topbar-button { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 8px; border: 0; border-radius: 999px; background: transparent; color: #475569; }
-        .topbar-button:hover { background: rgba(241,245,249,.7); }
-        .topbar-title { color: #1e293b; font-size: 16px; font-weight: 700; letter-spacing: .02em; }
-        .me-shell { width: 100%; max-width: 430px; min-height: max-content; margin: 0 auto; padding: 70px 16px 28px; }
-        .item-press:active { transform: scale(.98); transition: transform .1s ease; }
-        .profile-hero { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 14px; padding: 18px 12px 0; }
-        .avatar-button { border: 0; background: transparent; padding: 0; margin-bottom: 12px; }
-        .avatar-ring { width: 104px; height: 104px; display: flex; align-items: center; justify-content: center; overflow: visible; }
-        .profile-name { margin: 0 0 4px; color: #4a3520; font-size: 21px; line-height: 1.4; font-weight: 700; letter-spacing: .02em; }
-        .id-pill { display: flex; align-items: center; gap: 6px; padding: 3px 12px; border: 1px solid rgba(201,157,64,.35); border-radius: 999px; background: rgba(255,255,255,.75); color: #8b6b39; font-size: 12px; font-weight: 500; letter-spacing: .05em; }
-        .id-flag { font-size: 13px; }
-        .profile-levels { display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 9px; }
-        .level-pill { display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 999px; font-size: 10px; font-weight: 800; }
-        .level-pill b { font-size: 12px; }
-        .level-wealth { color: #b06c20; background: #fff0d5; border: 1px solid #f1c47b; }
-        .level-charisma { color: #c45a36; background: #ffe5d9; border: 1px solid #f2b096; }
-        .profile-stats { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; margin-top: 18px; padding: 0 14px; }
-        .stat-button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0 8px; border: 0; background: transparent; }
-        .stat-number { color: #5b4022; font-size: 19px; font-weight: 700; line-height: 1.4; }
-        .stat-label { color: #a9895d; font-size: 11px; font-weight: 600; }
-        .visitor-lock { padding: 2px 8px; border-radius: 999px; background: #f59e0b; color: #fff; font-size: 10px; font-weight: 800; line-height: 1.5; }
-        .stats-divider { width: 1px; height: 32px; margin: 3px auto 0; background: rgba(203,213,225,.7); }
-        .vip-banner { position: relative; display: flex; align-items: center; gap: 12px; min-height: 76px; margin: 0 0 14px; padding: 12px 14px; overflow: hidden; border-radius: 22px; background: linear-gradient(105deg,#f4c65d,#d89b2a 55%,#f8e2a2); box-shadow: 0 8px 20px rgba(190,135,32,.18); color: #6b4214; }
-        .vip-banner-art { display: flex; align-items: center; justify-content: center; width: 54px; height: 54px; border-radius: 18px; background: rgba(255,248,211,.55); color: #9a6815; font-size: 37px; }
-        .vip-banner-copy { display: flex; flex: 1; flex-direction: column; line-height: 1.15; }
-        .vip-banner-copy strong { font-size: 24px; letter-spacing: .08em; }
-        .vip-banner-copy span { margin-top: 4px; font-size: 10px; font-weight: 800; }
-        .vip-banner-button { padding: 8px 15px; border: 0; border-radius: 999px; background: #fff4c9; color: #956117; font-family: inherit; font-size: 11px; font-weight: 800; }
-        .wallet-cards { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin-bottom: 14px; }
-        .wallet-card { display: flex; align-items: center; justify-content: space-between; min-height: 76px; padding: 13px; border: 0; border-radius: 20px; color: #6a3f1e; font-family: inherit; text-align: right; box-shadow: 0 5px 14px rgba(120,80,30,.10); }
-        .wallet-card span:first-child { display: flex; flex-direction: column; gap: 4px; }
-        .wallet-card small { font-size: 11px; font-weight: 800; opacity: .85; }
-        .wallet-card b { font-size: 20px; line-height: 1; }
-        .wallet-coins { background: linear-gradient(135deg,#ffe49c,#f4b54d); }
-        .wallet-diamonds { background: linear-gradient(135deg,#ffd5db,#e9b6e9); color: #713c69; }
-        .wallet-symbol { font-size: 28px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.12)); }
-        .quick-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; margin-bottom: 16px; padding: 16px 12px; border: 1px solid #f1f5f9; border-radius: 16px; background: #fff; box-shadow: 0 2px 10px rgba(15,23,42,.04); }
-        .quick-card { display: flex; flex-direction: column; align-items: center; gap: 8px; border: 0; background: transparent; color: #475569; font-family: inherit; font-size: 11px; font-weight: 600; }
-        .quick-icon { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 16px; }
-        .quick-amber { color: #f59e0b; background: #fffbeb; }
-        .quick-heart { color: #e11d48; background: #fff1f2; }
-        .quick-sky { color: #0ea5e9; background: #f0f9ff; }
-        .quick-rose { color: #f43f5e; background: #fff1f2; }
-        .quick-emerald { color: #10b981; background: #ecfdf5; }
-        .cp-home-entry { overflow: hidden; border: 1px solid #fbcfe8; border-radius: 24px; background: linear-gradient(135deg,#fff1f8 0%,#fff 48%,#f5f3ff 100%); box-shadow: 0 8px 24px rgba(236,72,153,.10); }
-        .cp-home-button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px; border: 0; background: radial-gradient(circle at 8% 10%,rgba(244,114,182,.18),transparent 34%), transparent; color: #831843; font-family: inherit; text-align: right; }
-        .cp-home-icon { position: relative; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 54px; height: 54px; border-radius: 18px; background: linear-gradient(145deg,#f9a8d4,#c084fc); color: #fff; font-size: 31px; line-height: 1; box-shadow: 0 6px 14px rgba(236,72,153,.22); }
-        .cp-home-icon i { position: absolute; right: 7px; bottom: 6px; color: #ffe4e6; font-size: 14px; font-style: normal; }
-        .cp-home-pair { display: inline-flex; align-items: center; flex: 0 0 auto; margin-inline: 1px; }
-        .cp-mini-avatar { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; overflow: hidden; border: 2px solid #f9a8d4; border-radius: 999px; background: linear-gradient(135deg,#f472b6,#8b5cf6); color: #fff; font-size: 13px; font-weight: 900; }
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap');
+        .me-page { position: relative; display: flex; flex: 1 1 auto; flex-direction: column; width: 100%; height: 100%; min-height: 0; max-height: 100%; overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding-bottom: calc(96px + env(safe-area-inset-bottom)); color: #111827; background: linear-gradient(180deg,#f0f9ff 0%,#fff 42%,#f8fbff 100%); font-family: 'Cairo',sans-serif; -webkit-tap-highlight-color: transparent; }
+        .me-topbar { position: sticky; top: 0; z-index: 40; display: flex; justify-content: center; }
+        .me-topbar-inner { width: 100%; max-width: 430px; min-height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 16px; border-bottom: 1px solid #e0f2fe; background: rgba(255,255,255,.94); box-shadow: 0 2px 12px rgba(2,132,199,.05); backdrop-filter: blur(14px); }
+        .topbar-heading { display: flex; align-items: center; gap: 9px; min-width: 0; }
+        .topbar-back { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 7px; border: 0; border-radius: 999px; background: #f0f9ff; color: #0369a1; }
+        .topbar-title { margin: 0; color: #111827; font-size: 15px; font-weight: 900; white-space: nowrap; }
+        .edit-profile-button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 7px 12px; border: 0; border-radius: 999px; background: linear-gradient(100deg,#f97316,#0284c7); color: #fff; font-family: inherit; font-size: 10px; font-weight: 800; box-shadow: 0 4px 12px rgba(2,132,199,.16); }
+        .me-shell { width: 100%; max-width: 430px; min-height: max-content; margin: 0 auto; padding: 18px 16px 28px; }
+        .item-press { transition: transform .12s ease,background-color .15s ease,box-shadow .15s ease; }
+        .item-press:active { transform: scale(.98); }
+        .profile-hero { display: flex; align-items: center; gap: 14px; padding: 12px 4px 16px; }
+        .avatar-button { display: flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 88px; height: 88px; padding: 0; overflow: hidden; border: 0; border-radius: 50%; background: #e0f2fe; box-shadow: 0 5px 14px rgba(15,23,42,.14); }
+        .profile-info { display: flex; flex: 1; min-width: 0; flex-direction: column; align-items: flex-start; gap: 6px; text-align: start; }
+        .profile-heading-row { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; max-width: 100%; }
+        .profile-name { margin: 0; color: #111827; font-size: 19px; line-height: 1.35; font-weight: 900; overflow-wrap: anywhere; }
+        .profile-levels { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+        .level-pill { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 999px; font-size: 9px; font-weight: 800; white-space: nowrap; }
+        .level-pill b { font-size: 11px; }
+        .level-wealth { color: #c2410c; background: #fff7ed; border: 1px solid #fed7aa; }
+        .level-charisma { color: #0369a1; background: #f0f9ff; border: 1px solid #bae6fd; }
+        .id-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border: 1px solid #e0f2fe; border-radius: 999px; background: #fff; color: #111827; font-size: 10px; font-weight: 800; letter-spacing: .02em; }
+        .id-pill svg { color: #0284c7; }
+        .id-flag { font-size: 12px; }
+        .profile-stats { display: grid; width: 100%; margin: 3px 0 18px; padding: 11px 5px; border: 1px solid #dbeafe; border-radius: 18px; background: rgba(240,249,255,.8); text-align: center; }
+        .stats-cell { position: relative; display: flex; justify-content: center; }
+        .stat-button { display: flex; min-width: 0; flex-direction: column; align-items: center; gap: 1px; padding: 1px 8px; border: 0; background: transparent; font-family: inherit; }
+        .stat-number { color: #111827; font-size: 18px; font-weight: 900; line-height: 1.4; }
+        .stat-label { color: #475569; font-size: 10px; font-weight: 700; }
+        .stats-divider { position: absolute; inset-block: 3px; inset-inline-start: 0; width: 1px; background: #dbeafe; }
+        .wallet-cards { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin-bottom: 17px; }
+        .wallet-card { position: relative; display: flex; align-items: center; justify-content: space-between; min-width: 0; min-height: 82px; padding: 12px; overflow: hidden; border: 1px solid; border-radius: 19px; font-family: inherit; text-align: start; box-shadow: 0 4px 12px rgba(15,23,42,.04); }
+        .wallet-card-copy { position: relative; z-index: 1; display: flex; min-width: 0; flex-direction: column; gap: 2px; }
+        .wallet-card-copy small { font-size: 10px; font-weight: 800; opacity: .86; }
+        .wallet-card-copy b { font-size: 17px; font-weight: 900; line-height: 1.15; }
+        .wallet-card-action { position: relative; z-index: 1; display: flex; align-items: center; gap: 5px; }
+        .wallet-symbol { font-size: 24px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.1)); }
+        .wallet-watermark { position: absolute; inset-inline-end: -6px; inset-block-end: -19px; font-size: 66px; line-height: 1; opacity: .12; pointer-events: none; }
+        .wallet-diamonds { color: #075985; border-color: #bae6fd; background: linear-gradient(135deg,#f0f9ff,#fff); }
+        .wallet-coins { color: #9a3412; border-color: #fed7aa; background: linear-gradient(135deg,#fff7ed,#fff); }
+        .quick-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 6px; margin-bottom: 16px; padding: 13px 7px; border: 1px solid #e0f2fe; border-radius: 19px; background: #fff; box-shadow: 0 3px 12px rgba(2,132,199,.04); }
+        .quick-card { display: flex; min-width: 0; flex-direction: column; align-items: center; gap: 7px; padding: 0 2px; border: 0; background: transparent; color: #111827; font-family: inherit; font-size: 9px; font-weight: 900; line-height: 1.35; text-align: center; }
+        .quick-icon { display: flex; align-items: center; justify-content: center; width: 45px; height: 45px; border-radius: 15px; }
+        .quick-icon svg { width: 21px; height: 21px; }
+        .quick-orange { color: #ea580c; background: #ffedd5; }
+        .quick-sky { color: #0284c7; background: #e0f2fe; }
+        .quick-heart { color: #e11d48; background: linear-gradient(135deg,#ffedd5,#e0f2fe); border: 1px solid #fed7aa; }
+        .quick-store { color: #0369a1; background: #e0f2fe; }
+        .cp-home-entry { margin-bottom: 16px; overflow: hidden; border: 1px solid #fbcfe8; border-radius: 21px; background: linear-gradient(135deg,#fff1f8 0%,#fff 48%,#f5f3ff 100%); box-shadow: 0 6px 18px rgba(236,72,153,.08); }
+        .cp-home-button { display: flex; align-items: center; gap: 9px; width: 100%; padding: 12px 10px; border: 0; background: radial-gradient(circle at 8% 10%,rgba(244,114,182,.18),transparent 34%),transparent; color: #831843; font-family: inherit; text-align: start; }
+        .cp-home-icon { position: relative; display: flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 14px; background: linear-gradient(145deg,#f9a8d4,#c084fc); color: #fff; font-size: 25px; line-height: 1; box-shadow: 0 5px 12px rgba(236,72,153,.18); }
+        .cp-home-icon i { position: absolute; inset-inline-end: 5px; inset-block-end: 4px; color: #ffe4e6; font-size: 11px; font-style: normal; }
+        .cp-home-pair { display: inline-flex; flex: 0 0 auto; align-items: center; }
+        .cp-mini-avatar { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; overflow: hidden; border: 2px solid #f9a8d4; border-radius: 999px; background: linear-gradient(135deg,#f472b6,#8b5cf6); color: #fff; font-size: 11px; font-weight: 900; }
         .cp-mini-avatar + .cp-mini-ring { margin-inline: -5px; }
         .cp-mini-avatar img { width: 100%; height: 100%; object-fit: cover; }
-        .cp-mini-ring { position: relative; z-index: 2; width: 27px; height: 27px; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(236,72,153,.35)); }
+        .cp-mini-ring { position: relative; z-index: 2; width: 23px; height: 23px; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(236,72,153,.3)); }
         .cp-home-copy { min-width: 0; flex: 1; }
-        .cp-home-title { display: flex; align-items: center; gap: 7px; color: #9d174d; font-size: 15px; font-weight: 900; }
-        .cp-home-title b { padding: 2px 6px; border-radius: 999px; background: #fce7f3; color: #db2777; font-size: 9px; }
-        .cp-home-subtitle { display: block; margin-top: 2px; color: #be185d; font-size: 10px; font-weight: 700; }
-        .cp-progress-track { display: block; height: 7px; margin-top: 9px; overflow: hidden; border-radius: 999px; background: #fce7f3; }
+        .cp-home-title { display: flex; align-items: center; gap: 6px; color: #9d174d; font-size: 13px; font-weight: 900; }
+        .cp-home-title b { padding: 2px 6px; border-radius: 999px; background: #fce7f3; color: #db2777; font-size: 8px; }
+        .cp-home-subtitle { display: block; margin-top: 2px; color: #be185d; font-size: 9px; font-weight: 700; }
+        .cp-progress-track { display: block; height: 6px; margin-top: 7px; overflow: hidden; border-radius: 999px; background: #fce7f3; }
         .cp-progress-fill { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg,#ec4899,#a855f7); transition: width .5s ease; }
-        .cp-progress-label { display: block; margin-top: 4px; color: #be185d; font-size: 9px; font-weight: 700; }
-        .cp-home-arrow { flex: 0 0 auto; color: #ec4899; font-size: 27px; line-height: 1; }
-        .cp-task-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 15px; border-top: 1px solid rgba(251,207,232,.7); color: #9d174d; font-size: 10px; font-weight: 800; }
+        .cp-progress-label { display: block; margin-top: 4px; color: #be185d; font-size: 8px; font-weight: 700; }
+        .cp-home-arrow { flex: 0 0 auto; color: #ec4899; font-size: 23px; line-height: 1; }
+        .cp-task-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; border-top: 1px solid rgba(251,207,232,.7); color: #9d174d; font-size: 9px; font-weight: 800; }
         .cp-task-row span { display: inline-flex; align-items: center; gap: 5px; }
-        .menu-card { display: flex; flex-direction: column; gap: 0; padding: 8px; margin-bottom: 20px; border: 1px solid #f1f5f9; border-radius: 16px; background: #fff; box-shadow: 0 2px 10px rgba(15,23,42,.04); }
-        .menu-item { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 60px; padding: 12px; border: 0; border-radius: 12px; background: transparent; color: #1e293b; font-family: inherit; text-align: right; transition: background-color .15s ease, transform .1s ease; }
-        .menu-item:hover { background: #f8fafc; }
-        .menu-icon { display: flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 38px; height: 38px; border-radius: 12px; }
-        .menu-label { flex: 1; margin: 0 12px; font-size: 13px; font-weight: 700; }
-        .menu-trailing { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; color: #94a3b8; }
-        .menu-value { color: #64748b; font-size: 11px; font-weight: 600; }
-        .menu-divider { height: 1px; margin: 0 12px; background: #f1f5f9; }
-        .new-badge { padding: 2px 6px; border-radius: 999px; background: linear-gradient(135deg,#ff4757,#ff6b81); color: #fff; font-size: 9px; font-weight: 800; }
+        .menu-card { display: flex; flex-direction: column; gap: 0; padding: 7px; margin-bottom: 17px; border: 1px solid #e0f2fe; border-radius: 19px; background: #fff; box-shadow: 0 3px 12px rgba(2,132,199,.04); }
+        .menu-item { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 55px; padding: 9px 10px; border: 0; border-radius: 13px; background: transparent; color: #111827; font-family: inherit; text-align: start; }
+        .menu-item:hover { background: #f0f9ff; }
+        .menu-icon { display: flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 12px; }
+        .menu-label { flex: 1; margin-inline: 10px; font-size: 11px; font-weight: 900; }
+        .menu-trailing { display: flex; flex: 0 0 auto; align-items: center; gap: 6px; color: #64748b; }
+        .menu-value { color: #475569; font-size: 9px; font-weight: 700; }
+        .menu-divider { height: 1px; margin-inline: 10px; background: #e0f2fe; }
+        .new-badge { padding: 2px 6px; border-radius: 999px; background: linear-gradient(135deg,#0284c7,#0ea5e9); color: #fff; font-size: 8px; font-weight: 800; }
         .level-badge { padding: 2px 7px; border-radius: 999px; background: linear-gradient(135deg,#22c55e,#16a34a); color: #fff; font-size: 9px; font-weight: 800; }
-        .menu-amber { color: #d97706; background: rgba(254,243,199,.75); }
-        .menu-indigo { color: #4f46e5; background: rgba(224,231,255,.75); }
-        .menu-purple { color: #9333ea; background: rgba(243,232,255,.8); }
-        .menu-rose { color: #e11d48; background: rgba(255,228,230,.78); }
-        .menu-teal { color: #0f766e; background: rgba(204,251,241,.8); }
-        .menu-blue { color: #2563eb; background: rgba(219,234,254,.8); }
-        .menu-orange { color: #ea580c; background: rgba(255,237,213,.8); }
+        .menu-sky { color: #0284c7; background: #e0f2fe; }
+        .menu-amber { color: #ea580c; background: #fff7ed; }
+        .menu-orange { color: #c2410c; background: #ffedd5; }
+        .menu-purple { color: #9333ea; background: #f3e8ff; }
+        .menu-teal { color: #0f766e; background: #ccfbf1; }
         .menu-slate { color: #475569; background: #f1f5f9; }
-        .me-version { margin: 0; color: #cbd5e1; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; text-align: center; }
-        .me-loading { display: flex; min-height: 100%; align-items: center; justify-content: center; background: linear-gradient(180deg,#d3f9f2,#f8fafc); }
-        .loading-ring { width: 34px; height: 34px; border: 3px solid rgba(20,184,166,.18); border-top-color: #14b8a6; border-radius: 999px; animation: me-spin .8s linear infinite; }
-        .me-toast { position: fixed; top: 72px; left: 50%; z-index: 100; display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; background: rgba(15,23,42,.92); color: #fff; font-size: 11px; box-shadow: 0 8px 20px rgba(15,23,42,.18); transform: translateX(-50%); }
+        .me-version { margin: 0; color: #94a3b8; font-family: ui-monospace,SFMono-Regular,Menlo,monospace; font-size: 9px; text-align: center; }
+        .me-loading { display: flex; min-height: 100%; align-items: center; justify-content: center; background: linear-gradient(180deg,#f0f9ff,#fff); }
+        .loading-ring { width: 34px; height: 34px; border: 3px solid rgba(2,132,199,.18); border-top-color: #0284c7; border-radius: 999px; animation: me-spin .8s linear infinite; }
+        .me-toast { position: fixed; top: 72px; inset-inline-start: 50%; z-index: 100; display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; background: rgba(15,23,42,.92); color: #fff; font-size: 11px; box-shadow: 0 8px 20px rgba(15,23,42,.18); transform: translateX(-50%); }
         @keyframes me-spin { to { transform: rotate(360deg); } }
-        @media (prefers-reduced-motion: reduce) { .item-press, .menu-item { transition: none; } }
+        @media (max-width: 350px) { .me-shell { padding-inline: 11px; } .profile-hero { gap: 10px; } .avatar-button { width: 76px; height: 76px; } .quick-grid { padding-inline: 4px; } .quick-icon { width: 40px; height: 40px; } .quick-card { font-size: 8px; } }
+        @media (prefers-reduced-motion: reduce) { .item-press { transition: none; } }
       `}</style>
     </div>
   );
